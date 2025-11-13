@@ -1,0 +1,370 @@
+import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { lazy, Suspense, useContext } from 'react';
+import { AuthContext } from '@shared/contexts/authcontext';
+import { Spin } from 'antd';
+
+// Loading fallback component
+const LoadingFallback = () => (
+  <div
+    style={{
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      height: '100vh',
+      width: '100%',
+    }}
+  >
+    <Spin size="large" tip="Đang tải..." />
+  </div>
+);
+
+// Layouts - Keep non-lazy for faster initial render
+import CustomerLayout from '@/layouts/CustomerLayout';
+import AdminLayout from '@/layouts/AdminLayout';
+
+// Auth pages - Keep non-lazy (needed for initial load)
+import CustomerLogin from '@shared/pages/auth/CustomerLogin';
+import Register from '@shared/pages/auth/Register';
+import EmployeeLogin from '@shared/pages/auth/EmployeeLogin';
+import NotFound from '@shared/pages/NotFound';
+import Unauthorized from '@shared/pages/Unauthorized';
+
+// Protected Routes - Keep non-lazy
+import CustomerRoute from '@shared/components/router/CustomerRoute';
+import AdminRoute from '@shared/components/router/AdminRoute';
+import RoleBasedRoute from '@shared/components/router/RoleBasedRoute';
+
+// ===================== LAZY LOADED COMPONENTS =====================
+
+// Customer pages
+const CustomerHome = lazy(() => import('@customer/pages/overview/Home'));
+const CreateProduct = lazy(() => import('@customer/pages/shopping/CreateProduct'));
+const Cart = lazy(() => import('@customer/pages/shopping/Cart'));
+const ImportConsignment = lazy(() => import('@customer/pages/shopping/ImportConsignment'));
+const CustomerOrdersPage = lazy(() => import('@customer/pages/orders/OrderPage'));
+const CustomerConsignmentPage = lazy(() => import('@customer/pages/consignments/ConsignmentPage'));
+const Deposits = lazy(() => import('@customer/pages/payment/Deposits'));
+const Withdraws = lazy(() => import('@customer/pages/payment/Withdraws'));
+const Transactions = lazy(() => import('@customer/pages/payment/Transactions'));
+const CustomerComplaintsPage = lazy(() => import('@customer/pages/complaints/ComplaintPage'));
+const CustomerInfoPage = lazy(() => import('@customer/pages/information/InfoPage'));
+
+// Admin pages
+const AdminHome = lazy(() => import('@admin/pages/overview/Home'));
+const AdminOrdersPage = lazy(() => import('@admin/pages/orders/OrderPage'));
+const AdminConsignmentPage = lazy(() => import('@admin/pages/consignments/ConsignmentPage'));
+const AdminTransactions = lazy(() => import('@admin/pages/customers/screens/Transactions'));
+const AllTransactions = lazy(() => import('@admin/pages/customers/screens/AllTransactions'));
+const AdminComplaintsPage = lazy(() => import('@admin/pages/complaints/ComplaintPage'));
+const AdminInfoPage = lazy(() => import('@admin/pages/information/InfoPage'));
+const CustomersPage = lazy(() => import('@admin/pages/customers/screens/CustomersPage'));
+const DepositWithdraw = lazy(() => import('@admin/pages/customers/screens/DepositWithdraw'));
+const Parameters = lazy(() => import('@admin/pages/parameters/Parameters'));
+const EmployeePage = lazy(() => import('@admin/pages/employees/EmployeePage'));
+const CreateEmployee = lazy(() => import('@admin/pages/createEmployee/CreateEmployee'));
+const WarehouseTQPage = lazy(() => import('@admin/pages/warehouseTQ/WarehouseTQPage'));
+const WarehouseVNPage = lazy(() => import('@admin/pages/warehouseVN/WarehouseVNPage'));
+const StatisticsPage = lazy(() => import('@admin/pages/statistics/StatisticsPage'));
+
+// =================================================================
+
+// Root redirect component
+function RootRedirect() {
+  const { auth } = useContext(AuthContext);
+  const { isAuthenticated, userType } = auth;
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (userType === 'customer') {
+    return <Navigate to="/customer/overview" replace />;
+  }
+
+  if (userType === 'employee') {
+    return <Navigate to="/admin/overview" replace />;
+  }
+
+  return <Navigate to="/login" replace />;
+}
+
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <RootRedirect />,
+  },
+  {
+    path: '/login',
+    element: <CustomerLogin />,
+  },
+  {
+    path: '/register',
+    element: <Register />,
+  },
+  {
+    path: '/admin/login',
+    element: <EmployeeLogin />,
+  },
+  {
+    path: '/customer',
+    element: (
+      <CustomerRoute>
+        <CustomerLayout />
+      </CustomerRoute>
+    ),
+    children: [
+      {
+        path: 'overview',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <CustomerHome />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'create-product',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <CreateProduct />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'cart',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <Cart />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'import-consignment',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <ImportConsignment />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'orders/*',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <CustomerOrdersPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'consignments/*',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <CustomerConsignmentPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'deposits',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <Deposits />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'withdraws',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <Withdraws />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'transactions',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <Transactions />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'complaints/*',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <CustomerComplaintsPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'information/*',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <CustomerInfoPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: '*',
+        element: <NotFound />,
+      },
+    ],
+  },
+  {
+    path: '/admin',
+    element: (
+      <AdminRoute>
+        <AdminLayout />
+      </AdminRoute>
+    ),
+    children: [
+      {
+        path: 'overview',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <AdminHome />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'orders/*',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <AdminOrdersPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'consignments/*',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <AdminConsignmentPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'customers/*',
+        element: (
+          <RoleBasedRoute allowedRoles={['quan_ly', 'admin']}>
+            <Suspense fallback={<LoadingFallback />}>
+              <CustomersPage />
+            </Suspense>
+          </RoleBasedRoute>
+        ),
+      },
+      {
+        path: 'transactions',
+        element: (
+          <RoleBasedRoute allowedRoles={['quan_ly', 'admin', 'ke_toan']}>
+            <Suspense fallback={<LoadingFallback />}>
+              <AllTransactions />
+            </Suspense>
+          </RoleBasedRoute>
+        ),
+      },
+      {
+        path: 'deposit-withdraw',
+        element: (
+          <RoleBasedRoute allowedRoles={['quan_ly', 'admin', 'ke_toan']}>
+            <Suspense fallback={<LoadingFallback />}>
+              <DepositWithdraw />
+            </Suspense>
+          </RoleBasedRoute>
+        ),
+      },
+      {
+        path: 'complaints/*',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <AdminComplaintsPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'information/*',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <AdminInfoPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'parameters',
+        element: (
+          <RoleBasedRoute allowedRoles={['quan_ly', 'admin']}>
+            <Suspense fallback={<LoadingFallback />}>
+              <Parameters />
+            </Suspense>
+          </RoleBasedRoute>
+        ),
+      },
+      {
+        path: 'employees/*',
+        element: (
+          <RoleBasedRoute allowedRoles={['quan_ly', 'admin']}>
+            <Suspense fallback={<LoadingFallback />}>
+              <EmployeePage />
+            </Suspense>
+          </RoleBasedRoute>
+        ),
+      },
+      {
+        path: 'employees/create',
+        element: (
+          <RoleBasedRoute allowedRoles={['quan_ly', 'admin']}>
+            <Suspense fallback={<LoadingFallback />}>
+              <CreateEmployee />
+            </Suspense>
+          </RoleBasedRoute>
+        ),
+      },
+      {
+        path: 'create-employee',
+        element: (
+          <RoleBasedRoute allowedRoles={['quan_ly', 'admin']}>
+            <Suspense fallback={<LoadingFallback />}>
+              <CreateEmployee />
+            </Suspense>
+          </RoleBasedRoute>
+        ),
+      },
+      {
+        path: 'warehouse-tq/*',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <WarehouseTQPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'warehouse-vn/*',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <WarehouseVNPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'statistics/*',
+        element: (
+          <RoleBasedRoute allowedRoles={['quan_ly', 'admin']}>
+            <Suspense fallback={<LoadingFallback />}>
+              <StatisticsPage />
+            </Suspense>
+          </RoleBasedRoute>
+        ),
+      },
+      {
+        path: '*',
+        element: <NotFound />,
+      },
+    ],
+  },
+  {
+    path: '/unauthorized',
+    element: <Unauthorized />,
+  },
+  {
+    path: '*',
+    element: <NotFound />,
+  },
+]);
+
+export default router;

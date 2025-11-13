@@ -1,0 +1,15 @@
+# Dependencies
+node_modules
+
+# Build outputs
+dist
+build
+.vite
+
+# Configuration files
+vite.config.js
+eslint.config.js
+
+# Misc
+*.log
+coverage
