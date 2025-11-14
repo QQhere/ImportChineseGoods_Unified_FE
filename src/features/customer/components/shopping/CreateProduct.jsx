@@ -1,20 +1,24 @@
 import React, { useState } from 'react';
-import { Button, Input, InputNumber, Form, Upload, notification, Breadcrumb, Divider } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
+import {
+  Button,
+  Input,
+  InputNumber,
+  Form,
+  Upload,
+  notification,
+  Breadcrumb,
+  Card,
+  Typography,
+  Space,
+  Row,
+  Col,
+} from 'antd';
+import { PlusOutlined, ShopOutlined, LinkOutlined, TagOutlined } from '@ant-design/icons';
 import uploadImageToCloudinary from '@shared/utils/uploadImage';
 import { sanitizeInput, sanitizeUrl } from '@shared/utils/sanitize';
 import { Link } from 'react-router-dom';
 
-const formItemLayout = {
-  labelCol: {
-    xs: { span: 24 },
-    sm: { span: 6 },
-  },
-  wrapperCol: {
-    xs: { span: 24 },
-    sm: { span: 14 },
-  },
-};
+const { Title, Text } = Typography;
 
 const CreateProduct = ({ productApi, homeRoute }) => {
   const [form] = Form.useForm();
@@ -100,98 +104,213 @@ const CreateProduct = ({ productApi, homeRoute }) => {
             title: 'Thêm sản phẩm',
           },
         ]}
+        style={{ marginBottom: 'var(--spacing-base)' }}
       />
-      <Divider></Divider>
 
-      <Form {...formItemLayout} form={form} onFinish={handleSubmit}>
-        <Form.Item
-          label="Tên shop"
-          name="shop"
-          rules={[{ required: true, message: 'Hãy điền tên shop!' }]}
-        >
-          <Input />
-        </Form.Item>
+      <Title level={3} style={{ marginBottom: 'var(--spacing-xl)' }}>
+        Thêm sản phẩm vào giỏ hàng
+      </Title>
 
-        <Form.Item
-          label="Link sản phẩm"
-          name="link"
-          rules={[
-            { required: true, message: 'Hãy điền link sản phẩm!' },
-            { type: 'url', warningOnly: true, message: 'Giá trị không hợp lệ!' },
-          ]}
-        >
-          <Input />
-        </Form.Item>
-
-        <Form.Item
-          label="Tên sản phẩm"
-          name="product"
-          rules={[{ required: true, message: 'Hãy điền tên sản phẩm!' }]}
-        >
-          <Input />
-        </Form.Item>
-
-        <Form.Item
-          label="Đơn giá"
-          name="price"
-          rules={[
-            { required: true, message: 'Hãy điền đơn giá sản phẩm!' },
-            { type: 'number', min: 0.01, message: 'Đơn giá phải là số lớn hơn 0!' },
-          ]}
-        >
-          <InputNumber style={{ width: '100%' }} prefix="￥" />
-        </Form.Item>
-
-        <Form.Item
-          label="Số lượng"
-          name="quantity"
-          rules={[
-            { required: true, message: 'Hãy điền số lượng!' },
-            { type: 'integer', min: 1, message: 'Số lượng phải là số nguyên lớn hơn 0!' },
-          ]}
-        >
-          <InputNumber style={{ width: '100%' }} />
-        </Form.Item>
-
-        <Form.Item
-          label="Thuộc tính"
-          name="description"
-          rules={[{ required: true, message: 'Hãy điền thuộc tính sản phẩm!' }]}
-        >
-          <Input />
-        </Form.Item>
-
-        <Form.Item label="Ghi chú" name="note">
-          <Input />
-        </Form.Item>
-
-        <Form.Item label="Upload" valuePropName="fileList" getValueFromEvent={normFile}>
-          <Upload
-            listType="picture-card"
-            beforeUpload={(file) => {
-              setFileList([file]);
-              return false;
+      <Row gutter={[24, 24]}>
+        <Col xs={24} lg={16}>
+          <Card
+            style={{
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: 'var(--shadow-card)',
+              border: 'none',
             }}
-            onRemove={() => setFileList([])}
+            styles={{
+              body: {
+                padding: 'var(--spacing-3xl)',
+              },
+            }}
           >
-            <button style={{ border: 0, background: 'none' }} type="button">
-              <PlusOutlined />
-              <div style={{ marginTop: 8 }}>Upload</div>
-            </button>
-          </Upload>
-        </Form.Item>
+            <Form form={form} onFinish={handleSubmit} layout="vertical" size="large" requiredMark="optional">
+              <Form.Item
+                label="Tên shop"
+                name="shop"
+                rules={[{ required: true, message: 'Hãy điền tên shop!' }]}
+                style={{ marginBottom: 'var(--spacing-base)' }}
+              >
+                <Input
+                  prefix={<ShopOutlined style={{ color: 'var(--color-text-tertiary)' }} />}
+                  placeholder="Nhập tên shop trên Taobao/1688..."
+                  style={{ borderRadius: 'var(--radius-md)' }}
+                />
+              </Form.Item>
 
-        <Form.Item
-          wrapperCol={{
-            offset: 6,
-            span: 20,
-          }}
-        >
-          <Button type="primary" htmlType="submit" loading={loading}>
-            Thêm sản phẩm
-          </Button>
-        </Form.Item>
-      </Form>
+              <Form.Item
+                label="Link sản phẩm"
+                name="link"
+                rules={[
+                  { required: true, message: 'Hãy điền link sản phẩm!' },
+                  { type: 'url', warningOnly: true, message: 'Giá trị không hợp lệ!' },
+                ]}
+                style={{ marginBottom: 'var(--spacing-base)' }}
+              >
+                <Input
+                  prefix={<LinkOutlined style={{ color: 'var(--color-text-tertiary)' }} />}
+                  placeholder="https://..."
+                  style={{ borderRadius: 'var(--radius-md)' }}
+                />
+              </Form.Item>
+
+              <Form.Item
+                label="Tên sản phẩm"
+                name="product"
+                rules={[{ required: true, message: 'Hãy điền tên sản phẩm!' }]}
+                style={{ marginBottom: 'var(--spacing-base)' }}
+              >
+                <Input
+                  prefix={<TagOutlined style={{ color: 'var(--color-text-tertiary)' }} />}
+                  placeholder="Nhập tên sản phẩm"
+                  style={{ borderRadius: 'var(--radius-md)' }}
+                />
+              </Form.Item>
+
+              <Row gutter={16}>
+                <Col xs={24} sm={12}>
+                  <Form.Item
+                    label="Đơn giá (¥)"
+                    name="price"
+                    rules={[
+                      { required: true, message: 'Hãy điền đơn giá sản phẩm!' },
+                      { type: 'number', min: 0.01, message: 'Đơn giá phải là số lớn hơn 0!' },
+                    ]}
+                    style={{ marginBottom: 'var(--spacing-base)' }}
+                  >
+                    <InputNumber
+                      style={{ width: '100%', borderRadius: 'var(--radius-md)' }}
+                      prefix="￥"
+                      placeholder="0.00"
+                      min={0.01}
+                      step={0.01}
+                    />
+                  </Form.Item>
+                </Col>
+
+                <Col xs={24} sm={12}>
+                  <Form.Item
+                    label="Số lượng"
+                    name="quantity"
+                    rules={[
+                      { required: true, message: 'Hãy điền số lượng!' },
+                      { type: 'integer', min: 1, message: 'Số lượng phải là số nguyên lớn hơn 0!' },
+                    ]}
+                    style={{ marginBottom: 'var(--spacing-base)' }}
+                  >
+                    <InputNumber style={{ width: '100%', borderRadius: 'var(--radius-md)' }} placeholder="1" min={1} />
+                  </Form.Item>
+                </Col>
+              </Row>
+
+              <Form.Item
+                label="Thuộc tính"
+                name="description"
+                rules={[{ required: true, message: 'Hãy điền thuộc tính sản phẩm!' }]}
+                style={{ marginBottom: 'var(--spacing-base)' }}
+                tooltip="Ví dụ: Màu đỏ, Size M, Phiên bản Pro..."
+              >
+                <Input
+                  placeholder="Màu sắc, kích thước, phiên bản..."
+                  style={{ borderRadius: 'var(--radius-md)' }}
+                />
+              </Form.Item>
+
+              <Form.Item
+                label="Ghi chú"
+                name="note"
+                style={{ marginBottom: 'var(--spacing-base)' }}
+                tooltip="Ghi chú thêm cho shop hoặc cho bộ phận đặt hàng"
+              >
+                <Input.TextArea
+                  rows={3}
+                  placeholder="Ghi chú đặc biệt (tùy chọn)..."
+                  style={{ borderRadius: 'var(--radius-md)' }}
+                />
+              </Form.Item>
+
+              <Form.Item
+                label="Hình ảnh sản phẩm"
+                valuePropName="fileList"
+                getValueFromEvent={normFile}
+                style={{ marginBottom: 'var(--spacing-xl)' }}
+              >
+                <Upload
+                  listType="picture-card"
+                  beforeUpload={(file) => {
+                    setFileList([file]);
+                    return false;
+                  }}
+                  onRemove={() => setFileList([])}
+                  maxCount={1}
+                >
+                  {fileList.length === 0 && (
+                    <button
+                      style={{
+                        border: 0,
+                        background: 'none',
+                        cursor: 'pointer',
+                      }}
+                      type="button"
+                    >
+                      <PlusOutlined
+                        style={{ fontSize: 'var(--font-size-lg)', color: 'var(--customer-primary)' }}
+                      />
+                      <div style={{ marginTop: 'var(--spacing-sm)', fontSize: 'var(--font-size-sm)' }}>Upload</div>
+                    </button>
+                  )}
+                </Upload>
+                <Text type="secondary" style={{ fontSize: 'var(--font-size-xs)' }}>
+                  Chọn 1 ảnh đại diện cho sản phẩm
+                </Text>
+              </Form.Item>
+
+              <Form.Item style={{ marginBottom: 0 }}>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  loading={loading}
+                  block
+                  style={{
+                    height: 'var(--button-height-lg)',
+                    fontSize: 'var(--font-size-base)',
+                    borderRadius: 'var(--radius-md)',
+                    fontWeight: 'var(--font-weight-medium)',
+                  }}
+                >
+                  Thêm vào giỏ hàng
+                </Button>
+              </Form.Item>
+            </Form>
+          </Card>
+        </Col>
+
+        <Col xs={24} lg={8}>
+          <Card
+            title="💡 Lưu ý khi thêm sản phẩm"
+            style={{
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: 'var(--shadow-card)',
+              border: 'none',
+            }}
+            styles={{
+              header: {
+                borderBottom: `2px solid var(--customer-primary-lighter)`,
+                fontWeight: 'var(--font-weight-semibold)',
+              },
+            }}
+          >
+            <ul style={{ paddingLeft: 'var(--spacing-lg)', lineHeight: 'var(--line-height-relaxed)', margin: 0 }}>
+              <li>Kiểm tra kỹ link sản phẩm trước khi thêm</li>
+              <li>Đơn giá được tính bằng Nhân dân tệ (¥)</li>
+              <li>Ghi rõ thuộc tính: màu sắc, size, phiên bản...</li>
+              <li>Upload ảnh giúp bộ phận đặt hàng dễ dàng xác nhận sản phẩm</li>
+              <li>Sau khi thêm vào giỏ, bạn có thể tạo đơn hàng từ trang "Giỏ hàng"</li>
+            </ul>
+          </Card>
+        </Col>
+      </Row>
     </div>
   );
 };

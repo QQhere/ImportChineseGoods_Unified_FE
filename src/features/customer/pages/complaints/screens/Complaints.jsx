@@ -1,13 +1,16 @@
 import { complaintApi } from '@customer/api/complaintApi';
 import statusTagMapping from '@shared/components/ui/Tag';
 import { APP_RESOURCE } from '@shared/constants/AppResource';
-import { Breadcrumb, Image, Button, Divider, Flex, Select, Table, Modal } from 'antd';
+import { Breadcrumb, Image, Button, Flex, Select, Table, Modal, Typography, Card, Space, Statistic } from 'antd';
+import { WarningOutlined, PlusOutlined } from '@ant-design/icons';
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import usePagination from '@shared/hooks/usePagination';
 import { handleApiError, handleApiSuccess, isSuccessResponse } from '@shared/utils/errorHandler';
 import { getData } from '@shared/utils/responseHelper';
 import { BUSINESS_RULES } from '@shared/constants/businessRules';
+
+const { Title, Text } = Typography;
 
 function Complaints() {
   const navigate = useNavigate();
@@ -71,6 +74,7 @@ function Complaints() {
       title: 'STT',
       dataIndex: 'key',
       rowScope: 'row',
+      align: 'center',
       width: '4%',
       render: (_, record) => {
         return (pagination.page - 1) * pagination.pageSize + record.key;
@@ -160,43 +164,111 @@ function Complaints() {
             title: 'Khiếu nại',
           },
         ]}
+        style={{ marginBottom: 'var(--spacing-base)' }}
       />
-      <Divider />
-      <Button type="primary" onClick={() => navigate('new')}>
-        Tạo khiếu nại
-      </Button>
 
-      <Flex justify="space-between" align="center" style={{ margin: '10px' }}>
-        <p>
-          Hiển thị từ {pagination.startResult} đến {pagination.endResult} trong tổng{' '}
-          {pagination.total} kết quả
-        </p>
-
-        <div>
-          Hiển thị:
-          <Select
-            defaultValue={BUSINESS_RULES.PAGINATION.DEFAULT_PAGE_SIZE}
-            style={{ width: 120 }}
-            onChange={(value) => pagination.setPageSize(value)}
-            options={BUSINESS_RULES.PAGINATION.PAGE_SIZE_OPTIONS.map((size) => ({
-              value: size,
-              label: `${size} / page`,
-            }))}
-          />
-        </div>
+      <Flex justify="space-between" align="center" style={{ marginBottom: 'var(--spacing-xl)' }}>
+        <Title level={3} style={{ margin: 0 }}>
+          <WarningOutlined style={{ marginRight: 'var(--spacing-sm)', color: 'var(--customer-primary)' }} />
+          Quản lý khiếu nại
+        </Title>
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          onClick={() => navigate('new')}
+          style={{
+            height: 'var(--button-height-lg)',
+            fontSize: 'var(--font-size-base)',
+            borderRadius: 'var(--radius-md)',
+            fontWeight: 'var(--font-weight-medium)',
+          }}
+        >
+          Tạo khiếu nại
+        </Button>
       </Flex>
-      <Table
-        columns={columns}
-        dataSource={complaints}
-        bordered
-        pagination={{
-          current: pagination.page,
-          pageSize: pagination.pageSize,
-          total: pagination.total,
-          onChange: pagination.handlePageChange,
+
+      <Card
+        style={{
+          borderRadius: 'var(--radius-lg)',
+          boxShadow: 'var(--shadow-card)',
+          border: 'none',
+          marginBottom: 'var(--spacing-lg)',
         }}
-        loading={loading}
-      />
+        styles={{
+          body: {
+            padding: 'var(--spacing-lg)',
+          },
+        }}
+      >
+        <Flex justify="space-between" align="center" wrap="wrap" gap="middle">
+          <Space size="large">
+            <Statistic
+              title="Tổng khiếu nại"
+              value={pagination.total}
+              suffix="khiếu nại"
+              valueStyle={{
+                fontSize: 'var(--font-size-xl)',
+                color: 'var(--customer-primary)',
+                fontWeight: 'var(--font-weight-semibold)',
+              }}
+            />
+          </Space>
+
+          <Space>
+            <Text type="secondary" style={{ fontSize: 'var(--font-size-sm)' }}>
+              Hiển thị:
+            </Text>
+            <Select
+              defaultValue={BUSINESS_RULES.PAGINATION.DEFAULT_PAGE_SIZE}
+              style={{
+                width: 140,
+                borderRadius: 'var(--radius-md)',
+              }}
+              onChange={(value) => pagination.setPageSize(value)}
+              options={BUSINESS_RULES.PAGINATION.PAGE_SIZE_OPTIONS.map((size) => ({
+                value: size,
+                label: `${size} / trang`,
+              }))}
+            />
+          </Space>
+        </Flex>
+      </Card>
+
+      <Card
+        style={{
+          borderRadius: 'var(--radius-lg)',
+          boxShadow: 'var(--shadow-card)',
+          border: 'none',
+        }}
+        styles={{
+          body: {
+            padding: 0,
+          },
+        }}
+      >
+        <Table
+          columns={columns}
+          dataSource={complaints}
+          loading={loading}
+          scroll={{ x: 1200 }}
+          pagination={{
+            current: pagination.page,
+            pageSize: pagination.pageSize,
+            total: pagination.total,
+            onChange: pagination.handlePageChange,
+            showSizeChanger: false,
+            showTotal: (total, range) => (
+              <Text style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>
+                Hiển thị {range[0]}-{range[1]} trong tổng {total} khiếu nại
+              </Text>
+            ),
+            style: { marginRight: 'var(--spacing-lg)' },
+          }}
+          style={{
+            borderRadius: 'var(--radius-lg)',
+          }}
+        />
+      </Card>
     </div>
   );
 }

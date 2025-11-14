@@ -2,8 +2,6 @@ import {
   Breadcrumb,
   Button,
   Card,
-  Divider,
-  Dropdown,
   Flex,
   notification,
   Popover,
@@ -12,7 +10,7 @@ import {
   Typography,
 } from 'antd';
 import React, { useEffect, useState } from 'react';
-const { Text, Paragraph } = Typography;
+const { Text, Paragraph, Title } = Typography;
 
 import { Link, useParams } from 'react-router-dom';
 import { orderApi } from '@admin/api/orderApi';
@@ -70,10 +68,27 @@ const OrderDetail = () => {
             title: order_id,
           },
         ]}
+        style={{ marginBottom: 'var(--spacing-base)' }}
       />
-      <Divider />
-      <Flex vertical gap="20px">
-        <Card loading={loading} className="detailBox">
+
+      <Title level={3} style={{ marginBottom: 'var(--spacing-lg)' }}>
+        Thông tin đơn hàng - {order_id}
+      </Title>
+
+      <Flex vertical gap="var(--spacing-lg)">
+        <Card
+          loading={loading}
+          style={{
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-card)',
+            border: 'none',
+          }}
+          styles={{
+            body: {
+              padding: 'var(--spacing-lg)',
+            },
+          }}
+        >
           <Flex justify="space-between">
             <div style={{ width: '300px' }}>
               <div className="two-column">
@@ -211,17 +226,52 @@ const OrderDetail = () => {
             </div>
           </Flex>
         </Card>
-        <Flex gap="20px">
-          <Card loading={loading} className="detailBox">
-            <h3 style={{ textAlign: 'center' }}>Danh sách sản phẩm</h3>
+        <Flex gap="var(--spacing-lg)" wrap="wrap">
+          <Card
+            loading={loading}
+            title="Danh sách sản phẩm"
+            style={{
+              flex: '1 1 calc(60% - var(--spacing-lg))',
+              minWidth: '500px',
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: 'var(--shadow-card)',
+              border: 'none',
+            }}
+            styles={{
+              header: {
+                borderBottom: '2px solid rgba(240, 147, 251, 0.2)',
+                fontWeight: 'var(--font-weight-semibold)',
+              },
+              body: {
+                padding: 'var(--spacing-lg)',
+              },
+            }}
+          >
             <Products
               data={products}
               applicable_rate={order.applicable_rate}
               locked={locked1}
             ></Products>
           </Card>
-          <Card loading={loading} className="detailBox" style={{ width: '800px' }}>
-            <h3 style={{ textAlign: 'center' }}>Quản lý đơn hàng</h3>
+          <Card
+            loading={loading}
+            title="Quản lý đơn hàng"
+            style={{
+              flex: '0 0 450px',
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: 'var(--shadow-card)',
+              border: 'none',
+            }}
+            styles={{
+              header: {
+                borderBottom: '2px solid rgba(240, 147, 251, 0.2)',
+                fontWeight: 'var(--font-weight-semibold)',
+              },
+              body: {
+                padding: 'var(--spacing-lg)',
+              },
+            }}
+          >
             <OrderManagement data={order} locked={locked} />
           </Card>
         </Flex>

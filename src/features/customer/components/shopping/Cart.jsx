@@ -1,12 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { Breadcrumb, Divider, notification } from 'antd';
+import { Breadcrumb, notification, Typography, Empty, Card } from 'antd';
+import { ShoppingCartOutlined } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
 
+const { Title } = Typography;
+
 const Cart = ({ productApi, ProductShop, homeRoute }) => {
   const [shopList, setShopList] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setLoading(true);
     productApi
       .getProducts()
       .then((res) => {
@@ -28,6 +33,9 @@ const Cart = ({ productApi, ProductShop, homeRoute }) => {
           message: 'Lấy thông tin thất bại',
           description: err?.message ?? 'error',
         });
+      })
+      .finally(() => {
+        setLoading(false);
       });
   }, [productApi]);
 
@@ -46,14 +54,63 @@ const Cart = ({ productApi, ProductShop, homeRoute }) => {
             title: 'Giỏ hàng',
           },
         ]}
+        style={{ marginBottom: 'var(--spacing-base)' }}
       />
-      <Divider />
 
-      <div className="shopList">
-        {shopList.map((shop) => (
-          <ProductShop data={shop} key={shop.shop} onShopEmpty={handleShopEmpty} />
-        ))}
-      </div>
+      <Title level={3} style={{ marginBottom: 'var(--spacing-xl)' }}>
+        <ShoppingCartOutlined style={{ marginRight: 'var(--spacing-sm)', color: 'var(--customer-primary)' }} />
+        Giỏ hàng của tôi
+      </Title>
+
+      {loading ? (
+        <Card
+          loading={true}
+          style={{
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-card)',
+            border: 'none',
+            marginBottom: 'var(--spacing-lg)',
+          }}
+        />
+      ) : shopList.length === 0 ? (
+        <Card
+          style={{
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-card)',
+            border: 'none',
+          }}
+          styles={{
+            body: {
+              padding: 'var(--spacing-5xl)',
+            },
+          }}
+        >
+          <Empty
+            description="Giỏ hàng trống"
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+            style={{
+              color: 'var(--color-text-secondary)',
+            }}
+          >
+            <Link
+              to="/customer/create-product"
+              style={{
+                color: 'var(--customer-primary)',
+                fontSize: 'var(--font-size-base)',
+                fontWeight: 'var(--font-weight-medium)',
+              }}
+            >
+              Thêm sản phẩm ngay →
+            </Link>
+          </Empty>
+        </Card>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)' }}>
+          {shopList.map((shop) => (
+            <ProductShop data={shop} key={shop.shop} onShopEmpty={handleShopEmpty} />
+          ))}
+        </div>
+      )}
     </div>
   );
 };

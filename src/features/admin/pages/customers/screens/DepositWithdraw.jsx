@@ -5,7 +5,7 @@ import { formatUnit } from '@shared/utils/formatUnit';
 import {
   Breadcrumb,
   Button,
-  Divider,
+  Card,
   Typography,
   Flex,
   Form,
@@ -24,7 +24,7 @@ import { getData } from '@shared/utils/responseHelper';
 import { BUSINESS_RULES } from '@shared/constants/businessRules';
 import { useDebounce } from '@shared/utils/debounce';
 
-const { Text } = Typography;
+const { Title, Text } = Typography;
 
 const formItemLayout = {
   labelCol: {
@@ -129,22 +129,45 @@ function DepositWithdraw() {
             title: <Link to="/admin/overview">Trang chủ</Link>,
           },
           {
-            title: 'Rút tiền',
+            title: 'Nạp rút ví',
           },
         ]}
+        style={{ marginBottom: 'var(--spacing-base)' }}
       />
-      <Divider></Divider>
-      <Flex gap="50px">
-        <Flex vertical className="detailBox" style={{ width: '50%' }}>
-          <Form {...formItemLayout} form={form} onFinish={handleSubmit}>
+
+      <Title level={3} style={{ marginBottom: 'var(--spacing-lg)' }}>
+        Quản lý nạp rút ví
+      </Title>
+
+      <Card
+        title="Tạo giao dịch mới"
+        style={{
+          marginBottom: 'var(--spacing-lg)',
+          borderRadius: 'var(--radius-lg)',
+          boxShadow: 'var(--shadow-card)',
+          border: 'none',
+        }}
+        styles={{
+          header: {
+            borderBottom: '2px solid rgba(240, 147, 251, 0.2)',
+            fontWeight: 'var(--font-weight-semibold)',
+          },
+          body: {
+            padding: 'var(--spacing-lg)',
+          },
+        }}
+      >
+        <Form form={form} onFinish={handleSubmit} layout="vertical">
+          <Flex gap="middle" wrap="wrap">
             <Form.Item
               label="Khách hàng"
               name="customer_id"
               rules={[{ required: true, message: 'Hãy chọn khách hàng!' }]}
+              style={{ flex: 1, minWidth: '250px', marginBottom: 'var(--spacing-md)' }}
             >
               <Select
                 showSearch
-                placeholder="Tìm kiếm khách hàng"
+                placeholder="Tìm kiếm theo ID hoặc tên khách hàng"
                 filterOption={false}
                 onSearch={handleSearchCustomer}
                 options={options}
@@ -155,6 +178,7 @@ function DepositWithdraw() {
               label="Loại giao dịch"
               name="type"
               rules={[{ required: true, message: 'Hãy chọn loại giao dịch!' }]}
+              style={{ flex: 1, minWidth: '180px', marginBottom: 'var(--spacing-md)' }}
             >
               <Select
                 placeholder="Chọn loại giao dịch"
@@ -166,14 +190,20 @@ function DepositWithdraw() {
             </Form.Item>
 
             <Form.Item
-              label="Số tiền"
+              label="Số tiền (VNĐ)"
               name="value"
               rules={[
-                { required: true, message: 'Hãy nhập số tiền muốn rút!' },
-                { type: 'integer', min: 1, message: 'Số tiền cần rút là số nguyên lớn hơn 0!' },
+                { required: true, message: 'Hãy nhập số tiền!' },
+                { type: 'integer', min: 1, message: 'Số tiền phải là số nguyên lớn hơn 0!' },
               ]}
+              style={{ flex: 1, minWidth: '200px', marginBottom: 'var(--spacing-md)' }}
             >
-              <InputNumber style={{ width: '100%' }} suffix="VNĐ" />
+              <InputNumber
+                style={{ width: '100%' }}
+                formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                parser={(value) => value.replace(/\$\s?|(,*)/g, '')}
+                placeholder="Nhập số tiền"
+              />
             </Form.Item>
 
             <Form.Item
@@ -185,51 +215,67 @@ function DepositWithdraw() {
                   message: 'Nội dung không được vượt quá 200 ký tự!',
                 },
               ]}
+              style={{ flex: 2, minWidth: '300px', marginBottom: 'var(--spacing-md)' }}
             >
-              <TextArea />
+              <Input placeholder="Nhập nội dung giao dịch (tùy chọn)" maxLength={200} />
             </Form.Item>
-
-            <Form.Item
-              wrapperCol={{
-                offset: 6,
-                span: 20,
-              }}
-            >
-              <Button type="primary" htmlType="submit" loading={loading}>
-                Xác nhận
-              </Button>
-            </Form.Item>
-          </Form>
-        </Flex>
-        <Flex vertical className="detailBox" style={{ width: '50%' }}>
-          <Flex justify="space-between" align="center">
-            <p>
-              Hiển thị từ {pagination.startResult} đến {pagination.endResult} trong tổng{' '}
-              {pagination.total} kết quả
-            </p>
-            <div>
-              Hiển thị:
-              <Select
-                value={pagination.pageSize}
-                style={{ width: 120 }}
-                onChange={(value) => pagination.setPageSize(value)}
-                options={BUSINESS_RULES.PAGINATION.PAGE_SIZE_OPTIONS_SMALL.map((size) => ({
-                  value: size,
-                  label: `${size} / page`,
-                }))}
-              />
-            </div>
           </Flex>
-          <TransactionHistory
-            data={transactions}
-            total={pagination.total}
-            loading={loading}
-            page={pagination.page}
-            pageSize={pagination.pageSize}
-            onPageChange={pagination.handlePageChange}
-          />
+
+          <Flex justify="flex-end" style={{ marginTop: 'var(--spacing-sm)' }}>
+            <Button type="primary" htmlType="submit" loading={loading}>
+              Xác nhận
+            </Button>
+          </Flex>
+        </Form>
+      </Card>
+
+      <Card
+        title="Lịch sử giao dịch gần đây"
+        style={{
+          borderRadius: 'var(--radius-lg)',
+          boxShadow: 'var(--shadow-card)',
+          border: 'none',
+        }}
+        styles={{
+          header: {
+            borderBottom: '2px solid rgba(240, 147, 251, 0.2)',
+            fontWeight: 'var(--font-weight-semibold)',
+          },
+          body: {
+            padding: 'var(--spacing-lg)',
+          },
+        }}
+      >
+        <Flex justify="space-between" align="center" style={{ marginBottom: 'var(--spacing-md)' }}>
+          <Text type="secondary">
+            Hiển thị {pagination.startResult} - {pagination.endResult} trong tổng{' '}
+            <Text strong>{pagination.total}</Text> kết quả
+          </Text>
+          <Flex gap="small" align="center">
+            <Text type="secondary">Hiển thị:</Text>
+            <Select
+              value={pagination.pageSize.toString()}
+              style={{ width: 120 }}
+              onChange={(value) => {
+                pagination.setPageSize(parseInt(value));
+                pagination.resetToFirstPage();
+              }}
+              options={BUSINESS_RULES.PAGINATION.PAGE_SIZE_OPTIONS_SMALL.map((size) => ({
+                value: size.toString(),
+                label: `${size} / trang`,
+              }))}
+            />
+          </Flex>
         </Flex>
-      </Flex>
+        <TransactionHistory
+          data={transactions}
+          total={pagination.total}
+          loading={loading}
+          page={pagination.page}
+          pageSize={pagination.pageSize}
+          onPageChange={pagination.handlePageChange}
+        />
+      </Card>
     </div>
   );
 }

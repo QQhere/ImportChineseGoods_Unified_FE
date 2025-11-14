@@ -6,7 +6,6 @@ import { getData as getDataFromResponse, isSuccess } from '@shared/utils/respons
 import {
   Breadcrumb,
   Button,
-  Divider,
   Typography,
   Flex,
   Form,
@@ -14,25 +13,18 @@ import {
   InputNumber,
   notification,
   Select,
-  Table,
+  Card,
+  Row,
+  Col,
+  Statistic,
+  Alert,
 } from 'antd';
+import { WalletOutlined, BankOutlined, DollarOutlined } from '@ant-design/icons';
 import React, { useEffect, useState } from 'react';
-import { use } from 'react';
 import { Link } from 'react-router-dom';
 import TransactionHistory from './components/TransactionHistory';
 
-const { Text } = Typography;
-
-const formItemLayout = {
-  labelCol: {
-    xs: { span: 24 },
-    sm: { span: 6 },
-  },
-  wrapperCol: {
-    xs: { span: 24 },
-    sm: { span: 14 },
-  },
-};
+const { Title, Text } = Typography;
 
 function Withdraws() {
   const [form] = Form.useForm();
@@ -74,7 +66,7 @@ function Withdraws() {
       setLoading(false);
     };
     fetchTransactions();
-  }, [balance]);
+  }, [balance, page, pageSize]);
 
   const handleSubmit = async (values) => {
     if (values.value > balance) {
@@ -90,15 +82,13 @@ function Withdraws() {
         setBalance(data?.transaction?.balance_after || 0);
         notification.success({
           message: 'Rút tiền thành công!',
-          description:
-            res?.message || 'Yêu cầu rút tiền của bạn đã được gửi đi, vui lòng chờ xác nhận!',
+          description: res?.message || 'Yêu cầu rút tiền của bạn đã được gửi đi, vui lòng chờ xác nhận!',
         });
         form.resetFields();
       } else {
         const errorData = getDataFromResponse(res);
         let errorDescription = res?.message || 'Có lỗi xảy ra, vui lòng thử lại sau!';
 
-        // Kiểm tra nếu có errors từ validation
         if (errorData?.errors && Array.isArray(errorData.errors) && errorData.errors.length > 0) {
           errorDescription = errorData.errors.map((err) => err.message).join('\n');
         }
@@ -120,14 +110,15 @@ function Withdraws() {
 
   const handlePageChange = (newPage, newPageSize) => {
     setPage(newPage);
+    if (newPageSize !== pageSize) {
+      setPageSize(newPageSize);
+    }
   };
 
   const handlePageSizeChange = (value) => {
-    setPageSize(value);
+    setPageSize(Number(value));
+    setPage(1);
   };
-
-  const startResult = (page - 1) * pageSize + 1;
-  const endResult = Math.min(page * pageSize, total);
 
   return (
     <div>
@@ -140,121 +131,226 @@ function Withdraws() {
             title: 'Rút tiền',
           },
         ]}
+        style={{ marginBottom: 'var(--spacing-base)' }}
       />
-      <Divider></Divider>
-      <Flex gap="50px">
-        <Flex vertical className="detailBox" style={{ width: '50%' }}>
-          <Form {...formItemLayout} form={form} onFinish={handleSubmit}>
-            <Form.Item
-              label="Ngân hàng"
-              name="bank"
-              rules={[{ required: true, message: 'Hãy chọn ngân hàng!' }]}
-            >
-              <Select
-                showSearch
-                placeholder="Chọn ngân hàng"
-                optionFilterProp="label"
-                options={BANK_OPTIONS}
+
+      <Title level={3} style={{ marginBottom: 'var(--spacing-xl)' }}>
+        <WalletOutlined style={{ marginRight: 'var(--spacing-sm)', color: 'var(--customer-primary)' }} />
+        Yêu cầu rút tiền
+      </Title>
+
+      <Card
+        style={{
+          borderRadius: 'var(--radius-lg)',
+          boxShadow: 'var(--shadow-card)',
+          border: 'none',
+          marginBottom: 'var(--spacing-xl)',
+        }}
+        styles={{
+          body: {
+            padding: 'var(--spacing-xl)',
+          },
+        }}
+      >
+        <Statistic
+          title={
+            <Text style={{ fontSize: 'var(--font-size-base)', color: 'var(--color-text-secondary)' }}>
+              Số dư hiện tại
+            </Text>
+          }
+          value={balance}
+          formatter={(value) => formatUnit.moneyVN(value)}
+          valueStyle={{
+            fontSize: 'var(--font-size-3xl)',
+            color: 'var(--customer-primary)',
+            fontWeight: 'var(--font-weight-bold)',
+          }}
+          prefix={<DollarOutlined />}
+        />
+      </Card>
+
+      <Row gutter={[24, 24]}>
+        <Col xs={24} lg={12}>
+          <Card
+            title={
+              <span>
+                <BankOutlined style={{ marginRight: 'var(--spacing-sm)' }} />
+                Thông tin rút tiền
+              </span>
+            }
+            style={{
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: 'var(--shadow-card)',
+              border: 'none',
+              height: '100%',
+            }}
+            styles={{
+              header: {
+                borderBottom: `2px solid var(--customer-primary-lighter)`,
+                fontWeight: 'var(--font-weight-semibold)',
+              },
+              body: {
+                padding: 'var(--spacing-xl)',
+              },
+            }}
+          >
+            <Form form={form} onFinish={handleSubmit} layout="vertical" size="large" requiredMark="optional">
+              <Form.Item
+                label="Ngân hàng"
+                name="bank"
+                rules={[{ required: true, message: 'Hãy chọn ngân hàng!' }]}
+                style={{ marginBottom: 'var(--spacing-base)' }}
+              >
+                <Select
+                  showSearch
+                  placeholder="Chọn ngân hàng"
+                  optionFilterProp="label"
+                  options={BANK_OPTIONS}
+                  style={{ borderRadius: 'var(--radius-md)' }}
+                />
+              </Form.Item>
+
+              <Form.Item
+                label="Số tài khoản"
+                name="bank_account"
+                rules={[
+                  { required: true, message: 'Hãy nhập số tài khoản!' },
+                  {
+                    pattern: /^[0-9]{6,20}$/,
+                    message: 'Số tài khoản phải là số, từ 6 đến 20 chữ số!',
+                  },
+                ]}
+                style={{ marginBottom: 'var(--spacing-base)' }}
+              >
+                <Input placeholder="Nhập số tài khoản" style={{ borderRadius: 'var(--radius-md)' }} />
+              </Form.Item>
+
+              <Form.Item
+                label="Tên chủ sở hữu"
+                name="bank_owner"
+                rules={[
+                  { required: true, message: 'Hãy điền tên chủ sở hữu!' },
+                  {
+                    pattern: /^[a-zA-ZÀ-ỹ\s]+$/,
+                    message: 'Tên chỉ được chứa chữ cái và khoảng trắng!',
+                  },
+                ]}
+                style={{ marginBottom: 'var(--spacing-base)' }}
+                tooltip="Nhập chính xác tên trên thẻ ngân hàng"
+              >
+                <Input placeholder="NGUYEN VAN A" style={{ borderRadius: 'var(--radius-md)' }} />
+              </Form.Item>
+
+              <Form.Item
+                label="Số tiền"
+                name="value"
+                rules={[
+                  { required: true, message: 'Hãy nhập số tiền muốn rút!' },
+                  { type: 'integer', min: 1, message: 'Số tiền cần rút là số nguyên lớn hơn 0!' },
+                ]}
+                style={{ marginBottom: 'var(--spacing-base)' }}
+              >
+                <InputNumber
+                  style={{ width: '100%', borderRadius: 'var(--radius-md)' }}
+                  suffix="VNĐ"
+                  placeholder="Nhập số tiền"
+                  formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                  parser={(value) => value.replace(/,/g, '')}
+                />
+              </Form.Item>
+
+              <Form.Item
+                label="Ghi chú"
+                name="note"
+                rules={[
+                  {
+                    max: 200,
+                    message: 'Ghi chú không được vượt quá 200 ký tự!',
+                  },
+                ]}
+                style={{ marginBottom: 'var(--spacing-xl)' }}
+              >
+                <Input.TextArea
+                  rows={3}
+                  placeholder="Ghi chú (tùy chọn)"
+                  style={{ borderRadius: 'var(--radius-md)' }}
+                />
+              </Form.Item>
+
+              <Alert
+                message="Lưu ý"
+                description="Tiền sẽ được chuyển về tài khoản trong vòng 24h kể từ khi được duyệt"
+                type="warning"
+                showIcon
+                style={{ marginBottom: 'var(--spacing-xl)', borderRadius: 'var(--radius-md)' }}
               />
-            </Form.Item>
 
-            <Form.Item
-              label="Số tài khoản"
-              name="bank_account"
-              rules={[
-                { required: true, message: 'Hãy nhập số tài khoản!' },
-                {
-                  pattern: /^[0-9]{6,20}$/,
-                  message: 'Số tài khoản phải là số, từ 6 đến 20 chữ số!',
-                },
-              ]}
-            >
-              <Input />
-            </Form.Item>
+              <Form.Item style={{ marginBottom: 0 }}>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  loading={loading}
+                  block
+                  style={{
+                    height: 'var(--button-height-lg)',
+                    fontSize: 'var(--font-size-base)',
+                    borderRadius: 'var(--radius-md)',
+                    fontWeight: 'var(--font-weight-medium)',
+                  }}
+                >
+                  Gửi yêu cầu rút tiền
+                </Button>
+              </Form.Item>
+            </Form>
+          </Card>
+        </Col>
 
-            <Form.Item
-              label="Tên chủ sở hữu"
-              name="bank_owner"
-              rules={[
-                { required: true, message: 'Hãy điền tên chủ sở hữu!' },
-                {
-                  pattern: /^[a-zA-ZÀ-ỹ\s]+$/,
-                  message: 'Tên chỉ được chứa chữ cái và khoảng trắng!',
-                },
-              ]}
-            >
-              <Input />
-            </Form.Item>
-
-            <Form.Item
-              label="Số tiền"
-              name="value"
-              rules={[
-                { required: true, message: 'Hãy nhập số tiền muốn rút!' },
-                { type: 'integer', min: 1, message: 'Số tiền cần rút là số nguyên lớn hơn 0!' },
-              ]}
-            >
-              <InputNumber style={{ width: '100%' }} suffix="VNĐ" />
-            </Form.Item>
-
-            <Form.Item
-              label="Ghi chú"
-              name="note"
-              rules={[
-                {
-                  max: 200,
-                  message: 'Ghi chú không được vượt quá 200 ký tự!',
-                },
-              ]}
-            >
-              <Input />
-            </Form.Item>
-
-            <Form.Item
-              wrapperCol={{
-                offset: 6,
-                span: 20,
-              }}
-            >
-              <Button type="primary" htmlType="submit" loading={loading}>
-                Xác nhận
-              </Button>
-            </Form.Item>
-          </Form>
-          <div>
-            <p>Số dư hiện tại: {formatUnit.moneyVN(balance)}</p>
-            <Text type="danger">Tiền sẽ được chuyển về tài khoản trong vòng 24h</Text>
-          </div>
-        </Flex>
-        <Flex vertical className="detailBox" style={{ width: '50%' }}>
-          <Flex justify="space-between" align="center">
-            <p>
-              Hiển thị từ {startResult} đến {endResult} trong tổng {total} kết quả
-            </p>
-            <div>
-              Hiển thị:
+        <Col xs={24} lg={12}>
+          <Card
+            title="Lịch sử rút tiền"
+            extra={
               <Select
-                defaultValue="10"
-                style={{ width: 120 }}
+                value={pageSize.toString()}
+                style={{
+                  width: 120,
+                  borderRadius: 'var(--radius-md)',
+                }}
+                size="small"
                 onChange={handlePageSizeChange}
                 options={[
-                  { value: '10', label: '10 / page' },
-                  { value: '20', label: '20 / page' },
-                  { value: '50', label: '50 / page' },
+                  { value: '10', label: '10 / trang' },
+                  { value: '20', label: '20 / trang' },
+                  { value: '50', label: '50 / trang' },
                 ]}
               />
-            </div>
-          </Flex>
-          <TransactionHistory
-            data={transactions}
-            total={total}
-            loading={loading}
-            page={page}
-            pageSize={pageSize}
-            onPageChange={handlePageChange}
-          />
-        </Flex>
-      </Flex>
+            }
+            style={{
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: 'var(--shadow-card)',
+              border: 'none',
+              height: '100%',
+            }}
+            styles={{
+              header: {
+                borderBottom: `2px solid var(--customer-primary-lighter)`,
+                fontWeight: 'var(--font-weight-semibold)',
+              },
+              body: {
+                padding: 0,
+              },
+            }}
+          >
+            <TransactionHistory
+              data={transactions}
+              total={total}
+              loading={loading}
+              page={page}
+              pageSize={pageSize}
+              onPageChange={handlePageChange}
+            />
+          </Card>
+        </Col>
+      </Row>
     </div>
   );
 }

@@ -121,6 +121,7 @@ const EmployeeList = ({ data, total, loading, page, pageSize, onPageChange }) =>
                     content: 'Bạn có chắc chắn muốn khóa tài khoản này?',
                     okText: 'Khóa',
                     cancelText: 'Hủy',
+                    rootClassName: 'admin-modal-confirm',
                     onOk: () => handleLock(record.id),
                   })
                 }

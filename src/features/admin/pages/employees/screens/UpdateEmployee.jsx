@@ -1,9 +1,11 @@
 import { employeeApi } from '@admin/api/employeeApi';
 import FormEmployee from '@admin/components/FormEmployee';
-import { Breadcrumb, Divider, notification } from 'antd';
+import { Breadcrumb, notification, Card, Typography } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
+
+const { Title } = Typography;
 
 function UpdateEmployee() {
   const { employee_id } = useParams();
@@ -51,20 +53,41 @@ function UpdateEmployee() {
             title: <Link to="/admin/overview">Trang chủ</Link>,
           },
           {
+            title: <Link to="/admin/employees">Danh sách nhân viên</Link>,
+          },
+          {
             title: 'Cập nhật nhân viên',
           },
           {
             title: employee?.name,
           },
         ]}
+        style={{ marginBottom: 'var(--spacing-base)' }}
       />
-      <Divider />
-      <FormEmployee
-        data={employee}
-        handleSubmit={updateEmployee}
-        loading={loading}
-        setLoading={setEmployee}
-      />
+
+      <Title level={3} style={{ marginBottom: 'var(--spacing-lg)' }}>
+        Cập nhật nhân viên - {employee?.name}
+      </Title>
+
+      <Card
+        style={{
+          borderRadius: 'var(--radius-lg)',
+          boxShadow: 'var(--shadow-card)',
+          border: 'none',
+        }}
+        styles={{
+          body: {
+            padding: 'var(--spacing-lg)',
+          },
+        }}
+      >
+        <FormEmployee
+          data={employee}
+          handleSubmit={updateEmployee}
+          loading={loading}
+          setLoading={setEmployee}
+        />
+      </Card>
     </div>
   );
 }

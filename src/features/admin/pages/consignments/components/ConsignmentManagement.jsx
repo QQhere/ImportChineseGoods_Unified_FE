@@ -46,60 +46,59 @@ export default function ConsignmentManagement({ data, locked }) {
   };
 
   return (
-    <Flex vertical gap="20px" style={{ marginTop: '20px' }}>
-      <Form form={form} style={{ width: '100%' }} onFinish={handleUpdate} disabled={locked}>
-        <Form.Item
-          label="Cân nặng (kg)"
-          name="weight"
-          rules={[
-            {
-              required: true,
-              message: 'Hãy nhập cân nặng!',
-            },
-          ]}
-        >
-          <InputNumber style={{ width: '100%' }} min={0} />
-        </Form.Item>
+    <Form form={form} layout="vertical" style={{ width: '100%' }} onFinish={handleUpdate} disabled={locked}>
+      <Form.Item
+        label="Cân nặng (kg)"
+        name="weight"
+        rules={[
+          {
+            required: true,
+            message: 'Hãy nhập cân nặng!',
+          },
+        ]}
+        style={{ marginBottom: 'var(--spacing-md)' }}
+      >
+        <InputNumber style={{ width: '100%' }} min={0} />
+      </Form.Item>
 
-        <Form.Item
-          label="CK phí vận chuyển (%)"
-          name="shipping_discount"
-          rules={[
-            {
-              required: true,
-              message: 'Hãy nhập CK phí vận chuyển!',
-            },
-          ]}
-        >
-          <InputNumber style={{ width: '100%' }} min={0} max={100} />
-        </Form.Item>
+      <Form.Item
+        label="CK phí vận chuyển (%)"
+        name="shipping_discount"
+        rules={[
+          {
+            required: true,
+            message: 'Hãy nhập CK phí vận chuyển!',
+          },
+        ]}
+        style={{ marginBottom: 'var(--spacing-md)' }}
+      >
+        <InputNumber style={{ width: '100%' }} min={0} max={100} />
+      </Form.Item>
 
-        <Form.Item
-          label="Phí phát sinh"
-          name="incurred_fee"
-          rules={[
-            {
-              required: true,
-              message: 'Hãy nhập phí phát sinh!',
-            },
-          ]}
-        >
-          <InputNumber style={{ width: '100%' }} min={0} suffix={'đ'} />
-        </Form.Item>
+      <Form.Item
+        label="Phí phát sinh"
+        name="incurred_fee"
+        rules={[
+          {
+            required: true,
+            message: 'Hãy nhập phí phát sinh!',
+          },
+        ]}
+        style={{ marginBottom: 'var(--spacing-md)' }}
+      >
+        <InputNumber style={{ width: '100%' }} min={0} suffix={'đ'} />
+      </Form.Item>
 
-        <Form.Item label="Ghi chú" name="note">
-          <Input.TextArea style={{ width: '100%' }} />
-        </Form.Item>
+      <Form.Item label="Ghi chú" name="note" style={{ marginBottom: 'var(--spacing-md)' }}>
+        <Input.TextArea style={{ width: '100%' }} />
+      </Form.Item>
 
-        <Form.Item>
-          <Flex justify="end" gap="middle">
-            <Button type="primary" htmlType="submit">
-              Cập nhật
-            </Button>
-            <Button onClick={handleReset}>Hủy thay đổi</Button>
-          </Flex>
-        </Form.Item>
-      </Form>
-    </Flex>
+      <Flex justify="flex-end" gap="var(--spacing-sm)" style={{ marginTop: 'var(--spacing-sm)' }}>
+        <Button type="primary" htmlType="submit">
+          Cập nhật
+        </Button>
+        <Button onClick={handleReset}>Hủy thay đổi</Button>
+      </Flex>
+    </Form>
   );
 }

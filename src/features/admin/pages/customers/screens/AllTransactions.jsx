@@ -1,6 +1,7 @@
 import { transactionApi } from '@customer/api/transactionApi';
 import TransactionsAll from '../components/TransactionsAll';
-import { Breadcrumb, Button, DatePicker, Divider, Flex, Form, Input, Select } from 'antd';
+import { Breadcrumb, Button, Card, DatePicker, Flex, Form, Input, Select, Typography } from 'antd';
+import { SearchOutlined, FilterOutlined } from '@ant-design/icons';
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import dayjs from 'dayjs';
@@ -11,6 +12,7 @@ import { getData } from '@shared/utils/responseHelper';
 import { BUSINESS_RULES } from '@shared/constants/businessRules';
 
 const { RangePicker } = DatePicker;
+const { Title, Text } = Typography;
 
 function AllTransactions() {
   const [transactions, setTransactions] = useState([]);
@@ -43,10 +45,10 @@ function AllTransactions() {
   ];
 
   const rangePresets = [
-    { label: '7 ngày qua', value: [dayjs().add(-7, 'd'), dayjs()] },
-    { label: '14 ngày qua', value: [dayjs().add(-14, 'd'), dayjs()] },
-    { label: '30 ngày qua', value: [dayjs().add(-30, 'd'), dayjs()] },
-    { label: '90 ngày qua', value: [dayjs().add(-90, 'd'), dayjs()] },
+    { label: 'Last 7 Days', value: [dayjs().add(-7, 'd'), dayjs()] },
+    { label: 'Last 14 Days', value: [dayjs().add(-14, 'd'), dayjs()] },
+    { label: 'Last 30 Days', value: [dayjs().add(-30, 'd'), dayjs()] },
+    { label: 'Last 90 Days', value: [dayjs().add(-90, 'd'), dayjs()] },
   ];
 
   const handleFilter = (values) => {
@@ -99,61 +101,93 @@ function AllTransactions() {
           { title: <Link to="/admin/overview">Trang chủ</Link> },
           { title: 'Tất cả giao dịch' },
         ]}
+        style={{ marginBottom: 'var(--spacing-base)' }}
       />
-      <Divider />
 
-      <Form
-        layout="inline"
-        onFinish={handleFilter}
-        style={{ marginBottom: '16px' }}
-        initialValues={filter}
+      <Title level={3} style={{ marginBottom: 'var(--spacing-lg)' }}>
+        Tất cả giao dịch
+      </Title>
+
+      <Card
+        style={{
+          marginBottom: 'var(--spacing-lg)',
+          borderRadius: 'var(--radius-lg)',
+          boxShadow: 'var(--shadow-card)',
+          border: 'none',
+        }}
+        styles={{
+          body: {
+            padding: 'var(--spacing-lg)',
+          },
+        }}
       >
-        <Form.Item label="Loại giao dịch" name="type">
-          <Select options={typeOptions} style={{ width: '200px' }} />
-        </Form.Item>
-        <Form.Item label="Trạng thái" name="status">
-          <Select options={statusOptions} style={{ width: '200px' }} />
-        </Form.Item>
-        <Form.Item label="Thời gian" name="dateRange">
-          <RangePicker allowClear={false} presets={rangePresets} />
-        </Form.Item>
-        <Form.Item label="Từ khóa" name="search">
-          <Input placeholder="Nhập mã giao dịch, khách hàng..." />
-        </Form.Item>
-        <Form.Item>
-          <Button type="primary" htmlType="submit">
-            Lọc
-          </Button>
-        </Form.Item>
-      </Form>
+        <Form layout="vertical" onFinish={handleFilter} initialValues={filter}>
+          <Flex gap="middle" wrap="wrap" align="flex-end">
+            <Form.Item label="Loại giao dịch" name="type" style={{ marginBottom: 0, minWidth: '200px' }}>
+              <Select options={typeOptions} placeholder="Chọn loại giao dịch" />
+            </Form.Item>
+            <Form.Item label="Trạng thái" name="status" style={{ marginBottom: 0, minWidth: '200px' }}>
+              <Select options={statusOptions} placeholder="Chọn trạng thái" />
+            </Form.Item>
+            <Form.Item label="Thời gian" name="dateRange" style={{ marginBottom: 0, minWidth: '300px' }}>
+              <RangePicker allowClear={false} presets={rangePresets} style={{ width: '100%' }} />
+            </Form.Item>
+            <Form.Item label="Từ khóa" name="search" style={{ marginBottom: 0, flex: 1, minWidth: '300px' }}>
+              <Input placeholder="Nhập mã giao dịch, tên khách hàng..." prefix={<SearchOutlined />} />
+            </Form.Item>
+            <Form.Item style={{ marginBottom: 0 }}>
+              <Button type="primary" htmlType="submit" icon={<FilterOutlined />}>
+                Lọc
+              </Button>
+            </Form.Item>
+          </Flex>
+        </Form>
+      </Card>
 
-      <Flex justify="space-between" align="center">
-        <p>
-          Hiển thị từ {pagination.startResult} đến {pagination.endResult} trong tổng{' '}
-          {pagination.total} kết quả
-        </p>
-        <div>
-          Hiển thị:
-          <Select
-            value={pagination.pageSize}
-            style={{ width: 120 }}
-            onChange={(value) => pagination.setPageSize(value)}
-            options={BUSINESS_RULES.PAGINATION.PAGE_SIZE_OPTIONS.map((size) => ({
-              value: size,
-              label: `${size} / page`,
-            }))}
-          />
-        </div>
-      </Flex>
+      <Card
+        style={{
+          borderRadius: 'var(--radius-lg)',
+          boxShadow: 'var(--shadow-card)',
+          border: 'none',
+        }}
+        styles={{
+          body: {
+            padding: 'var(--spacing-lg)',
+          },
+        }}
+      >
+        <Flex justify="space-between" align="center" style={{ marginBottom: 'var(--spacing-md)' }}>
+          <Text type="secondary">
+            Hiển thị {pagination.startResult} - {pagination.endResult} trong tổng{' '}
+            <Text strong>{pagination.total}</Text> kết quả
+          </Text>
 
-      <TransactionsAll
-        data={transactions}
-        loading={loading}
-        page={pagination.page}
-        pageSize={pagination.pageSize}
-        total={pagination.total}
-        onPageChange={pagination.setPage}
-      />
+          <Flex gap="small" align="center">
+            <Text type="secondary">Hiển thị:</Text>
+            <Select
+              value={pagination.pageSize.toString()}
+              style={{ width: 120 }}
+              onChange={(value) => {
+                pagination.setPageSize(parseInt(value));
+                pagination.resetToFirstPage();
+              }}
+              options={BUSINESS_RULES.PAGINATION.PAGE_SIZE_OPTIONS.map((size) => ({
+                value: size.toString(),
+                label: `${size} / trang`,
+              }))}
+            />
+          </Flex>
+        </Flex>
+
+        <TransactionsAll
+          data={transactions}
+          loading={loading}
+          page={pagination.page}
+          pageSize={pagination.pageSize}
+          total={pagination.total}
+          onPageChange={pagination.handlePageChange}
+        />
+      </Card>
     </div>
   );
 }

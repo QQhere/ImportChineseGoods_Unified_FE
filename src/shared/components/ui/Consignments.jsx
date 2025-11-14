@@ -49,6 +49,7 @@ const ConsignmentsList = ({
       title: 'STT',
       dataIndex: 'key',
       rowScope: 'row',
+      align: 'center',
       render: (text, record) => {
         page = page || 1;
         pageSize = pageSize || 1000;
@@ -102,6 +103,7 @@ const ConsignmentsList = ({
                       'Thao tác này không thể hoàn tác. Bạn có chắc chắn muốn xóa đơn hàng này?',
                     okText: 'Xác nhận',
                     cancelText: 'Đóng',
+                    rootClassName: 'admin-modal-confirm',
                     onOk: async () => {
                       await handleDelete(record);
                     },

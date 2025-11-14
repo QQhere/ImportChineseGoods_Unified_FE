@@ -4,11 +4,9 @@ import formatDate from '@shared/utils/formatDate';
 import { formatUnit } from '@shared/utils/formatUnit';
 import {
   Breadcrumb,
-  Divider,
   Flex,
   notification,
   Tag,
-  Timeline,
   Card,
   Typography,
   Popover,
@@ -19,7 +17,7 @@ import { Link, useParams } from 'react-router-dom';
 import ConsignmentManagement from '../components/ConsignmentManagement';
 import Histories from '@admin/components/Histories';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
-const { Text, Paragraph } = Typography;
+const { Text, Paragraph, Title } = Typography;
 
 function ConsignmentDetail() {
   const { consignment_id } = useParams();
@@ -63,10 +61,29 @@ function ConsignmentDetail() {
             title: consignment_id,
           },
         ]}
+        style={{ marginBottom: 'var(--spacing-base)' }}
       />
-      <Divider />
-      <Flex gap="20px">
-        <Card loading={loading} className="detailBox">
+
+      <Title level={3} style={{ marginBottom: 'var(--spacing-lg)' }}>
+        Thông tin đơn ký gửi - {consignment_id}
+      </Title>
+
+      <Flex gap="var(--spacing-lg)" wrap="wrap">
+        <Card
+          loading={loading}
+          style={{
+            flex: '1 1 calc(60% - var(--spacing-lg))',
+            minWidth: '500px',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-card)',
+            border: 'none',
+          }}
+          styles={{
+            body: {
+              padding: 'var(--spacing-lg)',
+            },
+          }}
+        >
           <Flex gap="40px" justify="space-between">
             <div style={{ width: '300px' }}>
               <div className="two-column">
@@ -163,8 +180,25 @@ function ConsignmentDetail() {
             </div>
           </Flex>
         </Card>
-        <Card loading={loading} className="detailBox" style={{ width: '800px' }}>
-          <h3 style={{ textAlign: 'center' }}>Quản lý đơn hàng</h3>
+        <Card
+          loading={loading}
+          title="Quản lý đơn hàng"
+          style={{
+            flex: '0 0 450px',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-card)',
+            border: 'none',
+          }}
+          styles={{
+            header: {
+              borderBottom: '2px solid rgba(240, 147, 251, 0.2)',
+              fontWeight: 'var(--font-weight-semibold)',
+            },
+            body: {
+              padding: 'var(--spacing-lg)',
+            },
+          }}
+        >
           <ConsignmentManagement data={consignment} locked={locked} />
         </Card>
       </Flex>

@@ -117,155 +117,160 @@ export default function OrderManagement({ data, locked }) {
   };
 
   return (
-    <Flex vertical gap="20px" style={{ marginTop: '20px' }}>
-      <Form form={form} style={{ width: '100%' }} onFinish={handleUpdate} disabled={locked}>
-        <Form.Item
-          label="Cân nặng (kg)"
-          name="weight"
-          rules={[
-            {
-              required: true,
-              message: 'Hãy nhập cân nặng!',
-            },
-          ]}
-        >
-          <InputNumber style={{ width: '100%' }} min={0} />
-        </Form.Item>
-        <Form.Item
-          label="CK phí mua hàng (%)"
-          name="purchase_discount"
-          rules={[
-            {
-              required: true,
-              message: 'Hãy nhập CK phí mua hàng!',
-            },
-          ]}
-        >
-          <InputNumber style={{ width: '100%' }} min={0} max={100} />
-        </Form.Item>
+    <Form form={form} layout="vertical" style={{ width: '100%' }} onFinish={handleUpdate} disabled={locked}>
+      <Form.Item
+        label="Cân nặng (kg)"
+        name="weight"
+        rules={[
+          {
+            required: true,
+            message: 'Hãy nhập cân nặng!',
+          },
+        ]}
+        style={{ marginBottom: 'var(--spacing-md)' }}
+      >
+        <InputNumber style={{ width: '100%' }} min={0} />
+      </Form.Item>
+      <Form.Item
+        label="CK phí mua hàng (%)"
+        name="purchase_discount"
+        rules={[
+          {
+            required: true,
+            message: 'Hãy nhập CK phí mua hàng!',
+          },
+        ]}
+        style={{ marginBottom: 'var(--spacing-md)' }}
+      >
+        <InputNumber style={{ width: '100%' }} min={0} max={100} />
+      </Form.Item>
 
+      <Form.Item
+        label="CK phí vận chuyển (%)"
+        name="shipping_discount"
+        rules={[
+          {
+            required: true,
+            message: 'Hãy nhập CK phí vận chuyển!',
+          },
+        ]}
+        style={{ marginBottom: 'var(--spacing-md)' }}
+      >
+        <InputNumber style={{ width: '100%' }} min={0} max={100} />
+      </Form.Item>
+
+      <Form.Item
+        label="Phí đóng gói (đ)"
+        name="packing_fee"
+        rules={[
+          {
+            required: true,
+            message: 'Hãy nhập phí đóng gói!',
+          },
+          {
+            type: 'integer',
+            message: 'Phí đóng gói phải là số nguyên!',
+          },
+        ]}
+        style={{ marginBottom: 'var(--spacing-md)' }}
+      >
+        <InputNumber style={{ width: '100%' }} min={0} />
+      </Form.Item>
+
+      <Form.Item
+        label="Phí kiểm đếm"
+        name="counting_fee"
+        rules={[
+          {
+            required: true,
+            message: 'Hãy nhập phí kiểm đếm!',
+          },
+          {
+            type: 'integer',
+            message: 'Phí đóng gói phải là số nguyên!',
+          },
+        ]}
+        style={{ marginBottom: 'var(--spacing-md)' }}
+      >
+        <InputNumber style={{ width: '100%' }} min={0} suffix="đ" />
+      </Form.Item>
+
+      <Form.Item
+        label="Phí phát sinh"
+        name="incurred_fee"
+        rules={[
+          {
+            required: true,
+            message: 'Hãy nhập phí phát sinh!',
+          },
+        ]}
+        style={{ marginBottom: 'var(--spacing-md)' }}
+      >
+        <InputNumber style={{ width: '100%' }} min={0} suffix={'đ'} />
+      </Form.Item>
+
+      {isDeposited && (
         <Form.Item
-          label="CK phí vận chuyển (%)"
-          name="shipping_discount"
+          label="Mã hợp đồng"
+          name="contract_code"
           rules={[
             {
-              required: true,
-              message: 'Hãy nhập CK phí vận chuyển!',
+              pattern: /^[a-zA-Z0-9]+$/,
+              message:
+                'Mã hợp đồng chỉ được chứa chữ cái và số, không được có dấu cách hoặc ký tự đặc biệt',
             },
           ]}
+          style={{ marginBottom: 'var(--spacing-md)' }}
         >
-          <InputNumber style={{ width: '100%' }} min={0} max={100} />
+          <Input style={{ width: '100%' }} placeholder="Nhập mã hợp đồng" />
         </Form.Item>
+      )}
 
-        <Form.Item
-          label="Phí đóng gói (đ)"
-          name="packing_fee"
-          rules={[
-            {
-              required: true,
-              message: 'Hãy nhập phí đóng gói!',
-            },
-            {
-              type: 'integer',
-              message: 'Phí đóng gói phải là số nguyên!',
-            },
-          ]}
-        >
-          <InputNumber style={{ width: '100%' }} min={0} />
-        </Form.Item>
-
-        <Form.Item
-          label="Phí kiểm đếm"
-          name="counting_fee"
-          rules={[
-            {
-              required: true,
-              message: 'Hãy nhập phí kiểm đếm!',
-            },
-            {
-              type: 'integer',
-              message: 'Phí đóng gói phải là số nguyên!',
-            },
-          ]}
-        >
-          <InputNumber style={{ width: '100%' }} min={0} suffix="đ" />
-        </Form.Item>
-
-        <Form.Item
-          label="Phí phát sinh"
-          name="incurred_fee"
-          rules={[
-            {
-              required: true,
-              message: 'Hãy nhập phí phát sinh!',
-            },
-          ]}
-        >
-          <InputNumber style={{ width: '100%' }} min={0} suffix={'đ'} />
-        </Form.Item>
-
-        {isDeposited && (
+      {showAdditionalFields && (
+        <>
+          <Form.Item label="Tiền hàng (¥)" name="commodity_money" style={{ marginBottom: 'var(--spacing-md)' }}>
+            <InputNumber style={{ width: '100%' }} disabled />
+          </Form.Item>
           <Form.Item
-            label="Mã hợp đồng"
-            name="contract_code"
-            rules={[
-              {
-                pattern: /^[a-zA-Z0-9]+$/,
-                message:
-                  'Mã hợp đồng chỉ được chứa chữ cái và số, không được có dấu cách hoặc ký tự đặc biệt',
-              },
-            ]}
+            label="Phí ship nội địa (¥)"
+            name="china_shipping_fee"
+            rules={[{ required: true, message: 'Hãy nhập phí ship nội địa!' }]}
+            style={{ marginBottom: 'var(--spacing-md)' }}
           >
-            <Input style={{ width: '100%' }} placeholder="Nhập mã hợp đồng" />
+            <InputNumber style={{ width: '100%' }} min={0} />
           </Form.Item>
-        )}
 
-        {showAdditionalFields && (
-          <>
-            <Form.Item label="Tiền hàng (¥)" name="commodity_money">
-              <InputNumber style={{ width: '100%' }} disabled />
-            </Form.Item>
-            <Form.Item
-              label="Phí ship nội địa (¥)"
-              name="china_shipping_fee"
-              rules={[{ required: true, message: 'Hãy nhập phí ship nội địa!' }]}
-            >
-              <InputNumber style={{ width: '100%' }} min={0} />
-            </Form.Item>
-
-            <Form.Item
-              label="Thanh toán thực (¥)"
-              name="actual_payment_amount"
-              rules={[{ required: true, message: 'Hãy nhập số tiền thanh toán thực!' }]}
-            >
-              <InputNumber style={{ width: '100%' }} min={0} />
-            </Form.Item>
-
-            <Form.Item label="Tiền thương lượng (¥)" name="negotiable_money">
-              <InputNumber style={{ width: '100%' }} disabled />
-            </Form.Item>
-          </>
-        )}
-
-        {isOrdered && (
-          <Form.Item label="Mã vận đơn" name="bol_code">
-            <Input style={{ width: '100%' }} placeholder="Nhập mã vận đơn" />
+          <Form.Item
+            label="Thanh toán thực (¥)"
+            name="actual_payment_amount"
+            rules={[{ required: true, message: 'Hãy nhập số tiền thanh toán thực!' }]}
+            style={{ marginBottom: 'var(--spacing-md)' }}
+          >
+            <InputNumber style={{ width: '100%' }} min={0} />
           </Form.Item>
-        )}
 
-        <Form.Item label="Ghi chú" name="note">
-          <Input.TextArea style={{ width: '100%' }} placeholder="Nhập ghi chú" />
-        </Form.Item>
+          <Form.Item label="Tiền thương lượng (¥)" name="negotiable_money" style={{ marginBottom: 'var(--spacing-md)' }}>
+            <InputNumber style={{ width: '100%' }} disabled />
+          </Form.Item>
+        </>
+      )}
 
-        <Form.Item>
-          <Flex justify="end" gap="middle">
-            <Button type="primary" htmlType="submit">
-              Cập nhật
-            </Button>
-            <Button onClick={handleReset}>Hủy thay đổi</Button>
-          </Flex>
+      {isOrdered && (
+        <Form.Item label="Mã vận đơn" name="bol_code" style={{ marginBottom: 'var(--spacing-md)' }}>
+          <Input style={{ width: '100%' }} placeholder="Nhập mã vận đơn" />
         </Form.Item>
-      </Form>
-    </Flex>
+      )}
+
+      <Form.Item label="Ghi chú" name="note" style={{ marginBottom: 'var(--spacing-md)' }}>
+        <Input.TextArea style={{ width: '100%' }} placeholder="Nhập ghi chú" />
+      </Form.Item>
+
+      <Flex justify="flex-end" gap="var(--spacing-sm)" style={{ marginTop: 'var(--spacing-sm)' }}>
+        <Button type="primary" htmlType="submit">
+          Cập nhật
+        </Button>
+        <Button onClick={handleReset}>Hủy thay đổi</Button>
+      </Flex>
+    </Form>
   );
 }

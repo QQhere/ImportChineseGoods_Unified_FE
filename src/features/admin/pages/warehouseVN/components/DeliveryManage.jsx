@@ -82,42 +82,39 @@ function DeliveryManage({
   }, [number, weight, totalAmount, amountPaid, incurredFee]);
 
   return (
-    <Form form={form} name="manage-delivery" onFinish={onFinish}>
-      <Flex vertical style={{ width: '100%' }}>
-        <Form.Item label="Số đơn đã chọn" name="number">
-          <Input disabled />
-        </Form.Item>
+    <Form form={form} name="manage-delivery" onFinish={onFinish} layout="vertical">
+      <Form.Item label="Số đơn đã chọn" name="number" style={{ marginBottom: 'var(--spacing-md)' }}>
+        <Input disabled />
+      </Form.Item>
 
-        <Form.Item label="Tổng cân nặng (kg)" name="weight">
-          <Input disabled />
-        </Form.Item>
+      <Form.Item label="Tổng cân nặng (kg)" name="weight" style={{ marginBottom: 'var(--spacing-md)' }}>
+        <Input disabled />
+      </Form.Item>
 
-        <Form.Item label="Phí phát sinh (đ)" name="incurredFee">
-          <InputNumber onChange={(value) => setIncurredFee(value)} style={{ width: '100%' }} />
-        </Form.Item>
+      <Form.Item label="Phí phát sinh (đ)" name="incurredFee" style={{ marginBottom: 'var(--spacing-md)' }}>
+        <InputNumber onChange={(value) => setIncurredFee(value)} style={{ width: '100%' }} />
+      </Form.Item>
 
-        <Form.Item label="Tổng tiền (đ)" name="totalAmount">
-          <Input disabled />
-        </Form.Item>
+      <Form.Item label="Tổng tiền (đ)" name="totalAmount" style={{ marginBottom: 'var(--spacing-md)' }}>
+        <Input disabled />
+      </Form.Item>
 
-        <Form.Item label="Đã thanh toán (đ)" name="amountPaid">
-          <Input disabled />
-        </Form.Item>
+      <Form.Item label="Đã thanh toán (đ)" name="amountPaid" style={{ marginBottom: 'var(--spacing-md)' }}>
+        <Input disabled />
+      </Form.Item>
 
-        <Form.Item label="Còn nợ (đ)" name="outstandingAmount">
-          <Input disabled />
-        </Form.Item>
+      <Form.Item label="Còn nợ (đ)" name="outstandingAmount" style={{ marginBottom: 'var(--spacing-md)' }}>
+        <Input disabled />
+      </Form.Item>
 
-        <Form.Item label="Ghi chú" name="note">
-          <Input.TextArea />
-        </Form.Item>
-      </Flex>
-      <Flex gap="20px" justify="end">
-        <Form.Item>
-          <Button type="primary" htmlType="submit">
-            Tạo phiếu xuất kho
-          </Button>
-        </Form.Item>
+      <Form.Item label="Ghi chú" name="note" style={{ marginBottom: 'var(--spacing-md)' }}>
+        <Input.TextArea />
+      </Form.Item>
+
+      <Flex gap="var(--spacing-sm)" justify="flex-end" style={{ marginTop: 'var(--spacing-sm)' }}>
+        <Button type="primary" htmlType="submit">
+          Tạo phiếu xuất kho
+        </Button>
       </Flex>
     </Form>
   );

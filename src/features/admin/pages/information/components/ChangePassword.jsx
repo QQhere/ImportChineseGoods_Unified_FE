@@ -1,5 +1,5 @@
 import { employeeApi } from '@admin/api/employeeApi';
-import { Button, Form, Input, notification } from 'antd';
+import { Button, Form, Input, notification, Card, Flex } from 'antd';
 import React from 'react';
 
 function ChangePassword() {
@@ -21,61 +21,71 @@ function ChangePassword() {
     }
   };
   return (
-    <Form
-      form={form}
-      name="basic"
-      labelCol={{ span: 4 }}
-      wrapperCol={{ span: 14 }}
-      layout="horizontal"
-      onFinish={handleSubmit}
-      autoComplete="off"
+    <Card
+      style={{
+        maxWidth: '800px',
+        borderRadius: 'var(--radius-lg)',
+        boxShadow: 'var(--shadow-card)',
+        border: 'none',
+      }}
+      styles={{
+        body: {
+          padding: 'var(--spacing-lg)',
+        },
+      }}
     >
-      <Form.Item
-        label="Mật khẩu hiện tại"
-        name="oldPassword"
-        rules={[{ required: true, message: 'Vui lòng nhập mật khẩu hiện tại!' }]}
-      >
-        <Input.Password autoComplete="true" />
-      </Form.Item>
+      <Form form={form} layout="vertical" onFinish={handleSubmit} autoComplete="off">
+        <Form.Item
+          label="Mật khẩu hiện tại"
+          name="oldPassword"
+          rules={[{ required: true, message: 'Vui lòng nhập mật khẩu hiện tại!' }]}
+          style={{ marginBottom: 'var(--spacing-md)' }}
+        >
+          <Input.Password placeholder="Nhập mật khẩu hiện tại" />
+        </Form.Item>
 
-      <Form.Item
-        label="Mật khẩu mới"
-        name="newPassword"
-        rules={[
-          { required: true, message: 'Vui lòng nhập mật khẩu mới!' },
-          { min: 6, max: 20, message: 'Mật khẩu phải có từ 6-20 ký tự!' },
-        ]}
-      >
-        <Input.Password autoComplete="true" />
-      </Form.Item>
+        <Form.Item
+          label="Mật khẩu mới"
+          name="newPassword"
+          rules={[
+            { required: true, message: 'Vui lòng nhập mật khẩu mới!' },
+            { min: 6, max: 20, message: 'Mật khẩu phải có từ 6-20 ký tự!' },
+          ]}
+          style={{ marginBottom: 'var(--spacing-md)' }}
+        >
+          <Input.Password placeholder="Nhập mật khẩu mới" />
+        </Form.Item>
 
-      <Form.Item
-        label="Mật khẩu mới"
-        name="acceptNewPassword"
-        rules={[
-          {
-            required: true,
-            message: 'Nhập lại mật khẩu mới!',
-          },
-          {
-            validator: async (_, value) => {
-              if (!value || value === form.getFieldValue('newPassword')) {
-                return Promise.resolve();
-              }
-              return Promise.reject(new Error('Mật khẩu không khớp!'));
+        <Form.Item
+          label="Xác nhận mật khẩu mới"
+          name="acceptNewPassword"
+          dependencies={['newPassword']}
+          rules={[
+            {
+              required: true,
+              message: 'Vui lòng nhập lại mật khẩu mới!',
             },
-          },
-        ]}
-      >
-        <Input.Password autoComplete="true" />
-      </Form.Item>
+            {
+              validator: async (_, value) => {
+                if (!value || value === form.getFieldValue('newPassword')) {
+                  return Promise.resolve();
+                }
+                return Promise.reject(new Error('Mật khẩu không khớp!'));
+              },
+            },
+          ]}
+          style={{ marginBottom: 'var(--spacing-md)' }}
+        >
+          <Input.Password placeholder="Nhập lại mật khẩu mới" />
+        </Form.Item>
 
-      <Form.Item label={null}>
-        <Button type="primary" htmlType="submit">
-          Đổi mật khẩu
-        </Button>
-      </Form.Item>
-    </Form>
+        <Flex justify="flex-end" gap="var(--spacing-sm)" style={{ marginTop: 'var(--spacing-sm)' }}>
+          <Button type="primary" htmlType="submit">
+            Đổi mật khẩu
+          </Button>
+        </Flex>
+      </Form>
+    </Card>
   );
 }
 

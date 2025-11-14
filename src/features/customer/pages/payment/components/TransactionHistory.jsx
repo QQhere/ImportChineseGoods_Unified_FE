@@ -39,6 +39,7 @@ const TransactionHistory = ({ data, total, loading, page, pageSize, onPageChange
       title: 'STT',
       dataIndex: 'key',
       rowScope: 'row',
+      align: 'center',
       render: (text, record) => {
         page = page || 1;
         pageSize = pageSize || 1000;

@@ -168,17 +168,12 @@ const DeliveryList = ({ data, total, loading, page, pageSize, onPageChange }) =>
                 variant="filled"
                 onClick={() => {
                   Modal.confirm({
-                    title: `Xác nhân hủy phiếu xuất kho ${record.id}`,
+                    title: `Xác nhận hủy phiếu xuất kho ${record.id}`,
                     content:
                       'Thao tác này không thể hoàn tác. Bạn có chắc chắn muốn hủy đơn hàng này?',
                     okText: 'Xác nhận',
                     cancelText: 'Đóng',
-                    footer: (_, { OkBtn, CancelBtn }) => (
-                      <>
-                        <CancelBtn />
-                        <OkBtn />
-                      </>
-                    ),
+                    rootClassName: 'admin-modal-confirm',
                     onOk: () => handleCancel(record),
                   });
                 }}

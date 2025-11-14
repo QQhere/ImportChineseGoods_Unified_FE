@@ -5,20 +5,20 @@ import { formatUnit } from '@shared/utils/formatUnit';
 import {
   Breadcrumb,
   Button,
-  Divider,
   Flex,
   Form,
   InputNumber,
   notification,
   Select,
   Typography,
+  Card,
 } from 'antd';
 import TextArea from 'antd/es/input/TextArea';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
 
-const { Text } = Typography;
+const { Text, Title } = Typography;
 
 function UpdateCustomer() {
   const { customer_id } = useParams();
@@ -115,11 +115,32 @@ function UpdateCustomer() {
             title: 'Cập nhật thông tin khách hàng',
           },
         ]}
+        style={{ marginBottom: 'var(--spacing-base)' }}
       />
-      <Divider />
-      <Flex justify="space-between" gap="60px">
-        <Flex className="detailBox" vertical>
-          <h3 style={{ textAlign: 'center' }}>Thông tin khách hàng</h3>
+
+      <Title level={3} style={{ marginBottom: 'var(--spacing-lg)' }}>
+        Cập nhật khách hàng - {customer.name}
+      </Title>
+
+      <Flex justify="space-between" gap="var(--spacing-lg)" wrap="wrap">
+        <Card
+          title="Thông tin khách hàng"
+          style={{
+            flex: '1 1 450px',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-card)',
+            border: 'none',
+          }}
+          styles={{
+            header: {
+              borderBottom: '2px solid rgba(240, 147, 251, 0.2)',
+              fontWeight: 'var(--font-weight-semibold)',
+            },
+            body: {
+              padding: 'var(--spacing-lg)',
+            },
+          }}
+        >
           <Flex gap="5px" vertical>
             <Text className="two-column">
               Tên khách hàng: <Text>{customer.name}</Text>
@@ -154,12 +175,38 @@ function UpdateCustomer() {
               Tiền tích lũy: <Text></Text> {formatUnit.moneyVN(customer.accumulation)}
             </Text>
           </Flex>
-        </Flex>
+        </Card>
 
-        <Flex className="detailBox" vertical>
-          <h3 style={{ textAlign: 'center' }}>Cập nhật thông tin khách hàng</h3>
-          <Form form={form} style={{ width: '100%' }} onFinish={handleUpdate} disabled={locked}>
-            <Form.Item label="Nhân viên phụ trách" name="sales_id">
+        <Card
+          title="Cập nhật thông tin"
+          style={{
+            flex: '1 1 450px',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-card)',
+            border: 'none',
+          }}
+          styles={{
+            header: {
+              borderBottom: '2px solid rgba(240, 147, 251, 0.2)',
+              fontWeight: 'var(--font-weight-semibold)',
+            },
+            body: {
+              padding: 'var(--spacing-lg)',
+            },
+          }}
+        >
+          <Form
+            form={form}
+            layout="vertical"
+            style={{ width: '100%' }}
+            onFinish={handleUpdate}
+            disabled={locked}
+          >
+            <Form.Item
+              label="Nhân viên phụ trách"
+              name="sales_id"
+              style={{ marginBottom: 'var(--spacing-md)' }}
+            >
               <Select
                 showSearch
                 placeholder="Chọn nhân viên phụ trách"
@@ -172,6 +219,7 @@ function UpdateCustomer() {
               label="Chiết khấu mua hàng"
               name="purchase_discount"
               rules={[{ required: true, message: 'Vui lòng nhập chiết khấu mua hàng' }]}
+              style={{ marginBottom: 'var(--spacing-md)' }}
             >
               <InputNumber style={{ width: '100%' }} suffix="%" min={0} max={100} />
             </Form.Item>
@@ -179,6 +227,7 @@ function UpdateCustomer() {
               label="Chiết khấu vận chuyển"
               name="shipping_discount"
               rules={[{ required: true, message: 'Vui lòng nhập chiết khấu vận chuyển' }]}
+              style={{ marginBottom: 'var(--spacing-md)' }}
             >
               <InputNumber style={{ width: '100%' }} suffix="%" min={0} max={100} />
             </Form.Item>
@@ -186,24 +235,23 @@ function UpdateCustomer() {
               label="Tỉ lệ đặt cọc"
               name="deposit_rate"
               rules={[{ required: true, message: 'Vui lòng nhập tỉ lệ đặt cọc' }]}
+              style={{ marginBottom: 'var(--spacing-md)' }}
             >
               <InputNumber style={{ width: '100%' }} suffix="%" min={0} max={100} />
             </Form.Item>
-            <Form.Item label="Ghi chú" name="note">
+            <Form.Item label="Ghi chú" name="note" style={{ marginBottom: 'var(--spacing-md)' }}>
               <TextArea style={{ width: '100%' }} />
             </Form.Item>
-            <Form.Item>
-              <Flex justify="end" gap="10px">
-                <Button type="primary" htmlType="submit" loading={loading}>
-                  Cập nhật
-                </Button>
-                <Button type="default" onClick={handleReset}>
-                  Đặt lại
-                </Button>
-              </Flex>
-            </Form.Item>
+            <Flex justify="flex-end" gap="var(--spacing-sm)" style={{ marginTop: 'var(--spacing-sm)' }}>
+              <Button type="primary" htmlType="submit" loading={loading}>
+                Cập nhật
+              </Button>
+              <Button type="default" onClick={handleReset}>
+                Đặt lại
+              </Button>
+            </Flex>
           </Form>
-        </Flex>
+        </Card>
       </Flex>
     </div>
   );

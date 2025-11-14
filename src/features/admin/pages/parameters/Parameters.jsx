@@ -1,11 +1,12 @@
 import { parametersApi } from '@shared/api/parameterApi';
 import { formatUnit } from '@shared/utils/formatUnit';
-import { Breadcrumb, Card, Divider, Flex, Typography, Input, Button, notification } from 'antd';
+import { Breadcrumb, Card, Flex, Typography, Input, Button, notification } from 'antd';
+import { SaveOutlined } from '@ant-design/icons';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
 
-const { Text } = Typography;
+const { Title, Text } = Typography;
 
 function Parameters() {
   const [parameters, setParameters] = useState([]);
@@ -84,29 +85,70 @@ function Parameters() {
             title: 'Thông số chung',
           },
         ]}
+        style={{ marginBottom: 'var(--spacing-base)' }}
       />
-      <Divider></Divider>
 
-      <Flex vertical className="detailBox" style={{ width: '70%' }}>
-        <h3>Thông số chung</h3>
-        <Flex vertical gap="10px">
+      <Title level={3} style={{ marginBottom: 'var(--spacing-lg)' }}>
+        Cài đặt thông số hệ thống
+      </Title>
+
+      <Card
+        title="Thông số chung"
+        style={{
+          maxWidth: '800px',
+          borderRadius: 'var(--radius-lg)',
+          boxShadow: 'var(--shadow-card)',
+          border: 'none',
+        }}
+        styles={{
+          header: {
+            borderBottom: '2px solid rgba(240, 147, 251, 0.2)',
+            fontWeight: 'var(--font-weight-semibold)',
+          },
+          body: {
+            padding: 'var(--spacing-lg)',
+          },
+        }}
+      >
+        <Flex vertical gap="var(--spacing-md)">
           {parameters.map((item, index) => (
-            <div key={index} className="two-column">
-              <Text>{item.name}</Text>
-              <Flex align="center" gap="10px">
+            <Flex
+              key={index}
+              justify="space-between"
+              align="center"
+              style={{
+                padding: 'var(--spacing-sm) var(--spacing-md)',
+                borderRadius: 'var(--radius-base)',
+                backgroundColor: 'var(--color-background)',
+              }}
+            >
+              <Text
+                strong
+                style={{
+                  minWidth: '180px',
+                  fontSize: 'var(--font-size-base)',
+                }}
+              >
+                {item.name}
+              </Text>
+              <Flex align="center" gap="var(--spacing-sm)" style={{ flex: 1, justifyContent: 'flex-end' }}>
                 <Input
                   value={editingParams[item.id]}
                   onChange={(e) => handleChange(item.id, e.target.value)}
-                  style={{ width: 500 }}
+                  style={{ width: '400px' }}
                 />
-                <Button type="primary" onClick={() => handleSave(item)}>
+                <Button
+                  type="primary"
+                  icon={<SaveOutlined />}
+                  onClick={() => handleSave(item)}
+                >
                   Lưu
                 </Button>
               </Flex>
-            </div>
+            </Flex>
           ))}
         </Flex>
-      </Flex>
+      </Card>
     </div>
   );
 }

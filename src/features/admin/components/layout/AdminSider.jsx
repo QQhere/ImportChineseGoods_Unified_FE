@@ -178,8 +178,23 @@ const SiderWeb = () => {
   ].filter(Boolean);
 
   return (
-    <Sider className="layouSider">
-      <Menu theme="dark" selectedKeys={[currentPath]} mode="inline" items={items} />
+    <Sider
+      className="layouSider"
+      collapsible
+      width={250}
+      theme="light"
+    >
+      <Menu
+        selectedKeys={[currentPath]}
+        mode="inline"
+        items={items}
+        style={{
+          borderRight: 0,
+          height: '100%',
+          overflowY: 'auto',
+          overflowX: 'hidden',
+        }}
+      />
     </Sider>
   );
 };

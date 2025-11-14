@@ -3,23 +3,19 @@ import {
   Breadcrumb,
   Button,
   Card,
-  Divider,
   Flex,
   Form,
   Typography,
   notification,
   Select,
-  Table,
-  Popover,
-  Tag,
-  Space,
-  Input,
 } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import OrderList from '../../components/OrderList';
 import DeliveryManage from '../../components/DeliveryManage';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
+
+const { Title } = Typography;
 
 function CreateDeliveryNote() {
   const [form] = Form.useForm();
@@ -113,62 +109,94 @@ function CreateDeliveryNote() {
             title: 'Tạo phiếu xuất kho',
           },
         ]}
+        style={{ marginBottom: 'var(--spacing-base)' }}
       />
-      <Divider style={{ margin: '30px 0' }}>Tạo phiếu xuất kho</Divider>
 
-      <Flex gap="20px">
-        <Flex vertical style={{ width: '450px' }} gap="20px">
-          <Flex vertical className="detailBox">
-            <h3 style={{ textAlign: 'center' }}>Tìm đơn hàng</h3>
-            <Form form={form} name="order" onFinish={onFinish}>
-              <Flex vertical justify="space-between">
-                <Form.Item
-                  label="Khách hàng"
-                  name="customer"
-                  rules={[{ required: true, message: 'Vui lòng chọn khách hàng' }]}
-                >
-                  <Select
-                    showSearch
-                    placeholder="Nhập mã KH"
-                    filterOption={false}
-                    onSearch={(value) => fetchCustomer(value)}
-                    onChange={changeOrder}
-                    options={options}
-                    allowClear
-                  />
-                </Form.Item>
+      <Title level={3} style={{ marginBottom: 'var(--spacing-lg)' }}>
+        Tạo phiếu xuất kho
+      </Title>
 
-                <Form.Item
-                  label="Loại đơn"
-                  name="type"
-                  rules={[{ required: true, message: 'Vui lòng chọn loại đơn' }]}
-                >
-                  <Select
-                    placeholder="Chọn loại đơn"
-                    options={[
-                      { label: 'Đơn đặt hàng hộ', value: 'order' },
-                      { label: 'Đơn ký gửi', value: 'consignment' },
-                    ]}
-                    onChange={changeOrder}
-                  ></Select>
-                </Form.Item>
-                <Flex gap="20px" justify="end">
-                  <Form.Item>
-                    <Button type="primary" htmlType="submit">
-                      Tìm kiếm
-                    </Button>
-                  </Form.Item>
-                  <Form.Item>
-                    <Button type="default" htmlType="reset" onClick={resetPage}>
-                      Reset
-                    </Button>
-                  </Form.Item>
-                </Flex>
+      <Flex gap="var(--spacing-lg)" wrap="wrap" align="stretch">
+        <div style={{ flex: '0 0 450px', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)' }}>
+          <Card
+            title="Tìm đơn hàng"
+            style={{
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: 'var(--shadow-card)',
+              border: 'none',
+            }}
+            styles={{
+              header: {
+                borderBottom: '2px solid rgba(240, 147, 251, 0.2)',
+                fontWeight: 'var(--font-weight-semibold)',
+              },
+              body: {
+                padding: 'var(--spacing-lg)',
+              },
+            }}
+          >
+            <Form form={form} name="order" onFinish={onFinish} layout="vertical">
+              <Form.Item
+                label="Khách hàng"
+                name="customer"
+                rules={[{ required: true, message: 'Vui lòng chọn khách hàng' }]}
+                style={{ marginBottom: 'var(--spacing-md)' }}
+              >
+                <Select
+                  showSearch
+                  placeholder="Nhập mã KH"
+                  filterOption={false}
+                  onSearch={(value) => fetchCustomer(value)}
+                  onChange={changeOrder}
+                  options={options}
+                  allowClear
+                />
+              </Form.Item>
+
+              <Form.Item
+                label="Loại đơn"
+                name="type"
+                rules={[{ required: true, message: 'Vui lòng chọn loại đơn' }]}
+                style={{ marginBottom: 'var(--spacing-md)' }}
+              >
+                <Select
+                  placeholder="Chọn loại đơn"
+                  options={[
+                    { label: 'Đơn đặt hàng hộ', value: 'order' },
+                    { label: 'Đơn ký gửi', value: 'consignment' },
+                  ]}
+                  onChange={changeOrder}
+                />
+              </Form.Item>
+
+              <Flex gap="var(--spacing-sm)" justify="flex-end" style={{ marginTop: 'var(--spacing-sm)' }}>
+                <Button type="primary" htmlType="submit">
+                  Tìm kiếm
+                </Button>
+                <Button type="default" htmlType="reset" onClick={resetPage}>
+                  Reset
+                </Button>
               </Flex>
             </Form>
-          </Flex>
-          <Flex vertical className="detailBox">
-            <h3 style={{ textAlign: 'center', width: '100%' }}>Thông tin phiếu xuất kho</h3>
+          </Card>
+
+          <Card
+            title="Thông tin phiếu xuất kho"
+            style={{
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: 'var(--shadow-card)',
+              border: 'none',
+            }}
+            styles={{
+              header: {
+                borderBottom: '2px solid rgba(240, 147, 251, 0.2)',
+                fontWeight: 'var(--font-weight-semibold)',
+              },
+              body: {
+                padding: 'var(--spacing-lg)',
+              },
+            }}
+          >
             <DeliveryManage
               setData={createSuccess}
               customer={customer}
@@ -177,9 +205,28 @@ function CreateDeliveryNote() {
               selectedRows={selectedRows}
               setSelectedRows={setSelectedRows}
             />
-          </Flex>
-        </Flex>
-        <Card style={{ width: '100%' }}>
+          </Card>
+        </div>
+
+        <Card
+          title="Danh sách đơn hàng"
+          style={{
+            flex: '1 1 calc(100% - 450px - var(--spacing-lg))',
+            minWidth: '500px',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-card)',
+            border: 'none',
+          }}
+          styles={{
+            header: {
+              borderBottom: '2px solid rgba(240, 147, 251, 0.2)',
+              fontWeight: 'var(--font-weight-semibold)',
+            },
+            body: {
+              padding: 'var(--spacing-lg)',
+            },
+          }}
+        >
           <OrderList
             data={orders}
             selectedRowKeys={selectedRowKeys}

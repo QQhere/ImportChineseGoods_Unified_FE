@@ -1,8 +1,11 @@
-import { Breadcrumb, Divider, Flex, Input, Button, Form, notification } from 'antd';
+import { Breadcrumb, Flex, Input, Button, Form, notification, Typography, Card, Row, Col } from 'antd';
+import { FileTextOutlined, BarcodeOutlined, FileAddOutlined } from '@ant-design/icons';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Consignments from '@shared/components/ui/Consignments';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
+
+const { Title, Text } = Typography;
 
 function ImportConsignment({ consignmentApi, homeRoute }) {
   const [form] = Form.useForm();
@@ -66,52 +69,140 @@ function ImportConsignment({ consignmentApi, homeRoute }) {
             title: 'Tạo đơn ký gửi',
           },
         ]}
+        style={{ marginBottom: 'var(--spacing-base)' }}
       />
-      <Divider style={{ margin: '30px 0' }}>Bắn mã vận đơn</Divider>
-      <Form
-        form={form}
-        name="basic"
-        labelCol={{
-          span: 8,
+
+      <Title level={3} style={{ marginBottom: 'var(--spacing-xl)' }}>
+        <FileAddOutlined style={{ marginRight: 'var(--spacing-sm)', color: 'var(--customer-primary)' }} />
+        Tạo đơn ký gửi
+      </Title>
+
+      <Row gutter={[24, 24]}>
+        <Col xs={24} lg={16}>
+          <Card
+            title={
+              <span>
+                <BarcodeOutlined style={{ marginRight: 'var(--spacing-sm)' }} />
+                Bắn mã vận đơn
+              </span>
+            }
+            style={{
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: 'var(--shadow-card)',
+              border: 'none',
+            }}
+            styles={{
+              header: {
+                borderBottom: `2px solid var(--customer-primary-lighter)`,
+                fontWeight: 'var(--font-weight-semibold)',
+              },
+              body: {
+                padding: 'var(--spacing-3xl)',
+              },
+            }}
+          >
+            <Form form={form} onFinish={onFinish} layout="vertical" size="large" requiredMark="optional">
+              <Form.Item
+                label="Mã vận đơn"
+                name="bol"
+                rules={[
+                  {
+                    required: true,
+                    message: 'Hãy điền mã vận đơn!',
+                  },
+                ]}
+                style={{ marginBottom: 'var(--spacing-base)' }}
+              >
+                <Input
+                  prefix={<BarcodeOutlined style={{ color: 'var(--color-text-tertiary)' }} />}
+                  placeholder="Nhập mã vận đơn..."
+                  style={{ borderRadius: 'var(--radius-md)' }}
+                />
+              </Form.Item>
+
+              <Form.Item
+                label="Ghi chú"
+                name="note"
+                style={{ marginBottom: 'var(--spacing-xl)' }}
+                tooltip="Ghi chú thêm cho đơn ký gửi (tùy chọn)"
+              >
+                <Input.TextArea
+                  rows={3}
+                  placeholder="Ghi chú (tùy chọn)..."
+                  style={{ borderRadius: 'var(--radius-md)' }}
+                />
+              </Form.Item>
+
+              <Form.Item style={{ marginBottom: 0 }}>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  block
+                  style={{
+                    height: 'var(--button-height-lg)',
+                    fontSize: 'var(--font-size-base)',
+                    borderRadius: 'var(--radius-md)',
+                    fontWeight: 'var(--font-weight-medium)',
+                  }}
+                >
+                  Hoàn thành
+                </Button>
+              </Form.Item>
+            </Form>
+          </Card>
+        </Col>
+
+        <Col xs={24} lg={8}>
+          <Card
+            title="💡 Hướng dẫn"
+            style={{
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: 'var(--shadow-card)',
+              border: 'none',
+            }}
+            styles={{
+              header: {
+                borderBottom: `2px solid var(--customer-primary-lighter)`,
+                fontWeight: 'var(--font-weight-semibold)',
+              },
+            }}
+          >
+            <ul style={{ paddingLeft: 'var(--spacing-lg)', lineHeight: 'var(--line-height-relaxed)', margin: 0 }}>
+              <li>Nhập chính xác mã vận đơn từ hệ thống giao hàng</li>
+              <li>Mã vận đơn là bắt buộc để tạo đơn ký gửi</li>
+              <li>Ghi chú giúp bộ phận xử lý hiểu rõ hơn về đơn hàng</li>
+              <li>Kiểm tra lại thông tin trước khi hoàn thành</li>
+              <li>Đơn ký gửi sẽ xuất hiện trong danh sách bên dưới sau khi tạo</li>
+            </ul>
+          </Card>
+        </Col>
+      </Row>
+
+      <Card
+        title={
+          <span>
+            <FileTextOutlined style={{ marginRight: 'var(--spacing-sm)' }} />
+            Danh sách đơn ký gửi
+          </span>
+        }
+        style={{
+          borderRadius: 'var(--radius-lg)',
+          boxShadow: 'var(--shadow-card)',
+          border: 'none',
+          marginTop: 'var(--spacing-xl)',
         }}
-        wrapperCol={{
-          span: 16,
+        styles={{
+          header: {
+            borderBottom: `2px solid var(--customer-primary-lighter)`,
+            fontWeight: 'var(--font-weight-semibold)',
+          },
+          body: {
+            padding: 0,
+          },
         }}
-        onFinish={onFinish}
       >
-        <Flex justify="space-around" align="center">
-          <Flex vertical>
-            <Form.Item
-              style={{ marginBottom: '5px' }}
-              label="Mã vận đơn"
-              name="bol"
-              rules={[
-                {
-                  required: true,
-                  message: 'Hãy điền mã vận đơn!',
-                },
-              ]}
-            >
-              <Input style={{ width: '500px' }} />
-            </Form.Item>
-
-            <Form.Item style={{ marginBottom: 0 }} label="Ghi chú" name="note">
-              <Input style={{ width: '500px' }} />
-            </Form.Item>
-          </Flex>
-
-          <Flex align="center" justify="center">
-            <Form.Item style={{ marginBottom: 0 }}>
-              <Button size="large" type="primary" htmlType="submit">
-                Hoàn thành
-              </Button>
-            </Form.Item>
-          </Flex>
-        </Flex>
-      </Form>
-
-      <Divider style={{ margin: '30px 0' }}>Danh sách đơn ký gửi</Divider>
-      <Consignments data={consignments} consignmentApi={consignmentApi}></Consignments>
+        <Consignments data={consignments} consignmentApi={consignmentApi} />
+      </Card>
     </div>
   );
 }

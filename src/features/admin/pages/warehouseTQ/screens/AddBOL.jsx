@@ -1,10 +1,11 @@
 import { bolApi } from '@admin/api/bolApi';
 import AddBOList from '@admin/components/AddBOLList';
-import WarehouseBOL from '@admin/components/WarehouseBOL';
-import { Breadcrumb, Button, Divider, Flex, Form, Input, InputNumber, notification } from 'antd';
+import { Breadcrumb, Button, Flex, Form, Input, InputNumber, notification, Card, Typography } from 'antd';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
+
+const { Title } = Typography;
 
 function AddBOL() {
   const [form] = Form.useForm();
@@ -58,23 +59,34 @@ function AddBOL() {
             title: 'Bắn mã vận đơn',
           },
         ]}
+        style={{ marginBottom: 'var(--spacing-base)' }}
       />
-      <Divider style={{ margin: '30px 0' }}>Bắn mã vận đơn</Divider>
-      <Form
-        form={form}
-        name="basic"
-        labelCol={{
-          span: 8,
+
+      <Title level={3} style={{ marginBottom: 'var(--spacing-lg)' }}>
+        Nhập kho - Bắn mã vận đơn
+      </Title>
+
+      <Card
+        title="Nhập thông tin mã vận đơn"
+        style={{
+          marginBottom: 'var(--spacing-lg)',
+          borderRadius: 'var(--radius-lg)',
+          boxShadow: 'var(--shadow-card)',
+          border: 'none',
         }}
-        wrapperCol={{
-          span: 16,
+        styles={{
+          header: {
+            borderBottom: '2px solid rgba(240, 147, 251, 0.2)',
+            fontWeight: 'var(--font-weight-semibold)',
+          },
+          body: {
+            padding: 'var(--spacing-lg)',
+          },
         }}
-        onFinish={onFinish}
       >
-        <Flex justify="space-around" align="center">
-          <Flex vertical>
+        <Form form={form} name="basic" layout="vertical" onFinish={onFinish}>
+          <Flex gap="var(--spacing-lg)" align="flex-end">
             <Form.Item
-              style={{ marginBottom: '5px' }}
               label="Mã vận đơn"
               name="bol_code"
               rules={[
@@ -83,27 +95,43 @@ function AddBOL() {
                   message: 'Hãy điền mã vận đơn!',
                 },
               ]}
+              style={{ flex: 1, marginBottom: 0 }}
             >
-              <Input style={{ width: '500px' }} />
+              <Input placeholder="Nhập mã vận đơn" />
             </Form.Item>
 
-            <Form.Item style={{ marginBottom: 0 }} label="Cân nặng" name="weight">
-              <InputNumber style={{ width: '500px' }} />
+            <Form.Item label="Cân nặng (kg)" name="weight" style={{ minWidth: '200px', marginBottom: 0 }}>
+              <InputNumber placeholder="Nhập cân nặng" style={{ width: '100%' }} min={0} />
             </Form.Item>
-          </Flex>
 
-          <Flex align="center" justify="center">
             <Form.Item style={{ marginBottom: 0 }}>
-              <Button size="large" type="primary" htmlType="submit">
+              <Button type="primary" htmlType="submit">
                 Hoàn thành
               </Button>
             </Form.Item>
           </Flex>
-        </Flex>
-      </Form>
+        </Form>
+      </Card>
 
-      <Divider style={{ margin: '30px 0' }}>Danh sách mã vận đơn</Divider>
-      <AddBOList data={bols} />
+      <Card
+        title="Danh sách mã vận đơn vừa nhập"
+        style={{
+          borderRadius: 'var(--radius-lg)',
+          boxShadow: 'var(--shadow-card)',
+          border: 'none',
+        }}
+        styles={{
+          header: {
+            borderBottom: '2px solid rgba(240, 147, 251, 0.2)',
+            fontWeight: 'var(--font-weight-semibold)',
+          },
+          body: {
+            padding: 'var(--spacing-lg)',
+          },
+        }}
+      >
+        <AddBOList data={bols} />
+      </Card>
     </div>
   );
 }

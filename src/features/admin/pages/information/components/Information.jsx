@@ -2,18 +2,9 @@ import { PlusOutlined } from '@ant-design/icons';
 import { employeeApi } from '@admin/api/employeeApi';
 import { AuthContext } from '@shared/contexts/authcontext';
 import uploadImageToCloudinary from '@shared/utils/uploadImage';
-import { notification, Form, Input, Button, Upload, Space } from 'antd';
-import TextArea from 'antd/es/input/TextArea';
+import { notification, Form, Input, Button, Upload, Flex, Card } from 'antd';
 import React, { useContext, useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
-
-const tailLayout = {
-  wrapperCol: {
-    offset: 8,
-    span: 16,
-  },
-};
 
 function Information() {
   const { auth } = useContext(AuthContext);
@@ -93,53 +84,80 @@ function Information() {
     }
   };
   return (
-    <Form
-      form={form}
-      labelCol={{ span: 4 }}
-      wrapperCol={{ span: 14 }}
-      layout="horizontal"
-      onFinish={handleSubmit}
+    <Card
+      style={{
+        maxWidth: '800px',
+        borderRadius: 'var(--radius-lg)',
+        boxShadow: 'var(--shadow-card)',
+        border: 'none',
+      }}
+      styles={{
+        body: {
+          padding: 'var(--spacing-lg)',
+        },
+      }}
     >
-      <Form.Item label="Họ và tên" name="name">
-        <Input />
-      </Form.Item>
-
-      <Form.Item label="Số điện thoại" name="phone">
-        <Input />
-      </Form.Item>
-
-      <Form.Item label="Email" name="email">
-        <Input />
-      </Form.Item>
-
-      <Form.Item label="Tên đăng nhập" name="username">
-        <Input disabled />
-      </Form.Item>
-
-      <Form.Item label="Upload" valuePropName="fileList" getValueFromEvent={normFile}>
-        <Upload
-          listType="picture-card"
-          beforeUpload={(file) => {
-            setFileList([file]); // Lưu ảnh đã chọn vào fileList
-            return false; // Chặn việc upload trực tiếp ảnh ngay lập tức
-          }}
-          onRemove={() => setFileList([])} // Xử lý khi ảnh bị xóa
+      <Form form={form} layout="vertical" onFinish={handleSubmit}>
+        <Form.Item
+          label="Họ và tên"
+          name="name"
+          style={{ marginBottom: 'var(--spacing-md)' }}
         >
-          <button style={{ border: 0, background: 'none' }} type="button">
-            <PlusOutlined />
-            <div style={{ marginTop: 8 }}>Upload</div>
-          </button>
-        </Upload>
-      </Form.Item>
+          <Input placeholder="Nhập họ và tên" />
+        </Form.Item>
 
-      <Form.Item {...tailLayout}>
-        <Space>
-          <Button type="primary" htmlType="submit">
+        <Form.Item
+          label="Số điện thoại"
+          name="phone"
+          style={{ marginBottom: 'var(--spacing-md)' }}
+        >
+          <Input placeholder="Nhập số điện thoại" />
+        </Form.Item>
+
+        <Form.Item
+          label="Email"
+          name="email"
+          style={{ marginBottom: 'var(--spacing-md)' }}
+        >
+          <Input placeholder="Nhập email" />
+        </Form.Item>
+
+        <Form.Item
+          label="Tên đăng nhập"
+          name="username"
+          style={{ marginBottom: 'var(--spacing-md)' }}
+        >
+          <Input disabled />
+        </Form.Item>
+
+        <Form.Item
+          label="Ảnh đại diện"
+          valuePropName="fileList"
+          getValueFromEvent={normFile}
+          style={{ marginBottom: 'var(--spacing-md)' }}
+        >
+          <Upload
+            listType="picture-card"
+            beforeUpload={(file) => {
+              setFileList([file]);
+              return false;
+            }}
+            onRemove={() => setFileList([])}
+          >
+            <button style={{ border: 0, background: 'none' }} type="button">
+              <PlusOutlined />
+              <div style={{ marginTop: 8 }}>Upload</div>
+            </button>
+          </Upload>
+        </Form.Item>
+
+        <Flex justify="flex-end" gap="var(--spacing-sm)" style={{ marginTop: 'var(--spacing-sm)' }}>
+          <Button type="primary" htmlType="submit" loading={loading === 'loading'}>
             Lưu thay đổi
           </Button>
-        </Space>
-      </Form.Item>
-    </Form>
+        </Flex>
+      </Form>
+    </Card>
   );
 }
 

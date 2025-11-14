@@ -1,8 +1,10 @@
-import { Breadcrumb, Divider, Tabs } from 'antd';
+import { Breadcrumb, Tabs, Typography } from 'antd';
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Information from './components/Information';
 import ChangePassword from './components/ChangePassword';
+
+const { Title } = Typography;
 
 function InfoPage() {
   const location = useLocation();
@@ -44,8 +46,13 @@ function InfoPage() {
             title: activeTab === 'profile' ? 'Thông tin tài khoản' : 'Đổi mật khẩu',
           },
         ]}
+        style={{ marginBottom: 'var(--spacing-base)' }}
       />
-      <Divider />
+
+      <Title level={3} style={{ marginBottom: 'var(--spacing-lg)' }}>
+        Tài khoản của tôi
+      </Title>
+
       <Tabs onChange={onChange} activeKey={activeTab} items={items} />
     </div>
   );

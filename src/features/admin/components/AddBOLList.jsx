@@ -110,17 +110,12 @@ const AddBOList = ({ data }) => {
               variant="filled"
               onClick={() => {
                 Modal.confirm({
-                  title: `Xác nhân hủy đơn hàng ${record.id}`,
+                  title: `Xác nhận xóa mã vận đơn ${record.bol_code}`,
                   content:
-                    'Thao tác này không thể hoànn tác. Bạn có chắc chắn muốn hủy đơn hàng này?',
+                    'Thao tác này không thể hoàn tác. Bạn có chắc chắn muốn xóa mã vận đơn này?',
                   okText: 'Xác nhận',
                   cancelText: 'Đóng',
-                  footer: (_, { OkBtn, CancelBtn }) => (
-                    <>
-                      <CancelBtn />
-                      <OkBtn />
-                    </>
-                  ),
+                  rootClassName: 'admin-modal-confirm',
                   onOk: () => handleUndo(record),
                 });
               }}

@@ -1,16 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Button,
-  Input,
-  InputNumber,
-  Form,
-  Upload,
-  notification,
-  Breadcrumb,
-  Divider,
-  Select,
-} from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
+import { Button, Form, Upload, notification, Breadcrumb, Select, Typography, Card, Row, Col } from 'antd';
+import { PlusOutlined, WarningOutlined, FileImageOutlined } from '@ant-design/icons';
 import uploadImageToCloudinary from '@shared/utils/uploadImage';
 import { sanitizeInput } from '@shared/utils/sanitize';
 import { Link } from 'react-router-dom';
@@ -19,16 +9,7 @@ import TextArea from 'antd/es/input/TextArea';
 import { getData } from '@customer/api/getDataApi';
 import { COMPLAINT_OPTIONS } from '@shared/constants/AppResource';
 
-const formItemLayout = {
-  labelCol: {
-    xs: { span: 24 },
-    sm: { span: 6 },
-  },
-  wrapperCol: {
-    xs: { span: 24 },
-    sm: { span: 14 },
-  },
-};
+const { Title, Text } = Typography;
 
 const CreateComplaint = () => {
   const [form] = Form.useForm();
@@ -146,77 +127,170 @@ const CreateComplaint = () => {
             title: 'Tạo khiếu nại',
           },
         ]}
+        style={{ marginBottom: 'var(--spacing-base)' }}
       />
-      <Divider></Divider>
 
-      <Form {...formItemLayout} form={form} onFinish={handleSubmit}>
-        <Form.Item
-          label="Loại khiếu nại"
-          name="type"
-          rules={[{ required: true, message: 'Hãy chọn loại khiếu nại!' }]}
-        >
-          <Select placeholder="Chọn loại khiếu nại" options={COMPLAINT_OPTIONS} />
-        </Form.Item>
+      <Title level={3} style={{ marginBottom: 'var(--spacing-xl)' }}>
+        <WarningOutlined style={{ marginRight: 'var(--spacing-sm)', color: 'var(--customer-primary)' }} />
+        Tạo khiếu nại mới
+      </Title>
 
-        <Form.Item
-          label="Loại đơn hàng"
-          name="order_type"
-          rules={[{ required: true, message: 'Hãy chọn loại đơn!' }]}
-        >
-          <Select placeholder="Chọn loại đơn hàng" onChange={handleData} options={selectData} />
-        </Form.Item>
-
-        <Form.Item
-          label="Đơn hàng"
-          name="order"
-          rules={[{ required: true, message: 'Hãy chọn đơn hàng!' }]}
-        >
-          <Select
-            showSearch
-            placeholder="Chọn đơn hàng"
-            onChange={handlCheck}
-            options={orderType.map((item) => ({
-              label: item.id,
-              value: item.id,
-            }))}
-          />
-        </Form.Item>
-
-        <Form.Item
-          label="Mô tả"
-          name="description"
-          rules={[{ required: true, message: 'Hãy nhập mô tả khiếu nại!' }]}
-        >
-          <TextArea />
-        </Form.Item>
-
-        <Form.Item label="Upload" valuePropName="fileList" getValueFromEvent={normFile}>
-          <Upload
-            listType="picture-card"
-            beforeUpload={(file) => {
-              setFileList([file]); // Lưu ảnh đã chọn vào fileList
-              return false; // Chặn việc upload trực tiếp ảnh ngay lập tức
+      <Row gutter={[24, 24]}>
+        <Col xs={24} lg={16}>
+          <Card
+            style={{
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: 'var(--shadow-card)',
+              border: 'none',
             }}
-            onRemove={() => setFileList([])} // Xử lý khi ảnh bị xóa
+            styles={{
+              body: {
+                padding: 'var(--spacing-3xl)',
+              },
+            }}
           >
-            <button style={{ border: 0, background: 'none' }} type="button">
-              <PlusOutlined />
-              <div style={{ marginTop: 8 }}>Upload</div>
-            </button>
-          </Upload>
-        </Form.Item>
+            <Form form={form} onFinish={handleSubmit} layout="vertical" size="large" requiredMark="optional">
+              <Form.Item
+                label="Loại khiếu nại"
+                name="type"
+                rules={[{ required: true, message: 'Hãy chọn loại khiếu nại!' }]}
+                style={{ marginBottom: 'var(--spacing-base)' }}
+              >
+                <Select
+                  placeholder="Chọn loại khiếu nại"
+                  options={COMPLAINT_OPTIONS}
+                  style={{ borderRadius: 'var(--radius-md)' }}
+                />
+              </Form.Item>
 
-        <Form.Item
-          wrapperCol={{
-            offset: 6,
-            span: 20,
-          }}
-        >
-          <Button type="primary" htmlType="submit" loading={loading}>
-            Tạo khiếu nại
-          </Button>
-        </Form.Item>
-      </Form>
+              <Form.Item
+                label="Loại đơn hàng"
+                name="order_type"
+                rules={[{ required: true, message: 'Hãy chọn loại đơn!' }]}
+                style={{ marginBottom: 'var(--spacing-base)' }}
+              >
+                <Select
+                  placeholder="Chọn loại đơn hàng"
+                  onChange={handleData}
+                  options={selectData}
+                  style={{ borderRadius: 'var(--radius-md)' }}
+                />
+              </Form.Item>
+
+              <Form.Item
+                label="Đơn hàng"
+                name="order"
+                rules={[{ required: true, message: 'Hãy chọn đơn hàng!' }]}
+                style={{ marginBottom: 'var(--spacing-base)' }}
+              >
+                <Select
+                  showSearch
+                  placeholder="Chọn đơn hàng"
+                  onChange={handlCheck}
+                  options={orderType.map((item) => ({
+                    label: `Đơn hàng #${item.id}`,
+                    value: item.id,
+                  }))}
+                  style={{ borderRadius: 'var(--radius-md)' }}
+                />
+              </Form.Item>
+
+              <Form.Item
+                label="Mô tả chi tiết"
+                name="description"
+                rules={[{ required: true, message: 'Hãy nhập mô tả khiếu nại!' }]}
+                style={{ marginBottom: 'var(--spacing-base)' }}
+                tooltip="Vui lòng mô tả rõ ràng vấn đề bạn gặp phải"
+              >
+                <TextArea
+                  rows={5}
+                  placeholder="Mô tả chi tiết về vấn đề khiếu nại..."
+                  style={{ borderRadius: 'var(--radius-md)' }}
+                />
+              </Form.Item>
+
+              <Form.Item
+                label="Hình ảnh minh chứng"
+                valuePropName="fileList"
+                getValueFromEvent={normFile}
+                style={{ marginBottom: 'var(--spacing-xl)' }}
+              >
+                <Upload
+                  listType="picture-card"
+                  beforeUpload={(file) => {
+                    setFileList([file]);
+                    return false;
+                  }}
+                  onRemove={() => setFileList([])}
+                  maxCount={1}
+                >
+                  {fileList.length === 0 && (
+                    <button
+                      style={{
+                        border: 0,
+                        background: 'none',
+                        cursor: 'pointer',
+                      }}
+                      type="button"
+                    >
+                      <PlusOutlined
+                        style={{ fontSize: 'var(--font-size-lg)', color: 'var(--customer-primary)' }}
+                      />
+                      <div style={{ marginTop: 'var(--spacing-sm)', fontSize: 'var(--font-size-sm)' }}>Upload</div>
+                    </button>
+                  )}
+                </Upload>
+                <Text type="secondary" style={{ fontSize: 'var(--font-size-xs)' }}>
+                  Tải lên hình ảnh minh chứng (tùy chọn)
+                </Text>
+              </Form.Item>
+
+              <Form.Item style={{ marginBottom: 0 }}>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  loading={loading}
+                  block
+                  style={{
+                    height: 'var(--button-height-lg)',
+                    fontSize: 'var(--font-size-base)',
+                    borderRadius: 'var(--radius-md)',
+                    fontWeight: 'var(--font-weight-medium)',
+                  }}
+                >
+                  Gửi khiếu nại
+                </Button>
+              </Form.Item>
+            </Form>
+          </Card>
+        </Col>
+
+        <Col xs={24} lg={8}>
+          <Card
+            title="💡 Lưu ý khi tạo khiếu nại"
+            style={{
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: 'var(--shadow-card)',
+              border: 'none',
+            }}
+            styles={{
+              header: {
+                borderBottom: `2px solid var(--customer-primary-lighter)`,
+                fontWeight: 'var(--font-weight-semibold)',
+              },
+            }}
+          >
+            <ul style={{ paddingLeft: 'var(--spacing-lg)', lineHeight: 'var(--line-height-relaxed)', margin: 0 }}>
+              <li>Chọn đúng loại khiếu nại để được xử lý nhanh chóng</li>
+              <li>Chọn chính xác đơn hàng hoặc đơn ký gửi cần khiếu nại</li>
+              <li>Mô tả chi tiết và rõ ràng vấn đề bạn gặp phải</li>
+              <li>Đính kèm hình ảnh minh chứng nếu có</li>
+              <li>Khiếu nại sẽ được xử lý trong vòng 24-48h</li>
+              <li>Bạn có thể theo dõi trạng thái khiếu nại trong danh sách khiếu nại</li>
+            </ul>
+          </Card>
+        </Col>
+      </Row>
     </div>
   );
 };

@@ -119,16 +119,11 @@ function TransactionsAll({ data, total, loading, page, pageSize, onPageChange })
                 type="primary"
                 onClick={() => {
                   Modal.confirm({
-                    title: `Xác nhân duyệt lệnh rút tiền ${record.id}`,
+                    title: `Xác nhận duyệt lệnh rút tiền ${record.id}`,
                     content: 'Thao tác này không thể hoàn tác.',
                     okText: 'Xác nhận',
                     cancelText: 'Đóng',
-                    footer: (_, { OkBtn, CancelBtn }) => (
-                      <>
-                        <CancelBtn />
-                        <OkBtn />
-                      </>
-                    ),
+                    rootClassName: 'admin-modal-confirm',
                     onOk: () => approveTransaction(record),
                   });
                 }}

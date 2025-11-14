@@ -1,15 +1,15 @@
 import {
   Breadcrumb,
-  Divider,
   Flex,
   Form,
   Card,
   DatePicker,
   Select,
-  Space,
   Button,
   Typography,
+  Statistic,
 } from 'antd';
+import { FilterOutlined } from '@ant-design/icons';
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import dayjs from 'dayjs';
@@ -25,7 +25,7 @@ import { BUSINESS_RULES } from '@shared/constants/businessRules';
 import { useDebounce } from '@shared/utils/debounce';
 
 const { RangePicker } = DatePicker;
-const { Text } = Typography;
+const { Title, Text } = Typography;
 
 function RevenueStatistics() {
   const [orders, setOrders] = useState([]);
@@ -168,93 +168,180 @@ function RevenueStatistics() {
             title: 'Thống kê doanh thu',
           },
         ]}
+        style={{ marginBottom: 'var(--spacing-base)' }}
       />
-      <Divider />
-      <Flex justify="space-between" style={{ margin: '10px' }}>
-        <Form
-          onFinish={handleFilter}
-          style={{ display: 'flex', flexDirection: 'column' }}
-          initialValues={filter}
-        >
-          <Form.Item label="Phân loại" name="type" style={{ marginBottom: '10px' }}>
-            <Select
-              options={optionOrders}
-              style={{
-                width: '200px',
-              }}
-            />
-          </Form.Item>
 
-          <Form.Item label="Nhân viên" name="employee" style={{ marginBottom: '10px' }}>
-            <Select
-              showSearch
-              placeholder="Tìm kiếm nhân viên"
-              filterOption={false}
-              onSearch={handleSearchEmployees}
-              onChange={(value) => setFilter({ ...filter, customer: value })}
-              options={optionEmployees}
-              allowClear
-              style={{ width: 200 }}
-            />
-          </Form.Item>
-          <Form.Item label="Thời gian" name="dateRange" style={{ marginBottom: '10px' }}>
-            <RangePicker allowClear={false} presets={rangePresets} />
-          </Form.Item>
+      <Title level={3} style={{ marginBottom: 'var(--spacing-lg)' }}>
+        Thống kê doanh thu
+      </Title>
 
-          <Form.Item style={{ marginBottom: '10px' }}>
-            <Button type="primary" htmlType="submit" style={{ width: '100px' }}>
-              Lọc
-            </Button>
-          </Form.Item>
-        </Form>
-        <Card loading={loading} style={{ width: '500px' }}>
-          <Flex vertical>
-            <div className="two-column">
-              <Text strong>Số đơn hàng: </Text>
-              {data.count}
-            </div>
-            <div className="two-column">
-              <Text strong>Doanh thu: </Text>
-              {formatUnit.moneyVN(data.totalRevenue)}
-            </div>
-            <div className="two-column">
-              <Text strong>Tổng tiền hàng: </Text>({formatUnit.moneyTQ(data.totalCommodityMoneyTQ)}){' '}
-              {formatUnit.moneyVN(data.totalCommodityMoneyVN)}
-            </div>
-            <div className="two-column">
-              <Text strong>Tổng tiền vận chuyển: </Text>
-              {formatUnit.moneyVN(data.totalShippingFee)}
-            </div>
+      <Card
+        style={{
+          marginBottom: 'var(--spacing-lg)',
+          borderRadius: 'var(--radius-lg)',
+          boxShadow: 'var(--shadow-card)',
+          border: 'none',
+        }}
+        styles={{
+          body: {
+            padding: 'var(--spacing-lg)',
+          },
+        }}
+      >
+        <Form layout="vertical" onFinish={handleFilter} initialValues={filter}>
+          <Flex gap="middle" wrap="wrap" align="flex-end">
+            <Form.Item label="Phân loại" name="type" style={{ marginBottom: 0, flex: '1 1 200px', minWidth: '200px' }}>
+              <Select options={optionOrders} placeholder="Chọn loại đơn hàng" />
+            </Form.Item>
+
+            <Form.Item label="Nhân viên" name="employee" style={{ marginBottom: 0, flex: '1 1 200px', minWidth: '200px' }}>
+              <Select
+                showSearch
+                placeholder="Tìm kiếm nhân viên"
+                filterOption={false}
+                onSearch={handleSearchEmployees}
+                options={optionEmployees}
+                allowClear
+              />
+            </Form.Item>
+
+            <Form.Item label="Thời gian" name="dateRange" style={{ marginBottom: 0, flex: '1 1 300px', minWidth: '300px' }}>
+              <RangePicker allowClear={false} presets={rangePresets} style={{ width: '100%' }} />
+            </Form.Item>
+
+            <Form.Item style={{ marginBottom: 0, flex: '0 0 auto' }}>
+              <Button type="primary" htmlType="submit" icon={<FilterOutlined />}>
+                Lọc
+              </Button>
+            </Form.Item>
           </Flex>
+        </Form>
+      </Card>
+
+      <Flex gap="var(--spacing-md)" wrap="wrap" style={{ marginBottom: 'var(--spacing-lg)' }}>
+        <Card
+          loading={loading}
+          style={{
+            flex: '1 1 calc(25% - var(--spacing-md))',
+            minWidth: '200px',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-card)',
+            border: 'none',
+            borderLeft: '4px solid #f093fb',
+          }}
+        >
+          <Statistic
+            title="Số đơn hàng"
+            value={data.count || 0}
+            valueStyle={{ color: '#f093fb', fontWeight: 'var(--font-weight-bold)' }}
+          />
+        </Card>
+
+        <Card
+          loading={loading}
+          style={{
+            flex: '1 1 calc(25% - var(--spacing-md))',
+            minWidth: '200px',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-card)',
+            border: 'none',
+            borderLeft: '4px solid var(--color-success)',
+          }}
+        >
+          <Statistic
+            title="Doanh thu"
+            value={data.totalRevenue || 0}
+            formatter={(value) => formatUnit.moneyVN(value)}
+            valueStyle={{ color: 'var(--color-success)', fontWeight: 'var(--font-weight-bold)' }}
+          />
+        </Card>
+
+        <Card
+          loading={loading}
+          style={{
+            flex: '1 1 calc(25% - var(--spacing-md))',
+            minWidth: '200px',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-card)',
+            border: 'none',
+            borderLeft: '4px solid var(--color-info)',
+          }}
+        >
+          <Statistic
+            title="Tổng tiền hàng"
+            value={data.totalCommodityMoneyVN || 0}
+            formatter={(value) => formatUnit.moneyVN(value)}
+            valueStyle={{ color: 'var(--color-info)', fontWeight: 'var(--font-weight-bold)' }}
+          />
+          <Text type="secondary" style={{ fontSize: 'var(--font-size-sm)' }}>
+            ({formatUnit.moneyTQ(data.totalCommodityMoneyTQ || 0)})
+          </Text>
+        </Card>
+
+        <Card
+          loading={loading}
+          style={{
+            flex: '1 1 calc(25% - var(--spacing-md))',
+            minWidth: '200px',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-card)',
+            border: 'none',
+            borderLeft: '4px solid var(--color-warning)',
+          }}
+        >
+          <Statistic
+            title="Tổng tiền vận chuyển"
+            value={data.totalShippingFee || 0}
+            formatter={(value) => formatUnit.moneyVN(value)}
+            valueStyle={{ color: 'var(--color-warning)', fontWeight: 'var(--font-weight-bold)' }}
+          />
         </Card>
       </Flex>
-      <Flex justify="space-between" align="center" style={{ margin: '10px' }}>
-        <p>
-          Hiển thị từ {pagination.startResult} đến {pagination.endResult} trong tổng{' '}
-          {pagination.total} kết quả
-        </p>
 
-        <div>
-          Hiển thị:
-          <Select
-            value={pagination.pageSize}
-            style={{ width: 120 }}
-            onChange={(value) => pagination.setPageSize(value)}
-            options={BUSINESS_RULES.PAGINATION.PAGE_SIZE_OPTIONS.map((size) => ({
-              value: size,
-              label: `${size} / page`,
-            }))}
-          />
-        </div>
-      </Flex>
-      <OrdersList
-        data={orders}
-        total={pagination.total}
-        loading={loading}
-        page={pagination.page}
-        pageSize={pagination.pageSize}
-        onPageChange={pagination.setPage}
-      />
+      <Card
+        style={{
+          borderRadius: 'var(--radius-lg)',
+          boxShadow: 'var(--shadow-card)',
+          border: 'none',
+        }}
+        styles={{
+          body: {
+            padding: 'var(--spacing-lg)',
+          },
+        }}
+      >
+        <Flex justify="space-between" align="center" style={{ marginBottom: 'var(--spacing-md)' }}>
+          <Text type="secondary">
+            Hiển thị {pagination.startResult} - {pagination.endResult} trong tổng{' '}
+            <Text strong>{pagination.total}</Text> kết quả
+          </Text>
+
+          <Flex gap="small" align="center">
+            <Text type="secondary">Hiển thị:</Text>
+            <Select
+              value={pagination.pageSize.toString()}
+              style={{ width: 120 }}
+              onChange={(value) => {
+                pagination.setPageSize(parseInt(value));
+                pagination.resetToFirstPage();
+              }}
+              options={BUSINESS_RULES.PAGINATION.PAGE_SIZE_OPTIONS.map((size) => ({
+                value: size.toString(),
+                label: `${size} / trang`,
+              }))}
+            />
+          </Flex>
+        </Flex>
+
+        <OrdersList
+          data={orders}
+          total={pagination.total}
+          loading={loading}
+          page={pagination.page}
+          pageSize={pagination.pageSize}
+          onPageChange={pagination.handlePageChange}
+        />
+      </Card>
     </div>
   );
 }

@@ -72,18 +72,215 @@ table {
   left: 50%;
 }
 
+/* ==================== CUSTOMER LAYOUT ==================== */
+
+.customerLayout {
+  min-height: 100vh;
+  background-color: var(--color-background);
+}
+
+.customerLayoutBody {
+  padding-top: 70px; /* Header height + spacing */
+}
+
+.customerLayoutContent {
+  background-color: var(--color-background);
+  min-height: calc(100vh - 70px);
+  overflow-y: auto;
+}
+
+.contentWrapper {
+  padding: var(--spacing-xl);
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* ==================== HEADER ==================== */
+
+.layoutHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 var(--spacing-3xl);
+  height: 70px;
+  background-color: #fff;
+  box-shadow: var(--shadow-sm);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.layoutHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-base);
+}
+
+.layoutHeaderRight {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  height: 50px;
+}
+
+.logo img {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+}
+
+.exchangeRate {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-base);
+  background: transparent;
+  border-radius: var(--radius-md);
+}
+
+.exchangeRate .anticon {
+  background: var(--customer-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.exchangeRate .ant-typography {
+  background: var(--customer-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.userProfile {
+  cursor: pointer;
+  padding: var(--spacing-sm);
+  border-radius: var(--radius-md);
+  transition: background-color 0.3s ease;
+}
+
+.userProfile:hover {
+  background-color: var(--color-background-light);
+}
+
+.userInfo {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+/* ==================== SIDEBAR ==================== */
+
+.layouSider {
+  background-color: #fff !important;
+  box-shadow: var(--shadow-sm);
+  border-right: 1px solid var(--color-border);
+  overflow-y: auto;
+  height: calc(100vh - 70px);
+  position: fixed !important;
+  left: 0;
+  top: 70px;
+  z-index: 999;
+}
+
+.layouSider .ant-layout-sider-children {
+  display: flex;
+  flex-direction: column;
+}
+
+.layouSider .ant-menu {
+  flex: 1;
+  padding: var(--spacing-base) 0;
+}
+
+.layouSider .ant-menu-item {
+  margin: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-md);
+  height: 44px;
+  line-height: 44px;
+  transition: none !important;
+}
+
+.layouSider .ant-menu-item .anticon {
+  transition: none !important;
+  color: inherit !important;
+}
+
+.layouSider .ant-menu-item a {
+  transition: none !important;
+  color: inherit !important;
+}
+
+.layouSider .ant-menu-item span {
+  transition: none !important;
+}
+
+.layouSider .ant-menu-submenu-title {
+  margin: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-md);
+  height: 44px;
+  line-height: 44px;
+  transition: none !important;
+}
+
+.layouSider .ant-menu-submenu-title .anticon {
+  transition: none !important;
+  color: inherit !important;
+}
+
+.layouSider .ant-menu-submenu-title span {
+  transition: none !important;
+}
+
+.layouSider .ant-menu-item-selected {
+  background: var(--customer-gradient) !important;
+  color: #fff !important;
+  box-shadow: 0 2px 4px rgba(102, 126, 234, 0.2);
+}
+
+.layouSider .ant-menu-item-selected a {
+  color: #fff !important;
+  font-weight: var(--font-weight-semibold);
+}
+
+.layouSider .ant-menu-item:hover,
+.layouSider .ant-menu-submenu-title:hover {
+  background-color: var(--color-background-light);
+  color: var(--customer-primary);
+}
+
+.layouSider .ant-menu-item-selected .anticon,
+.layouSider .ant-menu-item-selected span {
+  color: #fff !important;
+}
+
+.layouSider .ant-menu-submenu-selected > .ant-menu-submenu-title {
+  color: var(--customer-primary);
+}
+
+/* Adjust content margin based on sidebar state */
+.customerLayoutContent {
+  margin-left: 250px;
+  transition: margin-left 0.2s;
+}
+
+.ant-layout-sider-collapsed + .customerLayoutContent {
+  margin-left: 80px;
+}
+
+/* ==================== LEGACY CLASSES (for compatibility) ==================== */
+
 .layout {
   position: relative;
   flex-direction: row;
-}
-
-.layouSider {
-  position: fixed;
-  height: 100%;
-  top: 56px;
-  z-index: 1;
-  padding: 20px 0;
-  overflow-y: auto;
 }
 
 .layoutBody {
@@ -95,24 +292,6 @@ table {
   padding: 20px 30px;
   margin: 70px 0 0 200px;
   min-height: 90vh;
-}
-
-.logo {
-  display: flex;
-  margin: 10px 0;
-}
-
-.layoutHeader {
-  justify-content: space-between;
-  align-items: center;
-  padding: 5px 50px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-  z-index: 1;
-  position: fixed;
-  width: 100%;
-  display: flex;
-  flex-direction: row;
-  background-color: #fff;
 }
 
 .layoutLogo {
@@ -172,4 +351,173 @@ table {
 
 .ant-form-large .ant-form-item-label {
   padding-bottom: 4px !important;
+}
+
+/* ==================== CUSTOMER THEME OVERRIDES ==================== */
+
+/* Primary Button Gradient */
+.ant-btn-primary {
+  background: var(--customer-gradient) !important;
+  border: none !important;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3) !important;
+}
+
+.ant-btn-primary:hover {
+  background: var(--customer-gradient-hover) !important;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4) !important;
+}
+
+.ant-btn-primary:active {
+  background: var(--customer-gradient) !important;
+  box-shadow: 0 1px 4px rgba(102, 126, 234, 0.3) !important;
+}
+
+.ant-btn-primary:disabled {
+  background: var(--color-gray-200) !important;
+  box-shadow: none !important;
+}
+
+/* Gradient Text Utility */
+.gradient-text {
+  background: var(--customer-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Statistic with Gradient - Only apply to specific cases */
+.gradient-statistic .ant-statistic-content-value {
+  background: var(--customer-gradient) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+}
+
+/* Card Title with Gradient Border */
+.card-header-gradient {
+  border-bottom: 2px solid transparent !important;
+  border-image: var(--customer-gradient) 1 !important;
+}
+
+/* Title Icons with Gradient - Apply only to title headings */
+h1.ant-typography .anticon,
+h2.ant-typography .anticon,
+h3.ant-typography .anticon,
+h4.ant-typography .anticon,
+.ant-typography-title .anticon {
+  background: var(--customer-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Upload Icon with Gradient */
+.ant-upload .anticon {
+  background: var(--customer-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Primary Links with Gradient */
+a.gradient-link {
+  background: var(--customer-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: var(--font-weight-medium);
+}
+
+a.gradient-link:hover {
+  background: var(--customer-gradient-hover);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+
+/* ==================== ADMIN THEME OVERRIDES ==================== */
+
+/* Admin Layout */
+.adminLayout {
+  min-height: 100vh;
+  background-color: var(--color-background);
+}
+
+.adminLayoutBody {
+  padding-top: 70px;
+}
+
+.adminLayoutContent {
+  background-color: var(--color-background);
+  min-height: calc(100vh - 70px);
+  overflow-y: auto;
+  margin-left: 250px;
+  transition: margin-left 0.2s;
+}
+
+.ant-layout-sider-collapsed + .adminLayoutContent {
+  margin-left: 80px;
+}
+
+/* Admin Sidebar - Menu item selected with admin gradient */
+.adminLayout .layouSider .ant-menu-item-selected {
+  background: var(--admin-gradient) !important;
+  color: #fff !important;
+  box-shadow: 0 2px 4px rgba(240, 147, 251, 0.2);
+}
+
+.adminLayout .layouSider .ant-menu-item-selected a {
+  color: #fff !important;
+  font-weight: var(--font-weight-semibold);
+}
+
+.adminLayout .layouSider .ant-menu-item-selected .anticon,
+.adminLayout .layouSider .ant-menu-item-selected span {
+  color: #fff !important;
+}
+
+.adminLayout .layouSider .ant-menu-item:hover,
+.adminLayout .layouSider .ant-menu-submenu-title:hover {
+  background-color: var(--color-background-light);
+  color: var(--admin-primary);
+}
+
+.adminLayout .layouSider .ant-menu-submenu-selected > .ant-menu-submenu-title {
+  color: var(--admin-primary);
+}
+
+/* Admin Buttons with gradient */
+.adminLayout .ant-btn-primary {
+  background: var(--admin-gradient) !important;
+  border: none !important;
+  box-shadow: 0 2px 8px rgba(240, 147, 251, 0.3) !important;
+}
+
+.adminLayout .ant-btn-primary:hover {
+  background: var(--admin-gradient-hover) !important;
+  box-shadow: 0 4px 12px rgba(240, 147, 251, 0.4) !important;
+}
+
+.adminLayout .ant-btn-primary:active {
+  background: var(--admin-gradient) !important;
+  box-shadow: 0 1px 4px rgba(240, 147, 251, 0.3) !important;
+}
+
+/* Admin Modal Confirm Buttons */
+.admin-modal-confirm .ant-btn-primary {
+  background: var(--admin-gradient) !important;
+  border: none !important;
+  box-shadow: 0 2px 8px rgba(240, 147, 251, 0.3) !important;
+}
+
+.admin-modal-confirm .ant-btn-primary:hover {
+  background: var(--admin-gradient-hover) !important;
+  box-shadow: 0 4px 12px rgba(240, 147, 251, 0.4) !important;
+}
+
+.admin-modal-confirm .ant-btn-primary:active {
+  background: var(--admin-gradient) !important;
+  box-shadow: 0 1px 4px rgba(240, 147, 251, 0.3) !important;
 }

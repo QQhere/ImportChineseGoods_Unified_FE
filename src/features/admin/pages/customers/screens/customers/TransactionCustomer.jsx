@@ -7,21 +7,22 @@ import {
   Breadcrumb,
   Button,
   DatePicker,
-  Divider,
   Flex,
   Form,
   Input,
-  Modal,
   notification,
   Select,
-  Table,
+  Card,
+  Typography,
 } from 'antd';
+import { FilterOutlined, SearchOutlined } from '@ant-design/icons';
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
 
 const { RangePicker } = DatePicker;
+const { Title, Text } = Typography;
 
 function Transactions() {
   const { customer_id } = useParams();
@@ -154,63 +155,100 @@ function Transactions() {
             title: 'Lịch sử giao dịch',
           },
         ]}
+        style={{ marginBottom: 'var(--spacing-base)' }}
       />
-      <Divider />
-      <Form
-        layout="inline"
-        onFinish={handleFilter}
-        style={{ marginBottom: '16px' }}
-        initialValues={filter}
-      >
-        <Form.Item label="Trạng thái" name="status">
-          <Select
-            options={options}
-            style={{
-              width: '200px',
-            }}
-          />
-        </Form.Item>
-        <Form.Item label="Thời gian" name="dateRange">
-          <RangePicker allowClear={false} presets={rangePresets} />
-        </Form.Item>
-        <Form.Item label="Từ khóa" name="search">
-          <Input placeholder="Nhập từ khóa" />
-        </Form.Item>
-        <Form.Item>
-          <Button type="primary" htmlType="submit">
-            Lọc
-          </Button>
-        </Form.Item>
-      </Form>
-      <Flex justify="space-between" align="center">
-        <p>
-          Hiển thị từ {startResult} đến {endResult} trong tổng {total} kết quả
-        </p>
-        <div>
-          Hiển thị:
-          <Select
-            defaultValue="10"
-            style={{ width: 120 }}
-            onChange={(value) => {
-              setPageSize(value);
-            }}
-            options={[
-              { value: '10', label: '10 / page' },
-              { value: '20', label: '20 / page' },
-              { value: '50', label: '50 / page' },
-            ]}
-          />
-        </div>
-      </Flex>
 
-      <TransactionsAll
-        data={transations}
-        loading={loading}
-        page={page}
-        pageSize={pageSize}
-        total={total}
-        onPageChange={setPage}
-      />
+      <Title level={3} style={{ marginBottom: 'var(--spacing-lg)' }}>
+        Lịch sử giao dịch - {customer_id}
+      </Title>
+
+      <Card
+        style={{
+          marginBottom: 'var(--spacing-lg)',
+          borderRadius: 'var(--radius-lg)',
+          boxShadow: 'var(--shadow-card)',
+          border: 'none',
+        }}
+        styles={{
+          body: {
+            padding: 'var(--spacing-lg)',
+          },
+        }}
+      >
+        <Form layout="vertical" onFinish={handleFilter} initialValues={filter}>
+          <Flex gap="middle" wrap="wrap" align="flex-end">
+            <Form.Item
+              label="Trạng thái"
+              name="status"
+              style={{ marginBottom: 0, flex: '1 1 200px', minWidth: '200px' }}
+            >
+              <Select options={options} placeholder="Chọn trạng thái" />
+            </Form.Item>
+            <Form.Item
+              label="Thời gian"
+              name="dateRange"
+              style={{ marginBottom: 0, flex: '1 1 300px', minWidth: '300px' }}
+            >
+              <RangePicker allowClear={false} presets={rangePresets} style={{ width: '100%' }} />
+            </Form.Item>
+            <Form.Item
+              label="Từ khóa"
+              name="search"
+              style={{ marginBottom: 0, flex: '1 1 300px', minWidth: '300px' }}
+            >
+              <Input placeholder="Nhập từ khóa..." prefix={<SearchOutlined />} />
+            </Form.Item>
+            <Form.Item style={{ marginBottom: 0, flex: '0 0 auto' }}>
+              <Button type="primary" htmlType="submit" icon={<FilterOutlined />}>
+                Lọc
+              </Button>
+            </Form.Item>
+          </Flex>
+        </Form>
+      </Card>
+
+      <Card
+        style={{
+          borderRadius: 'var(--radius-lg)',
+          boxShadow: 'var(--shadow-card)',
+          border: 'none',
+        }}
+        styles={{
+          body: {
+            padding: 'var(--spacing-lg)',
+          },
+        }}
+      >
+        <Flex justify="space-between" align="center" style={{ marginBottom: 'var(--spacing-md)' }}>
+          <Text type="secondary">
+            Hiển thị {startResult} - {endResult} trong tổng <Text strong>{total}</Text> kết quả
+          </Text>
+          <Flex gap="small" align="center">
+            <Text type="secondary">Hiển thị:</Text>
+            <Select
+              value={pageSize.toString()}
+              style={{ width: 120 }}
+              onChange={(value) => {
+                setPageSize(parseInt(value));
+              }}
+              options={[
+                { value: '10', label: '10 / trang' },
+                { value: '20', label: '20 / trang' },
+                { value: '50', label: '50 / trang' },
+              ]}
+            />
+          </Flex>
+        </Flex>
+
+        <TransactionsAll
+          data={transations}
+          loading={loading}
+          page={page}
+          pageSize={pageSize}
+          total={total}
+          onPageChange={setPage}
+        />
+      </Card>
     </div>
   );
 }

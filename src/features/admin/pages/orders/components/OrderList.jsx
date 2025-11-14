@@ -174,12 +174,7 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange }) => {
                       'Thao tác này không thể hoàn tác. Bạn có chắc chắn muốn hủy đơn hàng này?',
                     okText: 'Xác nhận',
                     cancelText: 'Đóng',
-                    footer: (_, { OkBtn, CancelBtn }) => (
-                      <>
-                        <CancelBtn />
-                        <OkBtn />
-                      </>
-                    ),
+                    rootClassName: 'admin-modal-confirm',
                     onOk: () => handleCancel(record),
                   });
                 }}
@@ -192,16 +187,11 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange }) => {
                 type="primary"
                 onClick={() => {
                   Modal.confirm({
-                    title: `Xác nhân đặt hàng đơn ${record.id}`,
+                    title: `Xác nhận đặt hàng đơn ${record.id}`,
                     content: 'Thao tác này không thể hoàn tác.',
                     okText: 'Xác nhận',
                     cancelText: 'Đóng',
-                    footer: (_, { OkBtn, CancelBtn }) => (
-                      <>
-                        <CancelBtn />
-                        <OkBtn />
-                      </>
-                    ),
+                    rootClassName: 'admin-modal-confirm',
                     onOk: () => approveOrder(record),
                   });
                 }}

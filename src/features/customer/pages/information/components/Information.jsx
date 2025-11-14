@@ -1,17 +1,12 @@
-import { PlusOutlined } from '@ant-design/icons';
+import { PlusOutlined, UserOutlined, PhoneOutlined, MailOutlined, HomeOutlined } from '@ant-design/icons';
 import { customerApi } from '@customer/api/customerApi';
 import uploadImageToCloudinary from '@shared/utils/uploadImage';
-import { notification, Form, Input, Button, Upload, Space } from 'antd';
+import { notification, Form, Input, Button, Upload, Typography, Card, Row, Col } from 'antd';
 import TextArea from 'antd/es/input/TextArea';
 import React, { useEffect, useState } from 'react';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
 
-const tailLayout = {
-  wrapperCol: {
-    offset: 8,
-    span: 16,
-  },
-};
+const { Text } = Typography;
 
 function Information() {
   const [form] = Form.useForm(); // Tạo đối tượng form
@@ -92,69 +87,174 @@ function Information() {
     }
   };
   return (
-    <Form
-      form={form}
-      labelCol={{ span: 4 }}
-      wrapperCol={{ span: 14 }}
-      layout="horizontal"
-      onFinish={handleSubmit}
+    <Card
+      style={{
+        borderRadius: 'var(--radius-lg)',
+        boxShadow: 'var(--shadow-card)',
+        border: 'none',
+      }}
+      styles={{
+        body: {
+          padding: 'var(--spacing-3xl)',
+        },
+      }}
     >
-      <Form.Item label="Mã khách hàng" name="id">
-        <Input disabled />
-      </Form.Item>
+      <Form form={form} onFinish={handleSubmit} layout="vertical" size="large" requiredMark="optional">
+        <Row gutter={24}>
+          <Col xs={24} md={12}>
+            <Form.Item
+              label="Mã khách hàng"
+              name="id"
+              style={{ marginBottom: 'var(--spacing-base)' }}
+            >
+              <Input disabled style={{ borderRadius: 'var(--radius-md)' }} />
+            </Form.Item>
+          </Col>
 
-      <Form.Item label="Họ và tên" name="name">
-        <Input />
-      </Form.Item>
+          <Col xs={24} md={12}>
+            <Form.Item
+              label="Email"
+              name="email"
+              style={{ marginBottom: 'var(--spacing-base)' }}
+            >
+              <Input
+                prefix={<MailOutlined style={{ color: 'var(--color-text-tertiary)' }} />}
+                disabled
+                style={{ borderRadius: 'var(--radius-md)' }}
+              />
+            </Form.Item>
+          </Col>
 
-      <Form.Item label="Số điện thoại" name="phone">
-        <Input />
-      </Form.Item>
+          <Col xs={24} md={12}>
+            <Form.Item
+              label="Họ và tên"
+              name="name"
+              rules={[{ required: true, message: 'Vui lòng nhập họ tên!' }]}
+              style={{ marginBottom: 'var(--spacing-base)' }}
+            >
+              <Input
+                prefix={<UserOutlined style={{ color: 'var(--color-text-tertiary)' }} />}
+                placeholder="Nhập họ và tên"
+                style={{ borderRadius: 'var(--radius-md)' }}
+              />
+            </Form.Item>
+          </Col>
 
-      <Form.Item label="Email" name="email">
-        <Input disabled />
-      </Form.Item>
+          <Col xs={24} md={12}>
+            <Form.Item
+              label="Số điện thoại"
+              name="phone"
+              rules={[{ required: true, message: 'Vui lòng nhập số điện thoại!' }]}
+              style={{ marginBottom: 'var(--spacing-base)' }}
+            >
+              <Input
+                prefix={<PhoneOutlined style={{ color: 'var(--color-text-tertiary)' }} />}
+                placeholder="Nhập số điện thoại"
+                style={{ borderRadius: 'var(--radius-md)' }}
+              />
+            </Form.Item>
+          </Col>
 
-      <Form.Item label="Địa chỉ" name="address">
-        <TextArea rows={2} />
-      </Form.Item>
+          <Col xs={24}>
+            <Form.Item
+              label="Địa chỉ"
+              name="address"
+              style={{ marginBottom: 'var(--spacing-base)' }}
+            >
+              <TextArea
+                rows={3}
+                placeholder="Nhập địa chỉ"
+                style={{ borderRadius: 'var(--radius-md)' }}
+              />
+            </Form.Item>
+          </Col>
 
-      <Form.Item label="CK phí mua hàng" name="purchase_discount">
-        <Input suffix="%" disabled />
-      </Form.Item>
+          <Col xs={24} md={8}>
+            <Form.Item
+              label="Chiết khấu phí mua hàng"
+              name="purchase_discount"
+              style={{ marginBottom: 'var(--spacing-base)' }}
+            >
+              <Input suffix="%" disabled style={{ borderRadius: 'var(--radius-md)' }} />
+            </Form.Item>
+          </Col>
 
-      <Form.Item label="CK phí vận chuyển" name="shipping_discount">
-        <Input suffix="%" disabled />
-      </Form.Item>
+          <Col xs={24} md={8}>
+            <Form.Item
+              label="Chiết khấu phí vận chuyển"
+              name="shipping_discount"
+              style={{ marginBottom: 'var(--spacing-base)' }}
+            >
+              <Input suffix="%" disabled style={{ borderRadius: 'var(--radius-md)' }} />
+            </Form.Item>
+          </Col>
 
-      <Form.Item label="Tỉ lệ cọc" name="deposit_rate">
-        <Input suffix="%" disabled />
-      </Form.Item>
+          <Col xs={24} md={8}>
+            <Form.Item
+              label="Tỷ lệ đặt cọc"
+              name="deposit_rate"
+              style={{ marginBottom: 'var(--spacing-base)' }}
+            >
+              <Input suffix="%" disabled style={{ borderRadius: 'var(--radius-md)' }} />
+            </Form.Item>
+          </Col>
 
-      <Form.Item label="Upload" valuePropName="fileList" getValueFromEvent={normFile}>
-        <Upload
-          listType="picture-card"
-          beforeUpload={(file) => {
-            setFileList([file]); // Lưu ảnh đã chọn vào fileList
-            return false; // Chặn việc upload trực tiếp ảnh ngay lập tức
-          }}
-          onRemove={() => setFileList([])} // Xử lý khi ảnh bị xóa
-        >
-          <button style={{ border: 0, background: 'none' }} type="button">
-            <PlusOutlined />
-            <div style={{ marginTop: 8 }}>Upload</div>
-          </button>
-        </Upload>
-      </Form.Item>
+          <Col xs={24}>
+            <Form.Item
+              label="Ảnh đại diện"
+              valuePropName="fileList"
+              getValueFromEvent={normFile}
+              style={{ marginBottom: 'var(--spacing-xl)' }}
+            >
+              <Upload
+                listType="picture-card"
+                beforeUpload={(file) => {
+                  setFileList([file]);
+                  return false;
+                }}
+                onRemove={() => setFileList([])}
+                maxCount={1}
+              >
+                {fileList.length === 0 && (
+                  <button
+                    style={{
+                      border: 0,
+                      background: 'none',
+                      cursor: 'pointer',
+                    }}
+                    type="button"
+                  >
+                    <PlusOutlined style={{ fontSize: 'var(--font-size-lg)', color: 'var(--customer-primary)' }} />
+                    <div style={{ marginTop: 'var(--spacing-sm)', fontSize: 'var(--font-size-sm)' }}>Upload</div>
+                  </button>
+                )}
+              </Upload>
+              <Text type="secondary" style={{ fontSize: 'var(--font-size-xs)' }}>
+                Tải lên ảnh đại diện (tùy chọn)
+              </Text>
+            </Form.Item>
+          </Col>
 
-      <Form.Item {...tailLayout}>
-        <Space>
-          <Button type="primary" htmlType="submit">
-            Lưu thay đổi
-          </Button>
-        </Space>
-      </Form.Item>
-    </Form>
+          <Col xs={24}>
+            <Form.Item style={{ marginBottom: 0 }}>
+              <Button
+                type="primary"
+                htmlType="submit"
+                loading={loading}
+                style={{
+                  height: 'var(--button-height-lg)',
+                  fontSize: 'var(--font-size-base)',
+                  borderRadius: 'var(--radius-md)',
+                  fontWeight: 'var(--font-weight-medium)',
+                }}
+              >
+                Lưu thay đổi
+              </Button>
+            </Form.Item>
+          </Col>
+        </Row>
+      </Form>
+    </Card>
   );
 }
 

@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "baseUrl": "./", // Thư mục gốc cho các đường dẫn tương đối
+    "baseUrl": "./",
     "paths": {
       "@components/*": ["src/generals/components/*"],
       "@helpers/*": ["src/generals/helpers/*"],
@@ -8,8 +8,17 @@
       "@pages/*": ["src/pages/*"],
       "@api/*": ["src/api/*"],
       "@assets/*": ["src/assets/*"],
+      "@customer/*": ["src/features/customer/*"],
+      "@admin/*": ["src/features/admin/*"],
+      "@shared/*": ["src/shared/*"],
       "@/*": ["src/*"]
-    }
+    },
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "allowSyntheticDefaultImports": true
   },
-  "include": ["src/**/*"] // Đảm bảo VSCode nhận diện tất cả file trong `src`
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "build"]
 }
