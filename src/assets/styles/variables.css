@@ -118,8 +118,9 @@
   /* ==================== TYPOGRAPHY ==================== */
 
   /* Font Family */
-  --font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-family-base:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans',
+    sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   --font-family-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
 
   /* Font Size */
@@ -284,28 +285,64 @@
 }
 
 /* Text Colors */
-.text-customer-primary { color: var(--customer-primary); }
-.text-customer-secondary { color: var(--customer-secondary); }
-.text-admin-primary { color: var(--admin-primary); }
-.text-admin-secondary { color: var(--admin-secondary); }
+.text-customer-primary {
+  color: var(--customer-primary);
+}
+.text-customer-secondary {
+  color: var(--customer-secondary);
+}
+.text-admin-primary {
+  color: var(--admin-primary);
+}
+.text-admin-secondary {
+  color: var(--admin-secondary);
+}
 
 /* Background Colors */
-.bg-customer-primary { background-color: var(--customer-primary); }
-.bg-customer-secondary { background-color: var(--customer-secondary); }
-.bg-admin-primary { background-color: var(--admin-primary); }
-.bg-admin-secondary { background-color: var(--admin-secondary); }
+.bg-customer-primary {
+  background-color: var(--customer-primary);
+}
+.bg-customer-secondary {
+  background-color: var(--customer-secondary);
+}
+.bg-admin-primary {
+  background-color: var(--admin-primary);
+}
+.bg-admin-secondary {
+  background-color: var(--admin-secondary);
+}
 
 /* Gradient Backgrounds */
-.bg-customer-gradient { background: var(--customer-gradient); }
-.bg-admin-gradient { background: var(--admin-gradient); }
+.bg-customer-gradient {
+  background: var(--customer-gradient);
+}
+.bg-admin-gradient {
+  background: var(--admin-gradient);
+}
 
 /* Status Colors */
-.text-success { color: var(--color-success); }
-.text-warning { color: var(--color-warning); }
-.text-error { color: var(--color-error); }
-.text-info { color: var(--color-info); }
+.text-success {
+  color: var(--color-success);
+}
+.text-warning {
+  color: var(--color-warning);
+}
+.text-error {
+  color: var(--color-error);
+}
+.text-info {
+  color: var(--color-info);
+}
 
-.bg-success { background-color: var(--color-success-bg); }
-.bg-warning { background-color: var(--color-warning-bg); }
-.bg-error { background-color: var(--color-error-bg); }
-.bg-info { background-color: var(--color-info-bg); }
+.bg-success {
+  background-color: var(--color-success-bg);
+}
+.bg-warning {
+  background-color: var(--color-warning-bg);
+}
+.bg-error {
+  background-color: var(--color-error-bg);
+}
+.bg-info {
+  background-color: var(--color-info-bg);
+}

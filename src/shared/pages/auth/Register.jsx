@@ -1,5 +1,12 @@
-import { Button, Form, Input, notification } from 'antd';
-import { UserOutlined, MailOutlined, PhoneOutlined, LockOutlined } from '@ant-design/icons';
+import { Button, Flex, Form, Input, notification, Card, Typography, Space } from 'antd';
+import {
+  UserOutlined,
+  MailOutlined,
+  PhoneOutlined,
+  LockOutlined,
+  UserAddOutlined,
+  ShopOutlined,
+} from '@ant-design/icons';
 import React, { useState } from 'react';
 import { customerApi } from '@customer/api/customerApi';
 import { useNavigate } from 'react-router-dom';
@@ -17,6 +24,8 @@ import {
   passwordRules,
   confirmPasswordRules,
 } from '@shared/utils/validationRules';
+
+const { Title, Text } = Typography;
 
 const Register = () => {
   const navigate = useNavigate();
@@ -37,10 +46,8 @@ const Register = () => {
         });
         navigate('/login');
       } else {
-        // Check if has validation errors
         if (hasValidationErrors(res)) {
           const errors = getValidationErrors(res);
-          // Show each field error
           const errorMessages = errors.map((err) => err.message).join('\n');
 
           notification.error({
@@ -56,7 +63,6 @@ const Register = () => {
         }
       }
     } catch (error) {
-      // Handle validation errors in catch block too
       if (hasValidationErrors(error)) {
         const errors = getValidationErrors(error);
         const errorMessages = errors.map((err) => err.message).join('\n');
@@ -78,53 +84,167 @@ const Register = () => {
   };
 
   return (
-    <div style={{ maxWidth: '500px', margin: '100px auto', padding: '20px' }}>
-      <h1 style={{ textAlign: 'center', marginBottom: '30px' }}>Đăng ký tài khoản</h1>
-      <Form name="register" onFinish={onFinish} autoComplete="off" layout="vertical">
-        <Form.Item label="Họ và tên" name="name" rules={nameRules()}>
-          <Input prefix={<UserOutlined />} placeholder="Nguyễn Văn A" autoComplete="name" />
-        </Form.Item>
+    <Flex
+      vertical
+      gap="large"
+      justify="center"
+      align="center"
+      style={{
+        minHeight: '100vh',
+        background: 'var(--customer-gradient)',
+        padding: 'var(--spacing-lg)',
+      }}
+    >
+      <Space
+        direction="vertical"
+        align="center"
+        size="small"
+        style={{ marginBottom: 'var(--spacing-lg)' }}
+      >
+        <ShopOutlined style={{ fontSize: '48px', color: 'var(--color-white)' }} />
+        <Title level={2} style={{ color: 'var(--color-white)', margin: 0 }}>
+          Import Chinese Goods
+        </Title>
+        <Text style={{ color: 'rgba(255, 255, 255, 0.9)', fontSize: 'var(--font-size-base)' }}>
+          Đăng ký tài khoản mới
+        </Text>
+      </Space>
 
-        <Form.Item label="Số điện thoại" name="phone" rules={phoneRules()}>
-          <Input prefix={<PhoneOutlined />} placeholder="0912345678" type="tel" autoComplete="tel" />
-        </Form.Item>
+      <Card
+        style={{
+          width: '100%',
+          maxWidth: '500px',
+          borderRadius: 'var(--radius-lg)',
+          boxShadow: 'var(--shadow-auth-card)',
+        }}
+      >
+        <Space direction="vertical" size="large" style={{ width: '100%' }}>
+          <div style={{ textAlign: 'center' }}>
+            <Title level={3} style={{ marginBottom: 'var(--spacing-sm)' }}>
+              Tạo tài khoản khách hàng
+            </Title>
+            <Text type="secondary">Điền thông tin để tạo tài khoản mới</Text>
+          </div>
 
-        <Form.Item label="Email" name="email" rules={emailRules()}>
-          <Input prefix={<MailOutlined />} placeholder="example@email.com" type="email" autoComplete="email" />
-        </Form.Item>
+          <Form
+            name="register"
+            onFinish={onFinish}
+            autoComplete="off"
+            layout="vertical"
+            size="large"
+            requiredMark="optional"
+          >
+            <Form.Item
+              label="Họ và tên"
+              name="name"
+              rules={nameRules()}
+              style={{ marginBottom: 'var(--spacing-base)' }}
+            >
+              <Input
+                prefix={<UserOutlined style={{ color: 'var(--color-text-tertiary)' }} />}
+                placeholder="Nguyễn Văn A"
+                autoComplete="name"
+                style={{ borderRadius: 'var(--radius-md)' }}
+              />
+            </Form.Item>
 
-        <Form.Item label="Mật khẩu" name="password" rules={passwordRules({ requirePattern: true })} hasFeedback>
-          <Input.Password
-            prefix={<LockOutlined />}
-            placeholder="Nhập mật khẩu (6-20 ký tự)"
-            autoComplete="new-password"
-          />
-        </Form.Item>
+            <Form.Item
+              label="Số điện thoại"
+              name="phone"
+              rules={phoneRules()}
+              style={{ marginBottom: 'var(--spacing-base)' }}
+            >
+              <Input
+                prefix={<PhoneOutlined style={{ color: 'var(--color-text-tertiary)' }} />}
+                placeholder="0912345678"
+                type="tel"
+                autoComplete="tel"
+                style={{ borderRadius: 'var(--radius-md)' }}
+              />
+            </Form.Item>
 
-        <Form.Item
-          label="Xác nhận mật khẩu"
-          name="confirmPassword"
-          dependencies={['password']}
-          hasFeedback
-          rules={confirmPasswordRules()}
-        >
-          <Input.Password prefix={<LockOutlined />} placeholder="Nhập lại mật khẩu" autoComplete="new-password" />
-        </Form.Item>
+            <Form.Item
+              label="Email"
+              name="email"
+              rules={emailRules()}
+              style={{ marginBottom: 'var(--spacing-base)' }}
+            >
+              <Input
+                prefix={<MailOutlined style={{ color: 'var(--color-text-tertiary)' }} />}
+                placeholder="example@email.com"
+                type="email"
+                autoComplete="email"
+                style={{ borderRadius: 'var(--radius-md)' }}
+              />
+            </Form.Item>
 
-        <Form.Item>
-          <Button type="primary" htmlType="submit" block loading={loading}>
-            Đăng ký
-          </Button>
-        </Form.Item>
+            <Form.Item
+              label="Mật khẩu"
+              name="password"
+              rules={passwordRules({ requirePattern: true })}
+              hasFeedback
+              style={{ marginBottom: 'var(--spacing-base)' }}
+            >
+              <Input.Password
+                prefix={<LockOutlined style={{ color: 'var(--color-text-tertiary)' }} />}
+                placeholder="Nhập mật khẩu (6-20 ký tự)"
+                autoComplete="new-password"
+                style={{ borderRadius: 'var(--radius-md)' }}
+              />
+            </Form.Item>
 
-        <Form.Item style={{ textAlign: 'center' }}>
-          <span>Bạn đã có tài khoản? </span>
-          <Button type="link" onClick={() => navigate('/login')} style={{ padding: '0 4px' }}>
-            Đăng nhập ngay
-          </Button>
-        </Form.Item>
-      </Form>
-    </div>
+            <Form.Item
+              label="Xác nhận mật khẩu"
+              name="confirmPassword"
+              dependencies={['password']}
+              hasFeedback
+              rules={confirmPasswordRules()}
+              style={{ marginBottom: 'var(--spacing-base)' }}
+            >
+              <Input.Password
+                prefix={<LockOutlined style={{ color: 'var(--color-text-tertiary)' }} />}
+                placeholder="Nhập lại mật khẩu"
+                autoComplete="new-password"
+                style={{ borderRadius: 'var(--radius-md)' }}
+              />
+            </Form.Item>
+
+            <Form.Item style={{ marginBottom: 'var(--spacing-md)' }}>
+              <Button
+                type="primary"
+                htmlType="submit"
+                block
+                loading={loading}
+                icon={<UserAddOutlined />}
+                style={{
+                  height: 'var(--button-height-lg)',
+                  fontSize: 'var(--font-size-base)',
+                  borderRadius: 'var(--radius-md)',
+                  fontWeight: 'var(--font-weight-medium)',
+                }}
+              >
+                Đăng ký
+              </Button>
+            </Form.Item>
+
+            <Form.Item style={{ marginBottom: 0, textAlign: 'center' }}>
+              <Text type="secondary">Bạn đã có tài khoản? </Text>
+              <Button
+                type="link"
+                onClick={() => navigate('/login')}
+                style={{ padding: '0 4px', color: 'var(--customer-primary)' }}
+              >
+                Đăng nhập ngay
+              </Button>
+            </Form.Item>
+          </Form>
+        </Space>
+      </Card>
+
+      <Text style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: 'var(--font-size-sm)' }}>
+        © 2024 Import Chinese Goods. All rights reserved.
+      </Text>
+    </Flex>
   );
 };
 

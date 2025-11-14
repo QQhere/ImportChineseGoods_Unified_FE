@@ -1,5 +1,5 @@
-import { Button, Form, Input, notification } from 'antd';
-import { UserOutlined, LockOutlined } from '@ant-design/icons';
+import { Button, Form, Flex, Input, notification, Card, Typography, Space } from 'antd';
+import { UserOutlined, LockOutlined, LoginOutlined, TeamOutlined } from '@ant-design/icons';
 import React, { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '@shared/contexts/authcontext';
@@ -12,6 +12,8 @@ import {
   getValidationErrors,
 } from '@shared/utils/responseHelper';
 import { usernameRules, passwordRules } from '@shared/utils/validationRules';
+
+const { Title, Text } = Typography;
 
 const EmployeeLogin = () => {
   const navigate = useNavigate();
@@ -28,15 +30,11 @@ const EmployeeLogin = () => {
       if (isSuccess(res)) {
         const data = getData(res);
 
-        // Token is now stored in HTTP-only cookie by backend
-        // No need to store in localStorage anymore
-
         notification.success({
           message: 'Đăng nhập thành công',
           description: getMessage(res) || 'Chào mừng bạn quay trở lại!',
         });
 
-        // Cập nhật context với userType
         setAuth({
           isAuthenticated: true,
           userType: 'employee',
@@ -51,7 +49,6 @@ const EmployeeLogin = () => {
 
         navigate('/admin/overview');
       } else {
-        // Check if has validation errors
         if (hasValidationErrors(res)) {
           const errors = getValidationErrors(res);
           const errorMessages = errors.map((err) => err.message).join('\n');
@@ -69,7 +66,6 @@ const EmployeeLogin = () => {
         }
       }
     } catch (error) {
-      // Handle validation errors in catch block too
       if (hasValidationErrors(error)) {
         const errors = getValidationErrors(error);
         const errorMessages = errors.map((err) => err.message).join('\n');
@@ -91,30 +87,119 @@ const EmployeeLogin = () => {
   };
 
   return (
-    <div style={{ maxWidth: '400px', margin: '100px auto', padding: '20px' }}>
-      <h1 style={{ textAlign: 'center', marginBottom: '30px' }}>Đăng nhập - Nhân viên</h1>
-      <Form name="employee-login" onFinish={onFinish} autoComplete="off" layout="vertical">
-        <Form.Item label="Tên đăng nhập" name="username" rules={usernameRules()}>
-          <Input prefix={<UserOutlined />} placeholder="Nhập tên đăng nhập" autoComplete="username" />
-        </Form.Item>
+    <Flex
+      vertical
+      gap="large"
+      justify="center"
+      align="center"
+      style={{
+        minHeight: '100vh',
+        background: 'var(--admin-gradient)',
+        padding: 'var(--spacing-lg)',
+      }}
+    >
+      <Space
+        direction="vertical"
+        align="center"
+        size="small"
+        style={{ marginBottom: 'var(--spacing-lg)' }}
+      >
+        <TeamOutlined style={{ fontSize: '48px', color: 'var(--color-white)' }} />
+        <Title level={2} style={{ color: 'var(--color-white)', margin: 0 }}>
+          Import Chinese Goods
+        </Title>
+        <Text style={{ color: 'rgba(255, 255, 255, 0.9)', fontSize: 'var(--font-size-base)' }}>
+          Hệ thống quản lý - Dành cho nhân viên
+        </Text>
+      </Space>
 
-        <Form.Item label="Mật khẩu" name="password" rules={passwordRules({ requirePattern: false })}>
-          <Input.Password prefix={<LockOutlined />} placeholder="Nhập mật khẩu" autoComplete="current-password" />
-        </Form.Item>
+      <Card
+        style={{
+          width: '100%',
+          maxWidth: '450px',
+          borderRadius: 'var(--radius-lg)',
+          boxShadow: 'var(--shadow-auth-card)',
+        }}
+      >
+        <Space direction="vertical" size="large" style={{ width: '100%' }}>
+          <div style={{ textAlign: 'center' }}>
+            <Title level={3} style={{ marginBottom: 'var(--spacing-sm)' }}>
+              Đăng nhập - Nhân viên
+            </Title>
+            <Text type="secondary">Vui lòng đăng nhập để tiếp tục</Text>
+          </div>
 
-        <Form.Item>
-          <Button type="primary" htmlType="submit" block loading={loading}>
-            Đăng nhập
-          </Button>
-        </Form.Item>
+          <Form
+            name="employee-login"
+            onFinish={onFinish}
+            autoComplete="off"
+            layout="vertical"
+            size="large"
+            requiredMark="optional"
+          >
+            <Form.Item
+              label="Tên đăng nhập"
+              name="username"
+              rules={usernameRules()}
+              style={{ marginBottom: 'var(--spacing-base)' }}
+            >
+              <Input
+                prefix={<UserOutlined style={{ color: 'var(--color-text-tertiary)' }} />}
+                placeholder="Nhập tên đăng nhập"
+                autoComplete="username"
+                style={{ borderRadius: 'var(--radius-md)' }}
+              />
+            </Form.Item>
 
-        <Form.Item>
-          <Button type="link" onClick={() => navigate('/login')} block>
-            Đăng nhập dành cho khách hàng
-          </Button>
-        </Form.Item>
-      </Form>
-    </div>
+            <Form.Item
+              label="Mật khẩu"
+              name="password"
+              rules={passwordRules({ requirePattern: false })}
+              style={{ marginBottom: 'var(--spacing-base)' }}
+            >
+              <Input.Password
+                prefix={<LockOutlined style={{ color: 'var(--color-text-tertiary)' }} />}
+                placeholder="Nhập mật khẩu"
+                autoComplete="current-password"
+                style={{ borderRadius: 'var(--radius-md)' }}
+              />
+            </Form.Item>
+
+            <Form.Item style={{ marginBottom: 'var(--spacing-md)' }}>
+              <Button
+                type="primary"
+                htmlType="submit"
+                block
+                loading={loading}
+                icon={<LoginOutlined />}
+                style={{
+                  height: 'var(--button-height-lg)',
+                  fontSize: 'var(--font-size-base)',
+                  borderRadius: 'var(--radius-md)',
+                  fontWeight: 'var(--font-weight-medium)',
+                }}
+              >
+                Đăng nhập
+              </Button>
+            </Form.Item>
+
+            <Form.Item style={{ marginBottom: 0, textAlign: 'center' }}>
+              <Button
+                type="link"
+                onClick={() => navigate('/login')}
+                style={{ padding: 0, color: 'var(--color-text-secondary)' }}
+              >
+                Đăng nhập dành cho khách hàng
+              </Button>
+            </Form.Item>
+          </Form>
+        </Space>
+      </Card>
+
+      <Text style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: 'var(--font-size-sm)' }}>
+        © 2024 Import Chinese Goods. All rights reserved.
+      </Text>
+    </Flex>
   );
 };
 

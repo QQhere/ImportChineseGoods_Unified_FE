@@ -30,7 +30,8 @@ export const MESSAGES = {
   passwordRequired: 'Vui lòng nhập mật khẩu',
   passwordMin: (min = 6) => `Mật khẩu phải có ít nhất ${min} ký tự`,
   passwordMax: (max = 20) => `Mật khẩu không được quá ${max} ký tự`,
-  passwordPattern: 'Mật khẩu phải chứa ít nhất 1 chữ hoa, 1 chữ thường, 1 số và 1 ký tự đặc biệt (@$!%*?&)',
+  passwordPattern:
+    'Mật khẩu phải chứa ít nhất 1 chữ hoa, 1 chữ thường, 1 số và 1 ký tự đặc biệt (@$!%*?&)',
   passwordMismatch: 'Mật khẩu xác nhận không khớp',
 
   phoneInvalid: 'Số điện thoại không hợp lệ (VD: 0912345678)',
