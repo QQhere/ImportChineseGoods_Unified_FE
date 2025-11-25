@@ -9,11 +9,14 @@ import {
   notification,
   Select,
 } from 'antd';
+import { EnvironmentOutlined } from '@ant-design/icons';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import OrderList from '../../components/OrderList';
 import DeliveryManage from '../../components/DeliveryManage';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
+import { useWarehouse } from '@admin/contexts/WarehouseContext';
+import { WarehouseInfoCard } from '@admin/components/WarehouseSelector';
 
 const { Title } = Typography;
 
@@ -24,6 +27,7 @@ function CreateDeliveryNote() {
   const [selectedRows, setSelectedRows] = useState([]);
   const [options, setOptions] = useState([]);
   const [customer, setCustomer] = useState();
+  const { selectedVietnamWarehouse } = useWarehouse();
 
   const fetchCustomer = async (value) => {
     const response = await adminData.getCustomer({ search: value });
@@ -47,20 +51,31 @@ function CreateDeliveryNote() {
   }, []);
 
   const onFinish = async (values) => {
+    if (!selectedVietnamWarehouse) {
+      notification.warning({
+        message: 'Chưa chọn kho',
+        description: 'Vui lòng chọn kho Việt Nam để xuất hàng',
+      });
+      return;
+    }
+
     setCustomer(values);
     const response = await adminData.getOrderByCustomer({
       ...values,
       status: 'vietnam_warehouse_received',
+      current_warehouse_id: selectedVietnamWarehouse.id,
     });
 
-    if (response?.status === 200) {
+    if (isSuccess(response)) {
+      const data = getData(response);
+      const rows = data?.orders?.rows || [];
       setOrders(
-        response.data.rows.map((item, index) => ({
+        rows.map((item, index) => ({
           ...item,
           key: index + 1,
         }))
       );
-      if (response.data.rows.length === 0) {
+      if (rows.length === 0) {
         notification.info({
           message: 'Không tìm thấy đơn',
           description: 'Khách hàng này không có đơn hàng nào cần xuất kho.',
@@ -69,7 +84,7 @@ function CreateDeliveryNote() {
     } else {
       notification.error({
         message: 'Tìm đơn thất bại',
-        description: response?.RM || 'Vui lòng thử lại.',
+        description: response?.EM || 'Vui lòng thử lại.',
       });
     }
   };
@@ -90,9 +105,11 @@ function CreateDeliveryNote() {
   };
 
   const createSuccess = () => {
-    setOrders((prevData) => prevData.filter((order) => !selectedRowKeys.includes(order.id)));
+    form.resetFields();
+    setOrders([]);
     setSelectedRowKeys([]);
     setSelectedRows([]);
+    setCustomer();
   };
 
   return (
@@ -112,9 +129,12 @@ function CreateDeliveryNote() {
         style={{ marginBottom: 'var(--spacing-base)' }}
       />
 
-      <Title level={3} style={{ marginBottom: 'var(--spacing-lg)' }}>
+      <Title level={3} style={{ margin: 0, marginBottom: 'var(--spacing-lg)' }}>
+        <EnvironmentOutlined style={{ marginRight: 8 }} />
         Tạo phiếu xuất kho
       </Title>
+
+      <WarehouseInfoCard region="vietnam" style={{ marginBottom: 'var(--spacing-md)' }} />
 
       <Flex gap="var(--spacing-lg)" wrap="wrap" align="stretch">
         <div style={{ flex: '0 0 450px', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)' }}>

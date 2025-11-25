@@ -8,7 +8,10 @@ import {
   Space,
   Tag,
   Typography,
+  Row,
+  Col,
 } from 'antd';
+import { EnvironmentOutlined, HomeOutlined, SendOutlined } from '@ant-design/icons';
 import React, { useEffect, useState } from 'react';
 const { Text, Paragraph, Title } = Typography;
 
@@ -116,8 +119,37 @@ const OrderDetail = () => {
                 {formatDate(order.update_at)}
               </div>
               <div className="two-column">
-                <Text strong>Kho nhận hàng: </Text>
-                {order.warehouse?.name}
+                <Text strong>Kho đích: </Text>
+                {order.destinationWarehouse ? (
+                  <span>
+                    <EnvironmentOutlined style={{ marginRight: 4, color: '#52c41a' }} />
+                    {order.destinationWarehouse.name} ({order.destinationWarehouse.code})
+                  </span>
+                ) : (
+                  order.warehouse?.name || '-'
+                )}
+              </div>
+              <div className="two-column">
+                <Text strong>Kho nguồn: </Text>
+                {order.sourceWarehouse ? (
+                  <span>
+                    <HomeOutlined style={{ marginRight: 4, color: '#1890ff' }} />
+                    {order.sourceWarehouse.name} ({order.sourceWarehouse.code})
+                  </span>
+                ) : (
+                  '-'
+                )}
+              </div>
+              <div className="two-column">
+                <Text strong>Vị trí hiện tại: </Text>
+                {order.currentWarehouse ? (
+                  <Tag color="orange">
+                    <EnvironmentOutlined style={{ marginRight: 4 }} />
+                    {order.currentWarehouse.name}
+                  </Tag>
+                ) : (
+                  <Tag color="blue">Đang vận chuyển</Tag>
+                )}
               </div>
               <div className="two-column">
                 <Text strong>Trạng thái: </Text>

@@ -1,5 +1,15 @@
-import { Breadcrumb, Flex, Form, Input, DatePicker, Select, Button, Card, Typography } from 'antd';
-import { FilterOutlined, SearchOutlined } from '@ant-design/icons';
+import {
+  Breadcrumb,
+  Flex,
+  Form,
+  Input,
+  DatePicker,
+  Select,
+  Button,
+  Card,
+  Typography,
+} from 'antd';
+import { FilterOutlined, SearchOutlined, EnvironmentOutlined } from '@ant-design/icons';
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import dayjs from 'dayjs';
@@ -10,6 +20,8 @@ import useFilterQuery from '@shared/hooks/useFilterQuery';
 import { handleApiError, isSuccessResponse } from '@shared/utils/errorHandler';
 import { getData } from '@shared/utils/responseHelper';
 import { BUSINESS_RULES } from '@shared/constants/businessRules';
+import { useWarehouse } from '@admin/contexts/WarehouseContext';
+import { WarehouseInfoCard } from '@admin/components/WarehouseSelector';
 
 const { RangePicker } = DatePicker;
 const { Title, Text } = Typography;
@@ -17,6 +29,7 @@ const { Title, Text } = Typography;
 function Deliveries() {
   const [deliveries, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { selectedVietnamWarehouse } = useWarehouse();
 
   const pagination = usePagination(BUSINESS_RULES.PAGINATION.DEFAULT_PAGE_SIZE);
   const {
@@ -72,9 +85,18 @@ function Deliveries() {
   };
 
   const fetchOrders = useCallback(async () => {
+    if (!selectedVietnamWarehouse) {
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     try {
-      const response = await deliveryApi.queryDelivery(query, pagination.page, pagination.pageSize);
+      const queryWithWarehouse = {
+        ...query,
+        current_warehouse_id: selectedVietnamWarehouse.id,
+      };
+      const response = await deliveryApi.queryDelivery(queryWithWarehouse, pagination.page, pagination.pageSize);
       if (isSuccessResponse(response)) {
         const data = getData(response);
         setOrders(data?.deliveryNotes?.rows || []);
@@ -87,7 +109,7 @@ function Deliveries() {
     } finally {
       setLoading(false);
     }
-  }, [query, pagination.page, pagination.pageSize]);
+  }, [query, pagination.page, pagination.pageSize, selectedVietnamWarehouse]);
 
   useEffect(() => {
     fetchOrders();
@@ -110,9 +132,12 @@ function Deliveries() {
         style={{ marginBottom: 'var(--spacing-base)' }}
       />
 
-      <Title level={3} style={{ marginBottom: 'var(--spacing-lg)' }}>
+      <Title level={3} style={{ margin: 0, marginBottom: 'var(--spacing-lg)' }}>
+        <EnvironmentOutlined style={{ marginRight: 8 }} />
         Quản lý phiếu xuất kho
       </Title>
+
+      <WarehouseInfoCard region="vietnam" style={{ marginBottom: 'var(--spacing-md)' }} />
 
       <Card
         style={{

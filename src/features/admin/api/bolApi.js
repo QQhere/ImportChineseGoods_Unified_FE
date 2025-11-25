@@ -6,6 +6,8 @@ export const bolApi = {
     return axios.patch(apiUrl, {
       status: values.status,
       weight: values.weight,
+      source_warehouse_id: values.source_warehouse_id,
+      current_warehouse_id: values.current_warehouse_id,
     });
   },
 

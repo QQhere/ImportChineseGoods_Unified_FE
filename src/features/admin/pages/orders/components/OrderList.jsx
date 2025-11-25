@@ -95,10 +95,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange }) => {
     {
       title: 'Thông tin tài chính',
       render: (_, record) => {
-        const amountPaid =
-          record.amountPaid === null
-            ? formatUnit.moneyVN(0)
-            : formatUnit.moneyVN(record.amount_paid);
         return (
           <Flex justify="space-between">
             <Flex vertical>
@@ -107,9 +103,9 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange }) => {
               <Text type="danger">Còn nợ:</Text>
             </Flex>
             <Flex vertical justify="flex-end" style={{ textAlign: 'end' }}>
-              <Text>{formatUnit.moneyVN(record.total_amount)}</Text>
-              <Text type="success">{amountPaid}</Text>
-              <Text type="danger">{formatUnit.moneyVN(record.outstanding_amount)}</Text>
+              <Text>{formatUnit.moneyVN(record.total_amount || 0)}</Text>
+              <Text type="success">{formatUnit.moneyVN(record.amount_paid || 0)}</Text>
+              <Text type="danger">{formatUnit.moneyVN(record.outstanding_amount || 0)}</Text>
             </Flex>
           </Flex>
         );

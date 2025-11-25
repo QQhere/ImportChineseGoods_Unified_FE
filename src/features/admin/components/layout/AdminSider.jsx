@@ -1,10 +1,17 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext } from 'react';
 import {
   DesktopOutlined,
   FileOutlined,
   PieChartOutlined,
   TeamOutlined,
   UserOutlined,
+  HomeOutlined,
+  EnvironmentOutlined,
+  ImportOutlined,
+  ExportOutlined,
+  BarcodeOutlined,
+  SettingOutlined,
+  DatabaseOutlined,
 } from '@ant-design/icons';
 import { Layout, Menu } from 'antd';
 import { Link, useLocation } from 'react-router-dom';
@@ -106,45 +113,59 @@ const SiderWeb = () => {
       label: 'Quản lý kho',
       type: 'group',
       children: [
+        // Danh sách kho - quản lý master data tất cả kho (chỉ admin)
+        userRole === 'admin' && {
+          key: 'warehouses',
+          icon: <DatabaseOutlined />,
+          label: <Link to="/admin/warehouses">Danh sách kho</Link>,
+        },
+        // Nghiệp vụ kho Trung Quốc (kho nguồn)
         {
           key: 'warehouseTQ',
-          icon: <UserOutlined />,
-          label: 'Kho Trung',
+          icon: <HomeOutlined />,
+          label: 'Kho Trung Quốc',
           children: [
             {
-              key: 'addWrehouseTQ',
+              key: 'addWarehouseTQ',
+              icon: <ImportOutlined />,
               label: <Link to="/admin/warehouse-tq/add">Nhập kho</Link>,
             },
             {
               key: 'manageBolTQ',
-              label: <Link to="/admin/warehouse-tq/management-bol">Quản lý mã vận đơn</Link>,
+              icon: <BarcodeOutlined />,
+              label: <Link to="/admin/warehouse-tq/management-bol">Quản lý vận đơn</Link>,
             },
           ],
         },
+        // Nghiệp vụ kho Việt Nam (kho đích)
         {
           key: 'warehouseVN',
-          icon: <TeamOutlined />,
+          icon: <EnvironmentOutlined />,
           label: 'Kho Việt Nam',
           children: [
             {
               key: 'addWarehouseVN',
+              icon: <ImportOutlined />,
               label: <Link to="/admin/warehouse-vn/add">Nhập kho</Link>,
             },
             {
               key: 'manageBolVN',
-              label: <Link to="/admin/warehouse-vn/management-bol">Quản lý mã vận đơn</Link>,
+              icon: <BarcodeOutlined />,
+              label: <Link to="/admin/warehouse-vn/management-bol">Quản lý vận đơn</Link>,
             },
             {
               key: 'createDeliveryNote',
+              icon: <ExportOutlined />,
               label: <Link to="/admin/warehouse-vn/delivery-notes/create">Tạo phiếu xuất kho</Link>,
             },
             {
               key: 'delivery',
-              label: <Link to="/admin/warehouse-vn/delivery-notes">Quản lý phiếu xuất kho</Link>,
+              icon: <FileOutlined />,
+              label: <Link to="/admin/warehouse-vn/delivery-notes">Quản lý phiếu xuất</Link>,
             },
           ],
         },
-      ],
+      ].filter(Boolean),
     },
     userRole === 'admin' && {
       key: 'account',
@@ -170,7 +191,7 @@ const SiderWeb = () => {
       children: [
         {
           key: 'parameters',
-          icon: <PieChartOutlined />,
+          icon: <SettingOutlined />,
           label: <Link to="/admin/parameters">Thông số chung</Link>,
         },
       ],

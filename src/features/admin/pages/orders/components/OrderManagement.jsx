@@ -1,13 +1,20 @@
 import { orderApi } from '@admin/api/orderApi';
-import { Button, Flex, Form, Input, InputNumber, notification, Space } from 'antd';
+import { Button, Flex, Form, Input, InputNumber, notification, Select, Card, Typography, Tag, Divider, Space, Spin } from 'antd';
+import { HomeOutlined, SwapOutlined, CheckOutlined, EditOutlined, CloseOutlined } from '@ant-design/icons';
 import React, { useEffect, useState } from 'react';
-import { use } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useWarehouse } from '@admin/contexts/WarehouseContext';
+
+const { Text } = Typography;
 
 export default function OrderManagement({ data, locked }) {
   const [form] = Form.useForm();
   const navigate = useNavigate();
-  const [loading, setLoading] = useState('false');
+  const [loading, setLoading] = useState(false);
+  const [warehouseLoading, setWarehouseLoading] = useState(false);
+  const [isEditingWarehouse, setIsEditingWarehouse] = useState(false);
+  const [selectedWarehouseId, setSelectedWarehouseId] = useState(null);
+  const { chinaWarehouses, loading: warehouseContextLoading } = useWarehouse();
   const contractCode = Form.useWatch('contract_code', form);
   const actualPayment = Form.useWatch('actual_payment_amount', form);
   const chinaFee = Form.useWatch('china_shipping_fee', form);
@@ -16,6 +23,7 @@ export default function OrderManagement({ data, locked }) {
   const statusList = ['waiting_deposit', 'deposited', 'ordering'];
   const isOrdered = !statusList.includes(data.status);
   const isDeposited = data.status !== 'waiting_deposit';
+  const canUpdateWarehouse = statusList.includes(data.status);
 
   useEffect(() => {
     setShowAdditionalFields(!!contractCode);
@@ -61,6 +69,54 @@ export default function OrderManagement({ data, locked }) {
 
   const handleReset = () => {
     setFormValues();
+  };
+
+  const handleStartEditWarehouse = () => {
+    setSelectedWarehouseId(data.source_warehouse_id);
+    setIsEditingWarehouse(true);
+  };
+
+  const handleCancelEditWarehouse = () => {
+    setSelectedWarehouseId(null);
+    setIsEditingWarehouse(false);
+  };
+
+  const handleUpdateSourceWarehouse = async () => {
+    if (!selectedWarehouseId || selectedWarehouseId === data.source_warehouse_id) {
+      setIsEditingWarehouse(false);
+      return;
+    }
+
+    setWarehouseLoading(true);
+    try {
+      const res = await orderApi.updateSourceWarehouse(data.id, selectedWarehouseId);
+      if (res.status === 200) {
+        notification.success({
+          message: 'Cập nhật kho nguồn thành công',
+        });
+        setTimeout(() => {
+          navigate(0);
+        }, 1000);
+      } else {
+        notification.error({
+          message: 'Lỗi khi cập nhật kho nguồn',
+          description: res?.EM || 'Vui lòng thử lại.',
+        });
+      }
+    } catch (error) {
+      notification.error({
+        message: 'Lỗi kết nối',
+        description: 'Không thể kết nối đến server.',
+      });
+    } finally {
+      setWarehouseLoading(false);
+      setIsEditingWarehouse(false);
+    }
+  };
+
+  const getCurrentWarehouseInfo = () => {
+    if (!data.source_warehouse_id) return null;
+    return chinaWarehouses.find((w) => w.id === data.source_warehouse_id);
   };
 
   const handleUpdate = async (values) => {
@@ -118,6 +174,92 @@ export default function OrderManagement({ data, locked }) {
 
   return (
     <Form form={form} layout="vertical" style={{ width: '100%' }} onFinish={handleUpdate} disabled={locked}>
+      {canUpdateWarehouse && (
+        <>
+          <Card
+            size="small"
+            style={{
+              marginBottom: 'var(--spacing-md)',
+              borderRadius: 'var(--radius-md)',
+              border: '1px solid #fa8c16',
+              background: 'linear-gradient(135deg, #fff7e6 0%, #fff 100%)',
+            }}
+          >
+            <Flex justify="space-between" align="center" style={{ marginBottom: 'var(--spacing-sm)' }}>
+              <Space>
+                <HomeOutlined style={{ color: '#fa8c16', fontSize: 16 }} />
+                <Text strong style={{ color: '#d46b08' }}>
+                  Kho nguồn (Trung Quốc)
+                </Text>
+              </Space>
+              {!isEditingWarehouse && !locked && (
+                <Button
+                  type="link"
+                  size="small"
+                  icon={<EditOutlined />}
+                  onClick={handleStartEditWarehouse}
+                  style={{ color: '#fa8c16', padding: 0 }}
+                >
+                  Đổi kho
+                </Button>
+              )}
+            </Flex>
+
+            <Spin spinning={warehouseLoading || warehouseContextLoading}>
+              {isEditingWarehouse ? (
+                <Flex vertical gap="var(--spacing-sm)">
+                  <Select
+                    placeholder="Chọn kho nguồn mới"
+                    value={selectedWarehouseId}
+                    onChange={setSelectedWarehouseId}
+                    options={chinaWarehouses.map((w) => ({
+                      value: w.id,
+                      label: `${w.code} - ${w.name}`,
+                    }))}
+                    style={{ width: '100%' }}
+                  />
+                  <Flex gap="var(--spacing-xs)" justify="flex-end">
+                    <Button size="small" icon={<CloseOutlined />} onClick={handleCancelEditWarehouse}>
+                      Hủy
+                    </Button>
+                    <Button
+                      type="primary"
+                      size="small"
+                      icon={<CheckOutlined />}
+                      onClick={handleUpdateSourceWarehouse}
+                      style={{ background: '#fa8c16', borderColor: '#fa8c16' }}
+                    >
+                      Lưu
+                    </Button>
+                  </Flex>
+                </Flex>
+              ) : (
+                <Flex align="center" gap="var(--spacing-sm)">
+                  {getCurrentWarehouseInfo() ? (
+                    <Tag
+                      color="orange"
+                      style={{
+                        padding: '4px 12px',
+                        fontSize: 14,
+                        borderRadius: 'var(--radius-sm)',
+                      }}
+                    >
+                      <HomeOutlined style={{ marginRight: 6 }} />
+                      {getCurrentWarehouseInfo().code} - {getCurrentWarehouseInfo().name}
+                    </Tag>
+                  ) : (
+                    <Text type="secondary" italic>
+                      Chưa chọn kho nguồn
+                    </Text>
+                  )}
+                </Flex>
+              )}
+            </Spin>
+          </Card>
+          <Divider style={{ margin: 'var(--spacing-md) 0' }} />
+        </>
+      )}
+
       <Form.Item
         label="Cân nặng (kg)"
         name="weight"

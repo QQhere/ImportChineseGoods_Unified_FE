@@ -119,6 +119,14 @@ table {
   gap: var(--spacing-base);
 }
 
+.layoutHeaderCenter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  padding: 0 var(--spacing-xl);
+}
+
 .layoutHeaderRight {
   display: flex;
   align-items: center;

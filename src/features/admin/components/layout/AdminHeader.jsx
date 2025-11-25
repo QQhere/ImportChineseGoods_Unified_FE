@@ -1,15 +1,24 @@
 import React, { useContext } from 'react';
-import { DownOutlined, LogoutOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
-import { Avatar, Dropdown, Space, Typography } from 'antd';
+import { DownOutlined, LogoutOutlined, SettingOutlined, UserOutlined, HomeOutlined, EnvironmentOutlined } from '@ant-design/icons';
+import { Avatar, Dropdown, Space, Typography, Select, Divider } from 'antd';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '@shared/contexts/authcontext';
 import { APP_RESOURCE } from '@shared/constants/AppResource';
+import { useWarehouse } from '@admin/contexts/WarehouseContext';
 
 const { Text } = Typography;
 
 const Header = () => {
   const navigate = useNavigate();
   const { auth, logout } = useContext(AuthContext);
+  const {
+    selectedChinaWarehouse,
+    selectedVietnamWarehouse,
+    chinaWarehouses,
+    vietnamWarehouses,
+    selectWarehouse,
+    loading: warehouseLoading,
+  } = useWarehouse();
 
   const items = [
     {
@@ -50,6 +59,50 @@ const Header = () => {
             <img src={APP_RESOURCE.logo} alt="logo" />
           </Link>
         </div>
+      </div>
+
+      <div className="layoutHeaderCenter">
+        <Space size="middle" split={<Divider type="vertical" style={{ height: 24, margin: 0 }} />}>
+          <Space size="small">
+            <HomeOutlined style={{ color: '#fa8c16' }} />
+            <Text type="secondary" style={{ fontSize: 'var(--font-size-sm)' }}>Kho TQ:</Text>
+            <Select
+              size="small"
+              style={{ minWidth: 150 }}
+              placeholder="Chọn kho TQ"
+              loading={warehouseLoading}
+              value={selectedChinaWarehouse?.id}
+              onChange={(value) => {
+                const warehouse = chinaWarehouses.find((w) => w.id === value);
+                selectWarehouse('china', warehouse);
+              }}
+              options={chinaWarehouses.map((w) => ({
+                value: w.id,
+                label: `${w.code} - ${w.name}`,
+              }))}
+            />
+          </Space>
+
+          <Space size="small">
+            <EnvironmentOutlined style={{ color: '#1890ff' }} />
+            <Text type="secondary" style={{ fontSize: 'var(--font-size-sm)' }}>Kho VN:</Text>
+            <Select
+              size="small"
+              style={{ minWidth: 150 }}
+              placeholder="Chọn kho VN"
+              loading={warehouseLoading}
+              value={selectedVietnamWarehouse?.id}
+              onChange={(value) => {
+                const warehouse = vietnamWarehouses.find((w) => w.id === value);
+                selectWarehouse('vietnam', warehouse);
+              }}
+              options={vietnamWarehouses.map((w) => ({
+                value: w.id,
+                label: `${w.code} - ${w.name}`,
+              }))}
+            />
+          </Space>
+        </Space>
       </div>
 
       <div className="layoutHeaderRight">

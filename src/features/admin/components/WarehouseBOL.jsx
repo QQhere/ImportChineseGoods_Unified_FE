@@ -57,7 +57,7 @@ const WarehouseBOL = ({ data, total, loading, page, pageSize, onPageChange }) =>
     const response = await adminData.getCustomer({ search: value });
     if (isSuccess(response)) {
       const data = getData(response);
-      const customerOptions = (data || []).map((item) => ({
+      const customerOptions = (data?.customers || []).map((item) => ({
         label: `${item.id} - ${item.name}`,
         value: item.id,
       }));

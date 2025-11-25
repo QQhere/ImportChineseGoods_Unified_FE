@@ -12,6 +12,7 @@ import {
   Popover,
   Space,
 } from 'antd';
+import { EnvironmentOutlined, HomeOutlined } from '@ant-design/icons';
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ConsignmentManagement from '../components/ConsignmentManagement';
@@ -103,8 +104,37 @@ function ConsignmentDetail() {
                 {formatDate(consignment.update_at)}
               </div>
               <div className="two-column">
-                <Text strong>Kho nhận hàng: </Text>
-                {consignment.warehouse?.name}
+                <Text strong>Kho đích: </Text>
+                {consignment.destinationWarehouse ? (
+                  <span>
+                    <EnvironmentOutlined style={{ marginRight: 4, color: '#52c41a' }} />
+                    {consignment.destinationWarehouse.name} ({consignment.destinationWarehouse.code})
+                  </span>
+                ) : (
+                  consignment.warehouse?.name || '-'
+                )}
+              </div>
+              <div className="two-column">
+                <Text strong>Kho nguồn: </Text>
+                {consignment.sourceWarehouse ? (
+                  <span>
+                    <HomeOutlined style={{ marginRight: 4, color: '#1890ff' }} />
+                    {consignment.sourceWarehouse.name} ({consignment.sourceWarehouse.code})
+                  </span>
+                ) : (
+                  '-'
+                )}
+              </div>
+              <div className="two-column">
+                <Text strong>Vị trí hiện tại: </Text>
+                {consignment.currentWarehouse ? (
+                  <Tag color="orange">
+                    <EnvironmentOutlined style={{ marginRight: 4 }} />
+                    {consignment.currentWarehouse.name}
+                  </Tag>
+                ) : (
+                  <Tag color="blue">Đang vận chuyển</Tag>
+                )}
               </div>
               <div className="two-column">
                 <Text strong>Trạng thái: </Text>

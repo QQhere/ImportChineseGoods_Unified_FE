@@ -48,4 +48,10 @@ export const orderApi = {
     const apiUrl = `/order/approve/${id}`;
     return axios.patch(apiUrl);
   },
+
+  // Admin: Update source warehouse (chỉ khi status chưa ordered)
+  updateSourceWarehouse: (orderId, warehouseId) => {
+    const apiUrl = `/order/${orderId}/source-warehouse`;
+    return axios.patch(apiUrl, { warehouse_id: warehouseId });
+  },
 };

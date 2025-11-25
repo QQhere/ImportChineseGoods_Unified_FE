@@ -1,6 +1,16 @@
 import { bolApi } from '@admin/api/bolApi';
-import { Breadcrumb, Flex, Form, Input, DatePicker, Select, Button, Card, Typography } from 'antd';
-import { FilterOutlined, SearchOutlined } from '@ant-design/icons';
+import {
+  Breadcrumb,
+  Flex,
+  Form,
+  Input,
+  DatePicker,
+  Select,
+  Button,
+  Card,
+  Typography,
+} from 'antd';
+import { FilterOutlined, SearchOutlined, HomeOutlined } from '@ant-design/icons';
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import dayjs from 'dayjs';
@@ -12,6 +22,8 @@ import { handleApiError, isSuccessResponse } from '@shared/utils/errorHandler';
 import { getData } from '@shared/utils/responseHelper';
 import { BUSINESS_RULES } from '@shared/constants/businessRules';
 import { useDebounce } from '@shared/utils/debounce';
+import { useWarehouse } from '@admin/contexts/WarehouseContext';
+import { WarehouseInfoCard } from '@admin/components/WarehouseSelector';
 
 const { RangePicker } = DatePicker;
 const { Title, Text } = Typography;
@@ -20,6 +32,7 @@ function BOLs() {
   const [bols, setBOLs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [options, setOptions] = useState([]);
+  const { selectedChinaWarehouse } = useWarehouse();
 
   const pagination = usePagination(BUSINESS_RULES.PAGINATION.DEFAULT_PAGE_SIZE);
   const {
@@ -77,9 +90,20 @@ function BOLs() {
   const handleSearchCustomer = useDebounce(searchCustomer, BUSINESS_RULES.SEARCH.DEBOUNCE_DELAY);
 
   const fetchBOLs = useCallback(async () => {
+    // Chờ đến khi có kho được chọn
+    if (!selectedChinaWarehouse) {
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     try {
-      const response = await bolApi.queryBOL(query, pagination.page, pagination.pageSize);
+      // Thêm source_warehouse_id vào query
+      const queryWithWarehouse = {
+        ...query,
+        source_warehouse_id: selectedChinaWarehouse.id,
+      };
+      const response = await bolApi.queryBOL(queryWithWarehouse, pagination.page, pagination.pageSize);
       if (isSuccessResponse(response)) {
         const data = getData(response);
         setBOLs(data?.bols?.rows || []);
@@ -92,7 +116,7 @@ function BOLs() {
     } finally {
       setLoading(false);
     }
-  }, [query, pagination.page, pagination.pageSize]);
+  }, [query, pagination.page, pagination.pageSize, selectedChinaWarehouse]);
 
   useEffect(() => {
     fetchBOLs();
@@ -115,9 +139,12 @@ function BOLs() {
         style={{ marginBottom: 'var(--spacing-base)' }}
       />
 
-      <Title level={3} style={{ marginBottom: 'var(--spacing-lg)' }}>
-        Quản lý mã vận đơn - Kho Trung Quốc
+      <Title level={3} style={{ margin: 0, marginBottom: 'var(--spacing-lg)' }}>
+        <HomeOutlined style={{ marginRight: 8 }} />
+        Quản lý vận đơn - Kho Trung Quốc
       </Title>
+
+      <WarehouseInfoCard region="china" style={{ marginBottom: 'var(--spacing-md)' }} />
 
       <Card
         style={{

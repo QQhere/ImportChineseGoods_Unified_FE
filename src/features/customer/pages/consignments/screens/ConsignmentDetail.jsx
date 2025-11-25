@@ -2,8 +2,16 @@ import { consignmentApi } from '@customer/api/consignmentApi';
 import statusTagMapping from '@shared/components/ui/Tag';
 import formatDate from '@shared/utils/formatDate';
 import { formatUnit } from '@shared/utils/formatUnit';
-import { Breadcrumb, Flex, notification, Timeline, Typography, Card, Row, Col, Descriptions } from 'antd';
-import { FileTextOutlined, InboxOutlined, DollarOutlined, ClockCircleOutlined } from '@ant-design/icons';
+import { Breadcrumb, Flex, notification, Timeline, Typography, Card, Row, Col, Descriptions, Tag } from 'antd';
+import {
+  FileTextOutlined,
+  InboxOutlined,
+  DollarOutlined,
+  ClockCircleOutlined,
+  EnvironmentOutlined,
+  SendOutlined,
+  HomeOutlined,
+} from '@ant-design/icons';
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
@@ -93,7 +101,16 @@ function ConsignmentDetail() {
               }}
             >
               <Descriptions.Item label="Cân nặng">{formatUnit.weight(consignment.weight)}</Descriptions.Item>
-              <Descriptions.Item label="Kho nhận hàng">{consignment.warehouse?.name}</Descriptions.Item>
+              <Descriptions.Item label="Kho nhận hàng">
+                {consignment.destinationWarehouse ? (
+                  <span>
+                    <EnvironmentOutlined style={{ marginRight: 4, color: 'var(--color-success)' }} />
+                    {consignment.destinationWarehouse.name} ({consignment.destinationWarehouse.code})
+                  </span>
+                ) : (
+                  consignment.warehouse?.name || '-'
+                )}
+              </Descriptions.Item>
 
               <Descriptions.Item label="Phí cân nặng">
                 {formatUnit.weightFee(consignment.weight_fee)}
@@ -119,6 +136,149 @@ function ConsignmentDetail() {
                 {consignment.note || '-'}
               </Descriptions.Item>
             </Descriptions>
+          </Card>
+
+          {/* Thông tin kho vận */}
+          <Card
+            title={
+              <span>
+                <SendOutlined style={{ marginRight: 'var(--spacing-sm)' }} />
+                Thông tin kho vận
+              </span>
+            }
+            style={{
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: 'var(--shadow-card)',
+              border: 'none',
+              marginBottom: 'var(--spacing-base)',
+            }}
+            styles={{
+              header: {
+                borderBottom: `2px solid var(--customer-primary-lighter)`,
+                fontWeight: 'var(--font-weight-semibold)',
+                padding: 'var(--spacing-base) var(--spacing-lg)',
+              },
+              body: {
+                padding: 'var(--spacing-base)',
+              },
+            }}
+          >
+            <Row gutter={[16, 16]}>
+              {/* Kho nguồn (Trung Quốc) */}
+              <Col xs={24} md={8}>
+                <Card
+                  size="small"
+                  style={{
+                    backgroundColor: 'var(--color-background-light)',
+                    borderRadius: 'var(--radius-md)',
+                    border: '1px solid var(--color-border)',
+                  }}
+                >
+                  <Flex align="center" gap="small" style={{ marginBottom: 8 }}>
+                    <HomeOutlined style={{ color: '#1890ff', fontSize: 16 }} />
+                    <Text strong>Kho nguồn (TQ)</Text>
+                  </Flex>
+                  {consignment.sourceWarehouse ? (
+                    <>
+                      <Text>{consignment.sourceWarehouse.name}</Text>
+                      <br />
+                      <Text type="secondary" style={{ fontSize: 12 }}>
+                        Mã: {consignment.sourceWarehouse.code}
+                      </Text>
+                      {consignment.sourceWarehouse.address && (
+                        <>
+                          <br />
+                          <Text type="secondary" style={{ fontSize: 12 }}>
+                            {consignment.sourceWarehouse.address}
+                          </Text>
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    <Text type="secondary">Chưa xác định</Text>
+                  )}
+                </Card>
+              </Col>
+
+              {/* Kho hiện tại */}
+              <Col xs={24} md={8}>
+                <Card
+                  size="small"
+                  style={{
+                    backgroundColor: consignment.currentWarehouse
+                      ? 'var(--color-warning-bg)'
+                      : 'var(--color-background-light)',
+                    borderRadius: 'var(--radius-md)',
+                    border: consignment.currentWarehouse
+                      ? '1px solid var(--color-warning)'
+                      : '1px solid var(--color-border)',
+                  }}
+                >
+                  <Flex align="center" gap="small" style={{ marginBottom: 8 }}>
+                    <EnvironmentOutlined
+                      style={{ color: consignment.currentWarehouse ? '#fa8c16' : '#bfbfbf', fontSize: 16 }}
+                    />
+                    <Text strong>Vị trí hiện tại</Text>
+                    {consignment.currentWarehouse && <Tag color="orange">Đang ở đây</Tag>}
+                  </Flex>
+                  {consignment.currentWarehouse ? (
+                    <>
+                      <Text>{consignment.currentWarehouse.name}</Text>
+                      <br />
+                      <Text type="secondary" style={{ fontSize: 12 }}>
+                        Mã: {consignment.currentWarehouse.code}
+                      </Text>
+                      {consignment.currentWarehouse.address && (
+                        <>
+                          <br />
+                          <Text type="secondary" style={{ fontSize: 12 }}>
+                            {consignment.currentWarehouse.address}
+                          </Text>
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    <Text type="secondary">Đang vận chuyển</Text>
+                  )}
+                </Card>
+              </Col>
+
+              {/* Kho đích (Việt Nam) */}
+              <Col xs={24} md={8}>
+                <Card
+                  size="small"
+                  style={{
+                    backgroundColor: 'var(--color-background-light)',
+                    borderRadius: 'var(--radius-md)',
+                    border: '1px solid var(--color-border)',
+                  }}
+                >
+                  <Flex align="center" gap="small" style={{ marginBottom: 8 }}>
+                    <HomeOutlined style={{ color: '#52c41a', fontSize: 16 }} />
+                    <Text strong>Kho đích (VN)</Text>
+                  </Flex>
+                  {consignment.destinationWarehouse ? (
+                    <>
+                      <Text>{consignment.destinationWarehouse.name}</Text>
+                      <br />
+                      <Text type="secondary" style={{ fontSize: 12 }}>
+                        Mã: {consignment.destinationWarehouse.code}
+                      </Text>
+                      {consignment.destinationWarehouse.address && (
+                        <>
+                          <br />
+                          <Text type="secondary" style={{ fontSize: 12 }}>
+                            {consignment.destinationWarehouse.address}
+                          </Text>
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    <Text type="secondary">Chưa xác định</Text>
+                  )}
+                </Card>
+              </Col>
+            </Row>
           </Card>
 
           <Card

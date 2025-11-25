@@ -5,11 +5,11 @@ export const consignmentApi = {
   // Customer: Create consignment
   createConsignment: (data) => {
     const apiUrl = '/consignment/new';
-    const { note, warehouse_id, bol_code } = data;
-    if (!bol_code || !warehouse_id) {
+    const { bol_code, destination_warehouse_id } = data;
+    if (!bol_code) {
       return APP_RESOURCE.invalidMessage;
     }
-    return axios.post(apiUrl, data);
+    return axios.post(apiUrl, { bol_code, destination_warehouse_id });
   },
 
   // Customer: Get all consignments

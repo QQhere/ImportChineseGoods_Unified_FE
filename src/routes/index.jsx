@@ -53,7 +53,6 @@ const CustomerInfoPage = lazy(() => import('@customer/pages/information/InfoPage
 const AdminHome = lazy(() => import('@admin/pages/overview/Home'));
 const AdminOrdersPage = lazy(() => import('@admin/pages/orders/OrderPage'));
 const AdminConsignmentPage = lazy(() => import('@admin/pages/consignments/ConsignmentPage'));
-const AdminTransactions = lazy(() => import('@admin/pages/customers/screens/Transactions'));
 const AllTransactions = lazy(() => import('@admin/pages/customers/screens/AllTransactions'));
 const AdminComplaintsPage = lazy(() => import('@admin/pages/complaints/ComplaintPage'));
 const AdminInfoPage = lazy(() => import('@admin/pages/information/InfoPage'));
@@ -64,6 +63,7 @@ const EmployeePage = lazy(() => import('@admin/pages/employees/EmployeePage'));
 const CreateEmployee = lazy(() => import('@admin/pages/createEmployee/CreateEmployee'));
 const WarehouseTQPage = lazy(() => import('@admin/pages/warehouseTQ/WarehouseTQPage'));
 const WarehouseVNPage = lazy(() => import('@admin/pages/warehouseVN/WarehouseVNPage'));
+const WarehousePage = lazy(() => import('@admin/pages/warehouses/WarehousePage'));
 const StatisticsPage = lazy(() => import('@admin/pages/statistics/StatisticsPage'));
 
 // =================================================================
@@ -339,6 +339,16 @@ const router = createBrowserRouter([
           <Suspense fallback={<LoadingFallback />}>
             <WarehouseVNPage />
           </Suspense>
+        ),
+      },
+      {
+        path: 'warehouses/*',
+        element: (
+          <RoleBasedRoute allowedRoles={['quan_ly', 'admin']}>
+            <Suspense fallback={<LoadingFallback />}>
+              <WarehousePage />
+            </Suspense>
+          </RoleBasedRoute>
         ),
       },
       {

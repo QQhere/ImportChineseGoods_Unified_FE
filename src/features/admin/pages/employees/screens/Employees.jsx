@@ -1,11 +1,9 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import dayjs from 'dayjs';
 import { employeeApi } from '@admin/api/employeeApi';
 import {
   Breadcrumb,
   Button,
   Card,
-  DatePicker,
   Flex,
   Form,
   Input,
@@ -21,7 +19,6 @@ import { handleApiError, isSuccessResponse } from '@shared/utils/errorHandler';
 import { getData } from '@shared/utils/responseHelper';
 import { BUSINESS_RULES } from '@shared/constants/businessRules';
 
-const { RangePicker } = DatePicker;
 const { Title, Text } = Typography;
 
 function Employees() {
@@ -36,25 +33,6 @@ function Employees() {
   } = useFilterQuery({
     search: '',
   });
-
-  const rangePresets = [
-    {
-      label: 'Last 7 Days',
-      value: [dayjs().add(-7, 'd'), dayjs()],
-    },
-    {
-      label: 'Last 14 Days',
-      value: [dayjs().add(-14, 'd'), dayjs()],
-    },
-    {
-      label: 'Last 30 Days',
-      value: [dayjs().add(-30, 'd'), dayjs()],
-    },
-    {
-      label: 'Last 90 Days',
-      value: [dayjs().add(-90, 'd'), dayjs()],
-    },
-  ];
 
   const handleFilter = (values) => {
     handleFilterChange(values);
@@ -121,15 +99,12 @@ function Employees() {
       >
         <Form layout="vertical" onFinish={handleFilter} initialValues={filter}>
           <Flex gap="middle" wrap="wrap" align="flex-end">
-            <Form.Item label="Thời gian" name="dateRange" style={{ marginBottom: 0, minWidth: '300px' }}>
-              <RangePicker allowClear={false} presets={rangePresets} style={{ width: '100%' }} />
-            </Form.Item>
             <Form.Item label="Từ khóa" name="search" style={{ marginBottom: 0, flex: 1, minWidth: '300px' }}>
               <Input placeholder="Nhập tên, email, số điện thoại nhân viên..." prefix={<SearchOutlined />} />
             </Form.Item>
             <Form.Item style={{ marginBottom: 0 }}>
               <Button type="primary" htmlType="submit" icon={<FilterOutlined />}>
-                Lọc
+                Tìm kiếm
               </Button>
             </Form.Item>
           </Flex>

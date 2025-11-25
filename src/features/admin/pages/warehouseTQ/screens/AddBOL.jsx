@@ -1,20 +1,43 @@
 import { bolApi } from '@admin/api/bolApi';
 import AddBOList from '@admin/components/AddBOLList';
-import { Breadcrumb, Button, Flex, Form, Input, InputNumber, notification, Card, Typography } from 'antd';
+import {
+  Breadcrumb,
+  Button,
+  Flex,
+  Form,
+  Input,
+  InputNumber,
+  notification,
+  Card,
+  Typography,
+} from 'antd';
+import { HomeOutlined } from '@ant-design/icons';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
+import { useWarehouse } from '@admin/contexts/WarehouseContext';
+import { WarehouseInfoCard } from '@admin/components/WarehouseSelector';
 
 const { Title } = Typography;
 
 function AddBOL() {
   const [form] = Form.useForm();
   const [bols, setBOLs] = useState([]);
+  const { selectedChinaWarehouse } = useWarehouse();
 
   const onFinish = async (values) => {
+    if (!selectedChinaWarehouse) {
+      notification.warning({
+        message: 'Chưa chọn kho',
+        description: 'Vui lòng chọn kho Trung Quốc để nhập hàng',
+      });
+      return;
+    }
+
     const response = await bolApi.updateBOL({
       ...values,
       status: 'china_warehouse_received',
+      source_warehouse_id: selectedChinaWarehouse.id,
     });
 
     if (isSuccess(response)) {
@@ -62,12 +85,15 @@ function AddBOL() {
         style={{ marginBottom: 'var(--spacing-base)' }}
       />
 
-      <Title level={3} style={{ marginBottom: 'var(--spacing-lg)' }}>
-        Nhập kho - Bắn mã vận đơn
+      <Title level={3} style={{ margin: 0, marginBottom: 'var(--spacing-lg)' }}>
+        <HomeOutlined style={{ marginRight: 8 }} />
+        Nhập kho Trung Quốc
       </Title>
 
+      <WarehouseInfoCard region="china" style={{ marginBottom: 'var(--spacing-md)' }} />
+
       <Card
-        title="Nhập thông tin mã vận đơn"
+        title="Bắn mã vận đơn"
         style={{
           marginBottom: 'var(--spacing-lg)',
           borderRadius: 'var(--radius-lg)',

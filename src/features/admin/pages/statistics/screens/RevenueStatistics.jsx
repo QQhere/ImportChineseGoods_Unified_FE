@@ -42,6 +42,7 @@ function RevenueStatistics() {
     type: 'all',
     dateRange: [dayjs().add(-30, 'd'), dayjs()],
     employee: 'all',
+    status: 'all',
   });
 
   const optionOrders = [
@@ -117,7 +118,7 @@ function RevenueStatistics() {
       if (isSuccessResponse(response)) {
         const data = getData(response);
         setData(data?.statistics || {});
-        pagination.setTotal(data?.statistics?.count || 0);
+        // Don't set total here, let fetchOrders handle it for accurate pagination
       } else {
         handleApiError(response, 'Lỗi khi lấy dữ liệu thống kê doanh thu');
       }
@@ -135,6 +136,8 @@ function RevenueStatistics() {
       if (isSuccessResponse(response)) {
         const data = getData(response);
         setOrders(data?.data || []);
+        // Set total from order list count, not from statistics count
+        pagination.setTotal(data?.count || 0);
       } else {
         handleApiError(response, 'Lỗi khi lấy dữ liệu đơn hàng');
       }
@@ -189,6 +192,11 @@ function RevenueStatistics() {
         }}
       >
         <Form layout="vertical" onFinish={handleFilter} initialValues={filter}>
+          {/* Hidden field to preserve status filter */}
+          <Form.Item name="status" hidden>
+            <input type="hidden" />
+          </Form.Item>
+
           <Flex gap="middle" wrap="wrap" align="flex-end">
             <Form.Item label="Phân loại" name="type" style={{ marginBottom: 0, flex: '1 1 200px', minWidth: '200px' }}>
               <Select options={optionOrders} placeholder="Chọn loại đơn hàng" />
