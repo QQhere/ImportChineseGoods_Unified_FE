@@ -1,6 +1,7 @@
 import { deliveryApi } from '@admin/api/deliveryNoteApi';
-import { Button, Flex, Form, Input, InputNumber, notification, Select } from 'antd';
+import { Button, Flex, Form, Input, InputNumber, Select } from 'antd';
 import React, { useEffect, useState } from 'react';
+import { useNotification } from '@shared/hooks/useNotification';
 
 function DeliveryManage({
   setData,
@@ -11,6 +12,7 @@ function DeliveryManage({
   setSelectedRows,
 }) {
   const [form] = Form.useForm();
+  const { notification } = useNotification();
 
   const [number, setNumber] = useState(selectedRowKeys.length);
   const [weight, setWeight] = useState(selectedRows.reduce((acc, cur) => acc + cur.weight, 0));
@@ -87,23 +89,43 @@ function DeliveryManage({
         <Input disabled />
       </Form.Item>
 
-      <Form.Item label="Tổng cân nặng (kg)" name="weight" style={{ marginBottom: 'var(--spacing-md)' }}>
+      <Form.Item
+        label="Tổng cân nặng (kg)"
+        name="weight"
+        style={{ marginBottom: 'var(--spacing-md)' }}
+      >
         <Input disabled />
       </Form.Item>
 
-      <Form.Item label="Phí phát sinh (đ)" name="incurredFee" style={{ marginBottom: 'var(--spacing-md)' }}>
+      <Form.Item
+        label="Phí phát sinh (đ)"
+        name="incurredFee"
+        style={{ marginBottom: 'var(--spacing-md)' }}
+      >
         <InputNumber onChange={(value) => setIncurredFee(value)} style={{ width: '100%' }} />
       </Form.Item>
 
-      <Form.Item label="Tổng tiền (đ)" name="totalAmount" style={{ marginBottom: 'var(--spacing-md)' }}>
+      <Form.Item
+        label="Tổng tiền (đ)"
+        name="totalAmount"
+        style={{ marginBottom: 'var(--spacing-md)' }}
+      >
         <Input disabled />
       </Form.Item>
 
-      <Form.Item label="Đã thanh toán (đ)" name="amountPaid" style={{ marginBottom: 'var(--spacing-md)' }}>
+      <Form.Item
+        label="Đã thanh toán (đ)"
+        name="amountPaid"
+        style={{ marginBottom: 'var(--spacing-md)' }}
+      >
         <Input disabled />
       </Form.Item>
 
-      <Form.Item label="Còn nợ (đ)" name="outstandingAmount" style={{ marginBottom: 'var(--spacing-md)' }}>
+      <Form.Item
+        label="Còn nợ (đ)"
+        name="outstandingAmount"
+        style={{ marginBottom: 'var(--spacing-md)' }}
+      >
         <Input disabled />
       </Form.Item>
 

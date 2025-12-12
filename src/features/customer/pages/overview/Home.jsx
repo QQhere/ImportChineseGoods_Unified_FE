@@ -6,16 +6,18 @@ import {
   InboxOutlined,
   WarningOutlined,
 } from '@ant-design/icons';
-import { Breadcrumb, Card, Divider, Flex, Layout, Row, Col, Statistic, Typography, notification } from 'antd';
+import { Breadcrumb, Card, Divider, Flex, Layout, Row, Col, Statistic, Typography } from 'antd';
 import { AuthContext } from '@shared/contexts/authcontext';
 import { Link } from 'react-router-dom';
 import { getData } from '@customer/api/getDataApi';
 import { formatUnit } from '@shared/utils/formatUnit';
+import { useNotification } from '@shared/hooks/useNotification';
 
 const { Title } = Typography;
 
 const Homepage = () => {
   const { auth, appLoading, setAppLoading } = useContext(AuthContext);
+  const { notification } = useNotification();
   const [balance, setBalance] = useState(0);
   const [ordersCount, setOrdersCount] = useState(0);
   const [consignmentsCount, setConsignmentsCount] = useState(0);
@@ -124,7 +126,11 @@ const Homepage = () => {
               }}
               hoverable
             >
-              <Flex justify="space-between" align="flex-start" style={{ marginBottom: 'var(--spacing-base)' }}>
+              <Flex
+                justify="space-between"
+                align="flex-start"
+                style={{ marginBottom: 'var(--spacing-base)' }}
+              >
                 <div style={{ flex: 1 }}>
                   <div
                     style={{
@@ -186,7 +192,9 @@ const Homepage = () => {
               border: 'none',
             }}
           >
-            <ul style={{ paddingLeft: 'var(--spacing-lg)', lineHeight: 'var(--line-height-relaxed)' }}>
+            <ul
+              style={{ paddingLeft: 'var(--spacing-lg)', lineHeight: 'var(--line-height-relaxed)' }}
+            >
               <li>Thêm sản phẩm vào giỏ hàng từ trang "Thêm sản phẩm"</li>
               <li>Tạo đơn đặt hàng từ giỏ hàng</li>
               <li>Theo dõi đơn hàng tại trang "Đơn đặt hàng"</li>
@@ -211,7 +219,9 @@ const Homepage = () => {
               border: 'none',
             }}
           >
-            <ul style={{ paddingLeft: 'var(--spacing-lg)', lineHeight: 'var(--line-height-relaxed)' }}>
+            <ul
+              style={{ paddingLeft: 'var(--spacing-lg)', lineHeight: 'var(--line-height-relaxed)' }}
+            >
               <li>Vui lòng kiểm tra thông tin đơn hàng cẩn thận trước khi thanh toán</li>
               <li>Liên hệ hotline nếu cần hỗ trợ</li>
               <li>Cập nhật thông tin cá nhân để nhận được ưu đãi tốt nhất</li>

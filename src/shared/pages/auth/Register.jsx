@@ -1,4 +1,4 @@
-import { Button, Flex, Form, Input, notification, Card, Typography, Space } from 'antd';
+import { Button, Flex, Form, Input, Card, Typography, Space } from 'antd';
 import {
   UserOutlined,
   MailOutlined,
@@ -10,6 +10,7 @@ import {
 import React, { useState } from 'react';
 import { customerApi } from '@customer/api/customerApi';
 import { useNavigate } from 'react-router-dom';
+import { useNotification } from '@shared/hooks/useNotification';
 import {
   getData,
   getMessage,
@@ -30,6 +31,7 @@ const { Title, Text } = Typography;
 const Register = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const { notification } = useNotification();
 
   const onFinish = async (values) => {
     const { name, phone, email, password } = values;

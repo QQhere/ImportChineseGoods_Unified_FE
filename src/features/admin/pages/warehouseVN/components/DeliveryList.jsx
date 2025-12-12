@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Table, Button, Typography, Image, Space, Flex, notification, Popover, Modal } from 'antd';
+import { Table, Button, Typography, Image, Space, Flex, Popover, Modal } from 'antd';
 import statusTagMapping from '@shared/components/ui/Tag';
 import { useNavigate } from 'react-router-dom';
 import { formatUnit } from '@shared/utils/formatUnit';
@@ -7,10 +7,12 @@ import { deliveryApi } from '@admin/api/deliveryNoteApi';
 import Histories from '@admin/components/Histories';
 import formatDate from '@shared/utils/formatDate';
 import { isSuccess } from '@shared/utils/responseHelper';
+import { useNotification } from '@shared/hooks/useNotification';
 const { Text, Link } = Typography;
 
 const DeliveryList = ({ data, total, loading, page, pageSize, onPageChange }) => {
   const navigate = useNavigate();
+  const { notification } = useNotification();
   const [deliveries, setDeliveries] = useState(
     data.map((delivery, index) => ({ ...delivery, key: index + 1 }))
   );

@@ -13,7 +13,6 @@ import {
   Tag,
   Space,
   Popconfirm,
-  notification,
   Modal,
   Switch,
 } from 'antd';
@@ -32,10 +31,12 @@ import { handleApiError, isSuccessResponse } from '@shared/utils/errorHandler';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
 import { BUSINESS_RULES } from '@shared/constants/businessRules';
 import WarehouseForm from '../components/WarehouseForm';
+import { useNotification } from '@shared/hooks/useNotification';
 
 const { Title, Text } = Typography;
 
 function Warehouses() {
+  const { notification } = useNotification();
   const [warehouses, setWarehouses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalVisible, setModalVisible] = useState(false);
@@ -317,7 +318,11 @@ function Warehouses() {
                 ]}
               />
             </Form.Item>
-            <Form.Item label="Trạng thái" name="is_active" style={{ marginBottom: 0, minWidth: '150px' }}>
+            <Form.Item
+              label="Trạng thái"
+              name="is_active"
+              style={{ marginBottom: 0, minWidth: '150px' }}
+            >
               <Select
                 placeholder="Tất cả"
                 allowClear
@@ -386,7 +391,7 @@ function Warehouses() {
         open={modalVisible}
         onCancel={handleCloseModal}
         footer={null}
-        destroyOnClose
+        destroyOnHidden
         width={600}
       >
         <WarehouseForm

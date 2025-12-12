@@ -1,15 +1,5 @@
 import { bolApi } from '@admin/api/bolApi';
-import {
-  Breadcrumb,
-  Flex,
-  Form,
-  Input,
-  DatePicker,
-  Select,
-  Button,
-  Card,
-  Typography,
-} from 'antd';
+import { Breadcrumb, Flex, Form, Input, DatePicker, Select, Button, Card, Typography } from 'antd';
 import { FilterOutlined, SearchOutlined, EnvironmentOutlined } from '@ant-design/icons';
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
@@ -40,7 +30,6 @@ function ManageBOL() {
     query,
     handleFilter: handleFilterChange,
   } = useFilterQuery({
-    status: 'vietnam_warehouse_received',
     dateRange: [dayjs().add(-30, 'd'), dayjs()],
     search: '',
     customer: '',
@@ -104,7 +93,11 @@ function ManageBOL() {
         ...query,
         current_warehouse_id: selectedVietnamWarehouse.id,
       };
-      const response = await bolApi.queryBOL(queryWithWarehouse, pagination.page, pagination.pageSize);
+      const response = await bolApi.queryBOL(
+        queryWithWarehouse,
+        pagination.page,
+        pagination.pageSize
+      );
       if (isSuccessResponse(response)) {
         const data = getData(response);
         setBOLs(data?.bols?.rows || []);
@@ -162,7 +155,11 @@ function ManageBOL() {
       >
         <Form layout="vertical" onFinish={handleFilter} initialValues={filter}>
           <Flex gap="middle" wrap="wrap" align="flex-end">
-            <Form.Item label="Khách hàng" name="customer" style={{ marginBottom: 0, minWidth: '250px' }}>
+            <Form.Item
+              label="Khách hàng"
+              name="customer"
+              style={{ marginBottom: 0, minWidth: '250px' }}
+            >
               <Select
                 showSearch
                 placeholder="Tìm kiếm khách hàng"
@@ -173,11 +170,19 @@ function ManageBOL() {
               />
             </Form.Item>
 
-            <Form.Item label="Thời gian" name="dateRange" style={{ marginBottom: 0, minWidth: '300px' }}>
+            <Form.Item
+              label="Thời gian"
+              name="dateRange"
+              style={{ marginBottom: 0, minWidth: '300px' }}
+            >
               <RangePicker allowClear={false} presets={rangePresets} style={{ width: '100%' }} />
             </Form.Item>
 
-            <Form.Item label="Từ khóa" name="search" style={{ marginBottom: 0, flex: 1, minWidth: '300px' }}>
+            <Form.Item
+              label="Từ khóa"
+              name="search"
+              style={{ marginBottom: 0, flex: 1, minWidth: '300px' }}
+            >
               <Input placeholder="Nhập mã vận đơn..." prefix={<SearchOutlined />} />
             </Form.Item>
 

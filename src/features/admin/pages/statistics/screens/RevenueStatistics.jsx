@@ -14,7 +14,6 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import dayjs from 'dayjs';
 import OrdersList from '../components/OrderList';
-import { employeeApi } from '@admin/api/employeeApi';
 import { statisticsApi } from '@admin/api/statisticApi';
 import { formatUnit } from '@shared/utils/formatUnit';
 import usePagination from '@shared/hooks/usePagination';
@@ -22,16 +21,15 @@ import useFilterQuery from '@shared/hooks/useFilterQuery';
 import { handleApiError, isSuccessResponse } from '@shared/utils/errorHandler';
 import { getData } from '@shared/utils/responseHelper';
 import { BUSINESS_RULES } from '@shared/constants/businessRules';
-import { useDebounce } from '@shared/utils/debounce';
 
 const { RangePicker } = DatePicker;
 const { Title, Text } = Typography;
 
 function RevenueStatistics() {
   const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [statisticsLoading, setStatisticsLoading] = useState(true);
+  const [ordersLoading, setOrdersLoading] = useState(true);
   const [data, setData] = useState({});
-  const [optionEmployees, setOptionEmployees] = useState([]);
 
   const pagination = usePagination(BUSINESS_RULES.PAGINATION.DEFAULT_PAGE_SIZE);
   const {
@@ -41,8 +39,6 @@ function RevenueStatistics() {
   } = useFilterQuery({
     type: 'all',
     dateRange: [dayjs().add(-30, 'd'), dayjs()],
-    employee: 'all',
-    status: 'all',
   });
 
   const optionOrders = [
@@ -62,19 +58,19 @@ function RevenueStatistics() {
 
   const rangePresets = [
     {
-      label: 'Last 7 Days',
+      label: '7 ngày',
       value: [dayjs().add(-7, 'd'), dayjs()],
     },
     {
-      label: 'Last 14 Days',
+      label: '14 ngày',
       value: [dayjs().add(-14, 'd'), dayjs()],
     },
     {
-      label: 'Last 30 Days',
+      label: '30 ngày',
       value: [dayjs().add(-30, 'd'), dayjs()],
     },
     {
-      label: 'Last 90 Days',
+      label: '90 ngày',
       value: [dayjs().add(-90, 'd'), dayjs()],
     },
   ];
@@ -84,81 +80,55 @@ function RevenueStatistics() {
     pagination.resetToFirstPage();
   };
 
-  const searchEmployees = async (value) => {
-    try {
-      const response = await employeeApi.searchEmployee({ search: value }, 1, 10);
-      if (isSuccessResponse(response)) {
-        const data = getData(response);
-        const employees = (data?.employees?.rows || []).map((employee) => ({
-          label: employee.name,
-          value: employee.id,
-        }));
-
-        setOptionEmployees([
-          {
-            label: 'Tất cả nhân viên',
-            value: 'all',
-          },
-          ...employees,
-        ]);
-      } else {
-        handleApiError(response, 'Lỗi khi tìm kiếm nhân viên');
-      }
-    } catch (error) {
-      handleApiError(error, 'Lỗi kết nối');
-    }
-  };
-
-  const handleSearchEmployees = useDebounce(searchEmployees, BUSINESS_RULES.SEARCH.DEBOUNCE_DELAY);
-
+  // Fetch statistics - chỉ phụ thuộc vào query (filter), không phụ thuộc pagination
   const fetchStatistics = useCallback(async () => {
-    setLoading(true);
+    setStatisticsLoading(true);
     try {
-      const response = await statisticsApi.revenue(query, pagination.page, pagination.pageSize);
+      const response = await statisticsApi.revenue(query, 1, 1); // Chỉ cần lấy tổng, không cần pagination
       if (isSuccessResponse(response)) {
-        const data = getData(response);
-        setData(data?.statistics || {});
-        // Don't set total here, let fetchOrders handle it for accurate pagination
+        const responseData = getData(response);
+        setData(responseData?.statistics || {});
+        pagination.setTotal(responseData?.statistics?.count || 0);
       } else {
         handleApiError(response, 'Lỗi khi lấy dữ liệu thống kê doanh thu');
       }
     } catch (error) {
       handleApiError(error, 'Lỗi kết nối');
     } finally {
-      setLoading(false);
+      setStatisticsLoading(false);
     }
-  }, [query, pagination.page, pagination.pageSize]);
+  }, [query]);
 
+  // Fetch orders - phụ thuộc vào cả query và pagination
   const fetchOrders = useCallback(async () => {
-    setLoading(true);
+    setOrdersLoading(true);
     try {
       const response = await statisticsApi.order(query, pagination.page, pagination.pageSize);
       if (isSuccessResponse(response)) {
-        const data = getData(response);
-        setOrders(data?.data || []);
-        // Set total from order list count, not from statistics count
-        pagination.setTotal(data?.count || 0);
+        const responseData = getData(response);
+        setOrders(responseData?.data || []);
+        if (responseData?.count !== undefined) {
+          pagination.setTotal(responseData.count);
+        }
       } else {
         handleApiError(response, 'Lỗi khi lấy dữ liệu đơn hàng');
       }
     } catch (error) {
       handleApiError(error, 'Lỗi kết nối');
     } finally {
-      setLoading(false);
+      setOrdersLoading(false);
     }
   }, [query, pagination.page, pagination.pageSize]);
 
+  // Fetch statistics khi filter thay đổi
   useEffect(() => {
     fetchStatistics();
   }, [fetchStatistics]);
 
+  // Fetch orders khi filter hoặc pagination thay đổi
   useEffect(() => {
     fetchOrders();
   }, [fetchOrders]);
-
-  useEffect(() => {
-    handleSearchEmployees('');
-  }, []);
 
   return (
     <div>
@@ -192,28 +162,20 @@ function RevenueStatistics() {
         }}
       >
         <Form layout="vertical" onFinish={handleFilter} initialValues={filter}>
-          {/* Hidden field to preserve status filter */}
-          <Form.Item name="status" hidden>
-            <input type="hidden" />
-          </Form.Item>
-
           <Flex gap="middle" wrap="wrap" align="flex-end">
-            <Form.Item label="Phân loại" name="type" style={{ marginBottom: 0, flex: '1 1 200px', minWidth: '200px' }}>
+            <Form.Item
+              label="Phân loại"
+              name="type"
+              style={{ marginBottom: 0, flex: '1 1 200px', minWidth: '200px' }}
+            >
               <Select options={optionOrders} placeholder="Chọn loại đơn hàng" />
             </Form.Item>
 
-            <Form.Item label="Nhân viên" name="employee" style={{ marginBottom: 0, flex: '1 1 200px', minWidth: '200px' }}>
-              <Select
-                showSearch
-                placeholder="Tìm kiếm nhân viên"
-                filterOption={false}
-                onSearch={handleSearchEmployees}
-                options={optionEmployees}
-                allowClear
-              />
-            </Form.Item>
-
-            <Form.Item label="Thời gian" name="dateRange" style={{ marginBottom: 0, flex: '1 1 300px', minWidth: '300px' }}>
+            <Form.Item
+              label="Thời gian"
+              name="dateRange"
+              style={{ marginBottom: 0, flex: '1 1 300px', minWidth: '300px' }}
+            >
               <RangePicker allowClear={false} presets={rangePresets} style={{ width: '100%' }} />
             </Form.Item>
 
@@ -228,7 +190,7 @@ function RevenueStatistics() {
 
       <Flex gap="var(--spacing-md)" wrap="wrap" style={{ marginBottom: 'var(--spacing-lg)' }}>
         <Card
-          loading={loading}
+          loading={statisticsLoading}
           style={{
             flex: '1 1 calc(25% - var(--spacing-md))',
             minWidth: '200px',
@@ -246,7 +208,7 @@ function RevenueStatistics() {
         </Card>
 
         <Card
-          loading={loading}
+          loading={statisticsLoading}
           style={{
             flex: '1 1 calc(25% - var(--spacing-md))',
             minWidth: '200px',
@@ -265,7 +227,7 @@ function RevenueStatistics() {
         </Card>
 
         <Card
-          loading={loading}
+          loading={statisticsLoading}
           style={{
             flex: '1 1 calc(25% - var(--spacing-md))',
             minWidth: '200px',
@@ -287,7 +249,7 @@ function RevenueStatistics() {
         </Card>
 
         <Card
-          loading={loading}
+          loading={statisticsLoading}
           style={{
             flex: '1 1 calc(25% - var(--spacing-md))',
             minWidth: '200px',
@@ -318,36 +280,37 @@ function RevenueStatistics() {
           },
         }}
       >
-        <Flex justify="space-between" align="center" style={{ marginBottom: 'var(--spacing-md)' }}>
-          <Text type="secondary">
-            Hiển thị {pagination.startResult} - {pagination.endResult} trong tổng{' '}
-            <Text strong>{pagination.total}</Text> kết quả
-          </Text>
-
-          <Flex gap="small" align="center">
-            <Text type="secondary">Hiển thị:</Text>
-            <Select
-              value={pagination.pageSize.toString()}
-              style={{ width: 120 }}
-              onChange={(value) => {
-                pagination.setPageSize(parseInt(value));
-                pagination.resetToFirstPage();
-              }}
-              options={BUSINESS_RULES.PAGINATION.PAGE_SIZE_OPTIONS.map((size) => ({
-                value: size.toString(),
-                label: `${size} / trang`,
-              }))}
-            />
-          </Flex>
-        </Flex>
-
         <OrdersList
           data={orders}
           total={pagination.total}
-          loading={loading}
+          loading={ordersLoading}
           page={pagination.page}
           pageSize={pagination.pageSize}
           onPageChange={pagination.handlePageChange}
+          headerExtra={
+            <Flex justify="space-between" align="center" style={{ flex: 1 }}>
+              <Text type="secondary">
+                Hiển thị {pagination.startResult} - {pagination.endResult} trong tổng{' '}
+                <Text strong>{pagination.total}</Text> kết quả
+              </Text>
+
+              <Flex gap="small" align="center">
+                <Text type="secondary">Hiển thị:</Text>
+                <Select
+                  value={pagination.pageSize.toString()}
+                  style={{ width: 120 }}
+                  onChange={(value) => {
+                    pagination.setPageSize(parseInt(value));
+                    pagination.resetToFirstPage();
+                  }}
+                  options={BUSINESS_RULES.PAGINATION.PAGE_SIZE_OPTIONS.map((size) => ({
+                    value: size.toString(),
+                    label: `${size} / trang`,
+                  }))}
+                />
+              </Flex>
+            </Flex>
+          }
         />
       </Card>
     </div>

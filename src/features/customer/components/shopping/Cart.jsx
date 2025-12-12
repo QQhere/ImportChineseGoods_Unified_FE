@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Breadcrumb, notification, Typography, Empty, Card } from 'antd';
+import { Breadcrumb, Typography, Empty, Card } from 'antd';
 import { ShoppingCartOutlined } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
+import { useNotification } from '@shared/hooks/useNotification';
 
 const { Title } = Typography;
 
 const Cart = ({ productApi, ProductShop, homeRoute }) => {
+  const { notification } = useNotification();
   const [shopList, setShopList] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -58,7 +60,9 @@ const Cart = ({ productApi, ProductShop, homeRoute }) => {
       />
 
       <Title level={3} style={{ marginBottom: 'var(--spacing-xl)' }}>
-        <ShoppingCartOutlined style={{ marginRight: 'var(--spacing-sm)', color: 'var(--customer-primary)' }} />
+        <ShoppingCartOutlined
+          style={{ marginRight: 'var(--spacing-sm)', color: 'var(--customer-primary)' }}
+        />
         Giỏ hàng của tôi
       </Title>
 

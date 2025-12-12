@@ -1,14 +1,16 @@
 import { parametersApi } from '@shared/api/parameterApi';
 import { formatUnit } from '@shared/utils/formatUnit';
-import { Breadcrumb, Card, Flex, Typography, Input, Button, notification } from 'antd';
+import { Breadcrumb, Card, Flex, Typography, Input, Button } from 'antd';
 import { SaveOutlined } from '@ant-design/icons';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
+import { useNotification } from '@shared/hooks/useNotification';
 
 const { Title, Text } = Typography;
 
 function Parameters() {
+  const { notification } = useNotification();
   const [parameters, setParameters] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editingParams, setEditingParams] = useState({});
@@ -131,17 +133,17 @@ function Parameters() {
               >
                 {item.name}
               </Text>
-              <Flex align="center" gap="var(--spacing-sm)" style={{ flex: 1, justifyContent: 'flex-end' }}>
+              <Flex
+                align="center"
+                gap="var(--spacing-sm)"
+                style={{ flex: 1, justifyContent: 'flex-end' }}
+              >
                 <Input
                   value={editingParams[item.id]}
                   onChange={(e) => handleChange(item.id, e.target.value)}
                   style={{ width: '400px' }}
                 />
-                <Button
-                  type="primary"
-                  icon={<SaveOutlined />}
-                  onClick={() => handleSave(item)}
-                >
+                <Button type="primary" icon={<SaveOutlined />} onClick={() => handleSave(item)}>
                   Lưu
                 </Button>
               </Flex>

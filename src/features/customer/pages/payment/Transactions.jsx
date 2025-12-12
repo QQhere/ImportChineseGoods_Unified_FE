@@ -2,28 +2,19 @@ import { transactionApi } from '@customer/api/transactionApi';
 import statusTagMapping from '@shared/components/ui/Tag';
 import formatDate from '@shared/utils/formatDate';
 import { formatUnit } from '@shared/utils/formatUnit';
-import {
-  Breadcrumb,
-  Button,
-  Flex,
-  Select,
-  Table,
-  notification,
-  Typography,
-  Card,
-  Space,
-  Statistic,
-} from 'antd';
+import { Breadcrumb, Button, Flex, Select, Table, Typography, Card, Space, Statistic } from 'antd';
 import { HistoryOutlined, WalletOutlined } from '@ant-design/icons';
 import React, { useEffect, useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
 import { AuthContext } from '@shared/contexts/authcontext';
+import { useNotification } from '@shared/hooks/useNotification';
 
 const { Title, Text } = Typography;
 
 function Transactions() {
   const { auth } = useContext(AuthContext);
+  const { notification } = useNotification();
   const [transations, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -37,7 +28,9 @@ function Transactions() {
       const res = await transactionApi.queryTransaction(query, page, pageSize);
       if (isSuccess(res)) {
         const data = getData(res);
-        setTransactions((data?.transactions?.rows || []).map((order, index) => ({ ...order, key: index + 1 })));
+        setTransactions(
+          (data?.transactions?.rows || []).map((order, index) => ({ ...order, key: index + 1 }))
+        );
         setTotal(data?.transactions?.count || 0);
       } else {
         notification.error({
@@ -121,7 +114,9 @@ function Transactions() {
       title: 'Số dư sau GD',
       dataIndex: 'balance_after',
       render: (balance_after) => (
-        <Text style={{ color: 'var(--color-text-primary)', fontWeight: 'var(--font-weight-medium)' }}>
+        <Text
+          style={{ color: 'var(--color-text-primary)', fontWeight: 'var(--font-weight-medium)' }}
+        >
           {formatUnit.moneyVN(balance_after)}
         </Text>
       ),
@@ -158,7 +153,7 @@ function Transactions() {
     {
       title: 'NV xử lý',
       dataIndex: 'employee',
-      render: (employee) => employee?.name || '-',
+      render: (employee) => employee?.username || '-',
       width: 120,
     },
     {
@@ -204,7 +199,9 @@ function Transactions() {
       />
 
       <Title level={3} style={{ marginBottom: 'var(--spacing-xl)' }}>
-        <HistoryOutlined style={{ marginRight: 'var(--spacing-sm)', color: 'var(--customer-primary)' }} />
+        <HistoryOutlined
+          style={{ marginRight: 'var(--spacing-sm)', color: 'var(--customer-primary)' }}
+        />
         Lịch sử giao dịch
       </Title>
 
@@ -280,7 +277,9 @@ function Transactions() {
             onChange: handlePageChange,
             showSizeChanger: false,
             showTotal: (total, range) => (
-              <Text style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>
+              <Text
+                style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}
+              >
                 Hiển thị {range[0]}-{range[1]} trong tổng {total} giao dịch
               </Text>
             ),

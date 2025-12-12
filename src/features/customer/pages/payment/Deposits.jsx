@@ -1,14 +1,16 @@
 import { getData } from '@customer/api/getDataApi';
 import { AuthContext } from '@shared/contexts/authcontext';
-import { Typography, Breadcrumb, Card, Divider, QRCode, Flex, notification } from 'antd';
+import { Typography, Breadcrumb, Card, Divider, QRCode, Flex } from 'antd';
 import React, { useContext, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getData as getDataFromResponse, isSuccess } from '@shared/utils/responseHelper';
+import { useNotification } from '@shared/hooks/useNotification';
 
 const { Text } = Typography;
 
 function Deposits() {
   const { auth } = useContext(AuthContext);
+  const { notification } = useNotification();
   const [data, setData] = useState([]);
   useEffect(() => {
     const fetchData = async () => {

@@ -55,7 +55,9 @@ function Orders() {
       />
 
       <Title level={3} style={{ marginBottom: 'var(--spacing-xl)' }}>
-        <ShoppingOutlined style={{ marginRight: 'var(--spacing-sm)', color: 'var(--customer-primary)' }} />
+        <ShoppingOutlined
+          style={{ marginRight: 'var(--spacing-sm)', color: 'var(--customer-primary)' }}
+        />
         Đơn đặt hàng
       </Title>
 

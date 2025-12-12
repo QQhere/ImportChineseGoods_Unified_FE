@@ -1,16 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Table,
-  Button,
-  notification,
-  Space,
-  Flex,
-  Typography,
-  Popover,
-  Popconfirm,
-  Modal,
-  Tag,
-} from 'antd';
+import { Table, Button, Space, Flex, Typography, Popover, Popconfirm, Modal, Tag } from 'antd';
 const { Text } = Typography;
 import { useNavigate } from 'react-router-dom';
 import statusTagMapping from '@shared/components/ui/Tag';
@@ -19,8 +8,10 @@ import formatDate from '@shared/utils/formatDate';
 import { bolApi } from '@admin/api/bolApi';
 import { formatUnit } from '@shared/utils/formatUnit';
 import { isSuccess } from '@shared/utils/responseHelper';
+import { useNotification } from '@shared/hooks/useNotification';
 
 const AddBOList = ({ data }) => {
+  const { notification } = useNotification();
   const [bols, setBOLs] = useState([]);
   useEffect(() => {
     if (data) {

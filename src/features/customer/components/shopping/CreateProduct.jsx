@@ -5,7 +5,6 @@ import {
   InputNumber,
   Form,
   Upload,
-  notification,
   Breadcrumb,
   Card,
   Typography,
@@ -17,11 +16,13 @@ import { PlusOutlined, ShopOutlined, LinkOutlined, TagOutlined } from '@ant-desi
 import uploadImageToCloudinary from '@shared/utils/uploadImage';
 import { sanitizeInput, sanitizeUrl } from '@shared/utils/sanitize';
 import { Link } from 'react-router-dom';
+import { useNotification } from '@shared/hooks/useNotification';
 
 const { Title, Text } = Typography;
 
 const CreateProduct = ({ productApi, homeRoute }) => {
   const [form] = Form.useForm();
+  const { notification } = useNotification();
   const [loading, setLoading] = useState(false);
   const [fileList, setFileList] = useState([]);
 
@@ -125,7 +126,13 @@ const CreateProduct = ({ productApi, homeRoute }) => {
               },
             }}
           >
-            <Form form={form} onFinish={handleSubmit} layout="vertical" size="large" requiredMark="optional">
+            <Form
+              form={form}
+              onFinish={handleSubmit}
+              layout="vertical"
+              size="large"
+              requiredMark="optional"
+            >
               <Form.Item
                 label="Tên shop"
                 name="shop"
@@ -199,7 +206,11 @@ const CreateProduct = ({ productApi, homeRoute }) => {
                     ]}
                     style={{ marginBottom: 'var(--spacing-base)' }}
                   >
-                    <InputNumber style={{ width: '100%', borderRadius: 'var(--radius-md)' }} placeholder="1" min={1} />
+                    <InputNumber
+                      style={{ width: '100%', borderRadius: 'var(--radius-md)' }}
+                      placeholder="1"
+                      min={1}
+                    />
                   </Form.Item>
                 </Col>
               </Row>
@@ -255,9 +266,16 @@ const CreateProduct = ({ productApi, homeRoute }) => {
                       type="button"
                     >
                       <PlusOutlined
-                        style={{ fontSize: 'var(--font-size-lg)', color: 'var(--customer-primary)' }}
+                        style={{
+                          fontSize: 'var(--font-size-lg)',
+                          color: 'var(--customer-primary)',
+                        }}
                       />
-                      <div style={{ marginTop: 'var(--spacing-sm)', fontSize: 'var(--font-size-sm)' }}>Upload</div>
+                      <div
+                        style={{ marginTop: 'var(--spacing-sm)', fontSize: 'var(--font-size-sm)' }}
+                      >
+                        Upload
+                      </div>
                     </button>
                   )}
                 </Upload>
@@ -301,7 +319,13 @@ const CreateProduct = ({ productApi, homeRoute }) => {
               },
             }}
           >
-            <ul style={{ paddingLeft: 'var(--spacing-lg)', lineHeight: 'var(--line-height-relaxed)', margin: 0 }}>
+            <ul
+              style={{
+                paddingLeft: 'var(--spacing-lg)',
+                lineHeight: 'var(--line-height-relaxed)',
+                margin: 0,
+              }}
+            >
               <li>Kiểm tra kỹ link sản phẩm trước khi thêm</li>
               <li>Đơn giá được tính bằng Nhân dân tệ (¥)</li>
               <li>Ghi rõ thuộc tính: màu sắc, size, phiên bản...</li>

@@ -19,7 +19,12 @@ export const statisticsApi = {
       params: { ...query, page, pageSize },
     });
   },
-
+  cashbook: (query, page, pageSize) => {
+    const apiUrl = '/statistics/cashbook';
+    return axios.get(apiUrl, {
+      params: { ...query, page, pageSize },
+    });
+  },
   order: (query, page, pageSize) => {
     const apiUrl = '/statistics/order';
     return axios.get(apiUrl, {

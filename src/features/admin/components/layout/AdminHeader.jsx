@@ -1,5 +1,12 @@
 import React, { useContext } from 'react';
-import { DownOutlined, LogoutOutlined, SettingOutlined, UserOutlined, HomeOutlined, EnvironmentOutlined } from '@ant-design/icons';
+import {
+  DownOutlined,
+  LogoutOutlined,
+  SettingOutlined,
+  UserOutlined,
+  HomeOutlined,
+  EnvironmentOutlined,
+} from '@ant-design/icons';
 import { Avatar, Dropdown, Space, Typography, Select, Divider } from 'antd';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '@shared/contexts/authcontext';
@@ -65,7 +72,9 @@ const Header = () => {
         <Space size="middle" split={<Divider type="vertical" style={{ height: 24, margin: 0 }} />}>
           <Space size="small">
             <HomeOutlined style={{ color: '#fa8c16' }} />
-            <Text type="secondary" style={{ fontSize: 'var(--font-size-sm)' }}>Kho TQ:</Text>
+            <Text type="secondary" style={{ fontSize: 'var(--font-size-sm)' }}>
+              Kho TQ:
+            </Text>
             <Select
               size="small"
               style={{ minWidth: 150 }}
@@ -85,7 +94,9 @@ const Header = () => {
 
           <Space size="small">
             <EnvironmentOutlined style={{ color: '#1890ff' }} />
-            <Text type="secondary" style={{ fontSize: 'var(--font-size-sm)' }}>Kho VN:</Text>
+            <Text type="secondary" style={{ fontSize: 'var(--font-size-sm)' }}>
+              Kho VN:
+            </Text>
             <Select
               size="small"
               style={{ minWidth: 150 }}
@@ -131,11 +142,16 @@ const Header = () => {
                 <Text strong style={{ fontSize: 'var(--font-size-sm)' }}>
                   {auth?.user?.name}
                 </Text>
-                <Text type="secondary" style={{ fontSize: 'var(--font-size-xs)', display: 'block' }}>
+                <Text
+                  type="secondary"
+                  style={{ fontSize: 'var(--font-size-xs)', display: 'block' }}
+                >
                   {auth?.user?.role === 'admin' ? 'Quản trị viên' : 'Nhân viên'}
                 </Text>
               </div>
-              <DownOutlined style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }} />
+              <DownOutlined
+                style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}
+              />
             </Space>
           </div>
         </Dropdown>

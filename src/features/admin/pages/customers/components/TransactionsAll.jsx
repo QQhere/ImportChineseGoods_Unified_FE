@@ -2,11 +2,13 @@ import { transactionApi } from '@customer/api/transactionApi';
 import statusTagMapping from '@shared/components/ui/Tag';
 import formatDate from '@shared/utils/formatDate';
 import { formatUnit } from '@shared/utils/formatUnit';
-import { Breadcrumb, Button, Divider, Flex, Modal, notification, Select, Table } from 'antd';
+import { Breadcrumb, Button, Divider, Flex, Modal, Select, Table } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useNotification } from '@shared/hooks/useNotification';
 
 function TransactionsAll({ data, total, loading, page, pageSize, onPageChange }) {
+  const { notification } = useNotification();
   const [transations, setTransactions] = useState(
     data.map((transaction, index) => ({ ...transaction, key: index + 1 }))
   );

@@ -11,6 +11,7 @@ import {
   CreditCardOutlined,
   DollarOutlined,
   HistoryOutlined,
+  RollbackOutlined,
 } from '@ant-design/icons';
 import { Layout, Menu } from 'antd';
 import { Link, useLocation } from 'react-router-dom';
@@ -87,6 +88,11 @@ const SiderWeb = () => {
       key: 'complaints',
       icon: <WarningOutlined />,
       label: <Link to="/customer/complaints">Khiếu nại</Link>,
+    },
+    {
+      key: 'returns',
+      icon: <RollbackOutlined />,
+      label: <Link to="/customer/returns">Đơn trả hàng</Link>,
     },
   ];
 

@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { notification } from 'antd';
 import { warehouseApi } from '@shared/api/warehouseApi';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
 
@@ -60,10 +59,7 @@ export function WarehouseProvider({ children }) {
           vietnam: vietnamWarehouse || vietnamWarehouses[0] || null,
         });
       } catch (error) {
-        notification.error({
-          message: 'Lỗi tải danh sách kho',
-          description: 'Không thể tải danh sách kho hàng',
-        });
+        console.error('Lỗi tải danh sách kho:', error);
       } finally {
         setLoading(false);
       }

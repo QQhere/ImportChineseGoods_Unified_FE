@@ -1,9 +1,10 @@
-import { Button, Form, Flex, Input, notification, Card, Typography, Space } from 'antd';
+import { Button, Form, Flex, Input, Card, Typography, Space } from 'antd';
 import { UserOutlined, LockOutlined, LoginOutlined, ShopOutlined } from '@ant-design/icons';
 import React, { useContext, useState } from 'react';
 import { customerApi } from '@customer/api/customerApi';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '@shared/contexts/authcontext';
+import { useNotification } from '@shared/hooks/useNotification';
 import {
   getData,
   getMessage,
@@ -19,6 +20,7 @@ const CustomerLogin = () => {
   const navigate = useNavigate();
   const { setAuth } = useContext(AuthContext);
   const [loading, setLoading] = useState(false);
+  const { notification } = useNotification();
 
   const onFinish = async (values) => {
     const { email, password } = values;

@@ -12,38 +12,80 @@ const useFilterQuery = (initialFilter = {}) => {
   // Default date range: last 30 days
   const defaultDateRange = [dayjs().add(-30, 'd'), dayjs()];
 
+  // Lấy dateRange từ initialFilter hoặc dùng default
+  const initialDateRange = initialFilter.dateRange || defaultDateRange;
+
   const [filter, setFilter] = useState({
     dateRange: defaultDateRange,
     search: '',
     ...initialFilter,
   });
 
-  const [query, setQuery] = useState({
-    dateRange: [
+  // Format dateRange cho query (dùng cho API)
+  const formatDateRangeForQuery = (dateRange) => {
+    if (dateRange && Array.isArray(dateRange) && dateRange.length === 2) {
+      return [
+        dayjs(dateRange[0]).format('YYYY-MM-DD 00:00:00'),
+        dayjs(dateRange[1]).format('YYYY-MM-DD 23:59:59'),
+      ];
+    }
+    return [
       defaultDateRange[0].format('YYYY-MM-DD 00:00:00'),
       defaultDateRange[1].format('YYYY-MM-DD 23:59:59'),
-    ],
-    search: '',
-    ...initialFilter,
-  });
+    ];
+  };
+
+  // Tạo initial query với dateRange đã format
+  // Loại bỏ giá trị 'all' và empty string
+  const createInitialQuery = () => {
+    const { dateRange, ...restInitialFilter } = initialFilter;
+    const query = {
+      dateRange: formatDateRangeForQuery(initialDateRange),
+    };
+
+    // Add other filters, excluding 'all' and empty values
+    Object.entries(restInitialFilter).forEach(([key, value]) => {
+      if (value !== 'all' && value !== '') {
+        query[key] = value;
+      }
+    });
+
+    return query;
+  };
+
+  const [query, setQuery] = useState(createInitialQuery);
 
   /**
    * Handle filter form submission
    * Converts filter values (with dayjs objects) to query strings
+   * Removes 'all' values from query (they should not be sent to API)
    */
   const handleFilter = useCallback((values) => {
     setFilter(values);
 
     // Convert filter to query format
-    const newQuery = { ...values };
+    const newQuery = {};
 
-    // Format date range if present
-    if (values.dateRange && Array.isArray(values.dateRange)) {
-      newQuery.dateRange = [
-        values.dateRange[0].format('YYYY-MM-DD 00:00:00'),
-        values.dateRange[1].format('YYYY-MM-DD 23:59:59'),
-      ];
-    }
+    // Process each field
+    Object.entries(values).forEach(([key, value]) => {
+      // Skip 'all' values - they mean "no filter"
+      if (value === 'all') return;
+
+      // Skip empty strings
+      if (value === '') return;
+
+      // Format date range if present
+      if (key === 'dateRange' && Array.isArray(value) && value.length === 2) {
+        newQuery.dateRange = [
+          value[0].format('YYYY-MM-DD 00:00:00'),
+          value[1].format('YYYY-MM-DD 23:59:59'),
+        ];
+        return;
+      }
+
+      // Keep other values
+      newQuery[key] = value;
+    });
 
     setQuery(newQuery);
   }, []);

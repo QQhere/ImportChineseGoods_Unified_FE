@@ -1,14 +1,5 @@
 import { adminData } from '@admin/api/adminDataApi';
-import {
-  Breadcrumb,
-  Button,
-  Card,
-  Flex,
-  Form,
-  Typography,
-  notification,
-  Select,
-} from 'antd';
+import { Breadcrumb, Button, Card, Flex, Form, Typography, Select } from 'antd';
 import { EnvironmentOutlined } from '@ant-design/icons';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -17,6 +8,7 @@ import DeliveryManage from '../../components/DeliveryManage';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
 import { useWarehouse } from '@admin/contexts/WarehouseContext';
 import { WarehouseInfoCard } from '@admin/components/WarehouseSelector';
+import { useNotification } from '@shared/hooks/useNotification';
 
 const { Title } = Typography;
 
@@ -28,6 +20,7 @@ function CreateDeliveryNote() {
   const [options, setOptions] = useState([]);
   const [customer, setCustomer] = useState();
   const { selectedVietnamWarehouse } = useWarehouse();
+  const { notification } = useNotification();
 
   const fetchCustomer = async (value) => {
     const response = await adminData.getCustomer({ search: value });
@@ -62,7 +55,7 @@ function CreateDeliveryNote() {
     setCustomer(values);
     const response = await adminData.getOrderByCustomer({
       ...values,
-      status: 'vietnam_warehouse_received',
+      status: 'destination_warehouse_received',
       current_warehouse_id: selectedVietnamWarehouse.id,
     });
 
@@ -137,7 +130,14 @@ function CreateDeliveryNote() {
       <WarehouseInfoCard region="vietnam" style={{ marginBottom: 'var(--spacing-md)' }} />
 
       <Flex gap="var(--spacing-lg)" wrap="wrap" align="stretch">
-        <div style={{ flex: '0 0 450px', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)' }}>
+        <div
+          style={{
+            flex: '0 0 450px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 'var(--spacing-lg)',
+          }}
+        >
           <Card
             title="Tìm đơn hàng"
             style={{
@@ -189,7 +189,11 @@ function CreateDeliveryNote() {
                 />
               </Form.Item>
 
-              <Flex gap="var(--spacing-sm)" justify="flex-end" style={{ marginTop: 'var(--spacing-sm)' }}>
+              <Flex
+                gap="var(--spacing-sm)"
+                justify="flex-end"
+                style={{ marginTop: 'var(--spacing-sm)' }}
+              >
                 <Button type="primary" htmlType="submit">
                   Tìm kiếm
                 </Button>

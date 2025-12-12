@@ -1,4 +1,4 @@
-import { Button, Divider, Flex, Modal, notification, Timeline, Typography } from 'antd';
+import { Button, Divider, Flex, Modal, Timeline, Typography } from 'antd';
 import React, { useEffect, useState } from 'react';
 const { Text } = Typography;
 
@@ -10,9 +10,11 @@ import { formatUnit } from '@shared/utils/formatUnit';
 import { getData } from '@customer/api/getDataApi';
 import { transactionApi } from '@customer/api/transactionApi';
 import { getData as getDataFromResponse, isSuccess } from '@shared/utils/responseHelper';
+import { useNotification } from '@shared/hooks/useNotification';
 
 function BonusOrder({ data }) {
   const navigate = useNavigate();
+  const { notification } = useNotification();
   const location = useLocation();
   const [histories, setHistories] = useState([]);
   const [user, setUser] = useState({});
@@ -44,7 +46,7 @@ function BonusOrder({ data }) {
         return {
           key: history.id,
           label: `${formatDate(history.create_at)} ${history?.employee ? `by ${history.employee.name}` : ''}`,
-          children: <StatusTag />,
+          children: StatusTag ? <StatusTag /> : history?.status,
         };
       })
     );

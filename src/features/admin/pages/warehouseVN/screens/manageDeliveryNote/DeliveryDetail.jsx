@@ -1,4 +1,4 @@
-import { PrinterOutlined } from '@ant-design/icons';
+import { PrinterOutlined, ExportOutlined, DollarOutlined } from '@ant-design/icons';
 import { deliveryApi } from '@admin/api/deliveryNoteApi';
 import statusTagMapping from '@shared/components/ui/Tag';
 import formatDate from '@shared/utils/formatDate';
@@ -9,28 +9,35 @@ import {
   Card,
   Divider,
   Flex,
-  notification,
   Space,
   Table,
   Tag,
   Typography,
+  Modal,
+  DatePicker,
 } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
+import { useNotification } from '@shared/hooks/useNotification';
+import dayjs from 'dayjs';
 
 const { Title, Text } = Typography;
 
 function DeliveryDetail() {
   const { delivery_id } = useParams();
   const navigation = useNavigate();
+  const { notification } = useNotification();
   const [delivery, setDelivery] = useState({});
   const [loading, setLoading] = useState(true);
   const [orders, setOrders] = useState([]);
   const [waitingExport, setWaitingExport] = useState();
   const [exported, setExported] = useState();
   const [exportDate, setExportDate] = useState();
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [recordDate, setRecordDate] = useState(dayjs());
+  const [paymentLoading, setPaymentLoading] = useState(false);
 
   const StatusTag = delivery?.status ? statusTagMapping[delivery.status] : null;
 
@@ -101,7 +108,7 @@ function DeliveryDetail() {
 
   const handleExport = async () => {
     const response = await deliveryApi.exportDelivery(delivery_id);
-    if (response.status === 200) {
+    if (isSuccess(response)) {
       notification.success({
         message: 'Xuất kho thành công',
       });
@@ -111,7 +118,30 @@ function DeliveryDetail() {
     } else {
       notification.error({
         message: 'Lỗi khi xuất kho',
-        description: response?.RM || 'Vui lòng thử lại.',
+        description: response?.EM || 'Vui lòng thử lại.',
+      });
+    }
+  };
+
+  const handlePayment = async () => {
+    setPaymentLoading(true);
+    const response = await deliveryApi.payDelivery(delivery_id, {
+      record_date: recordDate.format('YYYY-MM-DD HH:mm:ss'),
+    });
+    setPaymentLoading(false);
+
+    if (isSuccess(response)) {
+      notification.success({
+        message: 'Thanh toán thành công',
+      });
+      setPaymentModalOpen(false);
+      setTimeout(() => {
+        navigation(0);
+      }, 1000);
+    } else {
+      notification.error({
+        message: 'Lỗi khi thanh toán',
+        description: response?.EM || 'Vui lòng thử lại.',
       });
     }
   };
@@ -137,14 +167,57 @@ function DeliveryDetail() {
       />
       <Divider />
 
-      <Flex justify="end" gap="20px" style={{ margin: '10px' }}>
+      <Flex justify="end" gap="12px" style={{ margin: '10px' }}>
         <Button color="primary" variant="link" onClick={handlePrint}>
           In phiếu <PrinterOutlined />
         </Button>
-        <Button color="danger" variant="filled" onClick={handleExport}>
-          Xuất kho
-        </Button>
+        {delivery.status === 'waiting_export' && (
+          <Button type="primary" icon={<ExportOutlined />} onClick={handleExport}>
+            Xuất kho
+          </Button>
+        )}
+        {Number(delivery.outstanding_amount) > 0 && (
+          <Button
+            type="primary"
+            icon={<DollarOutlined />}
+            onClick={() => setPaymentModalOpen(true)}
+          >
+            Thanh toán
+          </Button>
+        )}
       </Flex>
+
+      <Modal
+        title="Thanh toán phiếu xuất kho"
+        open={paymentModalOpen}
+        onOk={handlePayment}
+        onCancel={() => setPaymentModalOpen(false)}
+        confirmLoading={paymentLoading}
+        okText="Xác nhận thanh toán"
+        cancelText="Hủy"
+      >
+        <Flex vertical gap="16px" style={{ padding: '16px 0' }}>
+          <div>
+            <Text strong>Số tiền thanh toán: </Text>
+            <Text type="danger" style={{ fontSize: '18px' }}>
+              {formatUnit.moneyVN(delivery.outstanding_amount)}
+            </Text>
+          </div>
+          <div>
+            <Text strong style={{ display: 'block', marginBottom: '8px' }}>
+              Ngày giờ ghi nhận doanh thu:
+            </Text>
+            <DatePicker
+              value={recordDate}
+              onChange={(date) => setRecordDate(date || dayjs())}
+              format="DD/MM/YYYY HH:mm:ss"
+              showTime={{ defaultValue: dayjs() }}
+              style={{ width: '100%' }}
+              allowClear={false}
+            />
+          </div>
+        </Flex>
+      </Modal>
       <div className='className="print-section"'>
         <Card loading={loading} gap="20px" className="detailBox" style={{ textAlign: 'center' }}>
           <Flex vertical gap="0">

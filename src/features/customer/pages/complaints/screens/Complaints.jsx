@@ -1,7 +1,19 @@
 import { complaintApi } from '@customer/api/complaintApi';
 import statusTagMapping from '@shared/components/ui/Tag';
 import { APP_RESOURCE } from '@shared/constants/AppResource';
-import { Breadcrumb, Image, Button, Flex, Select, Table, Modal, Typography, Card, Space, Statistic } from 'antd';
+import {
+  Breadcrumb,
+  Image,
+  Button,
+  Flex,
+  Select,
+  Table,
+  Modal,
+  Typography,
+  Card,
+  Space,
+  Statistic,
+} from 'antd';
 import { WarningOutlined, PlusOutlined } from '@ant-design/icons';
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -169,7 +181,9 @@ function Complaints() {
 
       <Flex justify="space-between" align="center" style={{ marginBottom: 'var(--spacing-xl)' }}>
         <Title level={3} style={{ margin: 0 }}>
-          <WarningOutlined style={{ marginRight: 'var(--spacing-sm)', color: 'var(--customer-primary)' }} />
+          <WarningOutlined
+            style={{ marginRight: 'var(--spacing-sm)', color: 'var(--customer-primary)' }}
+          />
           Quản lý khiếu nại
         </Title>
         <Button
@@ -258,7 +272,9 @@ function Complaints() {
             onChange: pagination.handlePageChange,
             showSizeChanger: false,
             showTotal: (total, range) => (
-              <Text style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>
+              <Text
+                style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}
+              >
                 Hiển thị {range[0]}-{range[1]} trong tổng {total} khiếu nại
               </Text>
             ),

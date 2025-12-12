@@ -1,16 +1,21 @@
-import { transactionApi } from '@customer/api/transactionApi';
-import statusTagMapping from '@shared/components/ui/Tag';
 import formatDate from '@shared/utils/formatDate';
 import { formatUnit } from '@shared/utils/formatUnit';
-import { Button, Table } from 'antd';
-import React, { useEffect, useState } from 'react';
+import { Table, Tag } from 'antd';
+import { useEffect, useState } from 'react';
+
+// Mapping category sang tiếng Việt
+const categoryMapping = {
+  deposit: { label: 'Nạp tiền', color: 'green' },
+  withdraw: { label: 'Rút tiền', color: 'orange' },
+};
 
 const TransactionHistory = ({ data, total, loading, page, pageSize, onPageChange }) => {
-  const [transations, setTransactions] = useState(
-    data.map((transation, index) => ({ ...transation, key: index + 1 }))
+  const [transactions, setTransactions] = useState(
+    data.map((transaction, index) => ({ ...transaction, key: index + 1 }))
   );
+
   useEffect(() => {
-    setTransactions(data.map((transation, index) => ({ ...transation, key: index + 1 })));
+    setTransactions(data.map((transaction, index) => ({ ...transaction, key: index + 1 })));
   }, [data]);
 
   const columns = [
@@ -19,58 +24,98 @@ const TransactionHistory = ({ data, total, loading, page, pageSize, onPageChange
       dataIndex: 'key',
       rowScope: 'row',
       render: (text, record) => {
-        page = page || 1;
-        pageSize = pageSize || 1000;
-        return (page - 1) * pageSize + record.key;
+        const currentPage = page || 1;
+        const currentPageSize = pageSize || 10;
+        return (currentPage - 1) * currentPageSize + record.key;
       },
-      width: '4%',
-    },
-    {
-      title: 'Mã giao dịch',
-      dataIndex: 'id',
+      width: 60,
+      align: 'center',
     },
     {
       title: 'Khách hàng',
       dataIndex: 'customer',
       render: (customer) => {
+        if (!customer) return '-';
         return (
-          <p>
-            {customer.id} - {customer.name}
-          </p>
+          <div>
+            <div style={{ fontWeight: 500 }}>{customer.name}</div>
+            <div style={{ fontSize: '12px', color: 'var(--text-tertiary)' }}>{customer.id}</div>
+          </div>
         );
       },
+      width: 180,
+    },
+    {
+      title: 'Số tiền',
+      dataIndex: 'value',
+      render: (value, record) => {
+        const isDeposit = record.category === 'deposit';
+        return (
+          <span style={{ color: isDeposit ? '#52c41a' : '#ff4d4f', fontWeight: 600 }}>
+            {isDeposit ? '+' : '-'}
+            {formatUnit.moneyVN(value)}
+          </span>
+        );
+      },
+      width: 150,
+      align: 'right',
+    },
+    {
+      title: 'Số dư sau GD',
+      dataIndex: 'balance_after',
+      render: (balance_after) => <span>{formatUnit.moneyVN(balance_after)}</span>,
+      width: 150,
+      align: 'right',
+    },
+    {
+      title: 'Ghi chú',
+      dataIndex: 'content',
+      ellipsis: true,
+      render: (content) => content || '-',
+    },
+    {
+      title: 'Loại giao dịch',
+      dataIndex: 'category',
+      render: (category) => {
+        const mapping = categoryMapping[category];
+        if (!mapping) return category;
+        return <Tag color={mapping.color}>{mapping.label}</Tag>;
+      },
+      width: 120,
+      align: 'center',
+    },
+    {
+      title: 'Nhân viên',
+      dataIndex: 'employee',
+      render: (employee) => {
+        if (!employee) return '-';
+        return employee.username || employee.name || '-';
+      },
+      width: 120,
     },
     {
       title: 'Ngày tạo',
       dataIndex: 'create_at',
       render: (create_at) => formatDate(create_at),
-    },
-    {
-      title: 'Số tiền',
-      dataIndex: 'value',
-      render: (value) => formatUnit.moneyVN(value),
-    },
-    {
-      title: 'Trạng thái',
-      dataIndex: 'status',
-      render: (status) => {
-        const StatusTag = statusTagMapping[status];
-        return StatusTag ? <StatusTag /> : null;
-      },
+      width: 160,
     },
   ];
+
   return (
     <Table
       columns={columns}
-      dataSource={transations}
+      dataSource={transactions}
       bordered
+      size="middle"
       pagination={{
         current: page,
-        pageSize: pageSize || 1000,
+        pageSize: pageSize || 10,
         total: total,
         onChange: (newPage, newPageSize) => onPageChange(newPage, newPageSize),
+        showSizeChanger: false,
       }}
       loading={loading}
+      scroll={{ x: 1000 }}
     />
   );
 };

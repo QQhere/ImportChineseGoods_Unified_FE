@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
-import { ConfigProvider } from 'antd';
+import { ConfigProvider, App } from 'antd';
 import { AuthWrapper } from '@shared/contexts/authcontext';
 import ErrorBoundary from '@shared/components/ErrorBoundary';
 import router from './routes';
@@ -18,9 +18,11 @@ createRoot(document.getElementById('root')).render(
           },
         }}
       >
-        <AuthWrapper>
-          <RouterProvider router={router} />
-        </AuthWrapper>
+        <App>
+          <AuthWrapper>
+            <RouterProvider router={router} />
+          </AuthWrapper>
+        </App>
       </ConfigProvider>
     </ErrorBoundary>
   </StrictMode>

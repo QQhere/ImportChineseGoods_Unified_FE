@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { notification } from 'antd';
+import { App } from 'antd';
 
 /**
  * Custom hook for API calls with loading, error handling, and auto-fetch
@@ -9,6 +9,7 @@ import { notification } from 'antd';
  * @returns {Object} { data, loading, error, execute, refetch }
  */
 export const useApi = (apiFunc, dependencies = [], options = {}) => {
+  const { notification } = App.useApp();
   const {
     initialData = null,
     autoFetch = true,

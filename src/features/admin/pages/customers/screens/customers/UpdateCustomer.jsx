@@ -2,21 +2,12 @@ import { customerApi } from '@customer/api/customerApi';
 import { employeeApi } from '@admin/api/employeeApi';
 import formatDate from '@shared/utils/formatDate';
 import { formatUnit } from '@shared/utils/formatUnit';
-import {
-  Breadcrumb,
-  Button,
-  Flex,
-  Form,
-  InputNumber,
-  notification,
-  Select,
-  Typography,
-  Card,
-} from 'antd';
+import { Breadcrumb, Button, Flex, Form, InputNumber, Select, Typography, Card } from 'antd';
 import TextArea from 'antd/es/input/TextArea';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
+import { useNotification } from '@shared/hooks/useNotification';
 
 const { Text, Title } = Typography;
 
@@ -24,6 +15,7 @@ function UpdateCustomer() {
   const { customer_id } = useParams();
   const [form] = Form.useForm();
   const navigate = useNavigate();
+  const { notification } = useNotification();
   const [customer, setCustomer] = useState({});
   const [loading, setLoading] = useState(true);
   const [locked, setLocked] = useState(false);
@@ -242,7 +234,11 @@ function UpdateCustomer() {
             <Form.Item label="Ghi chú" name="note" style={{ marginBottom: 'var(--spacing-md)' }}>
               <TextArea style={{ width: '100%' }} />
             </Form.Item>
-            <Flex justify="flex-end" gap="var(--spacing-sm)" style={{ marginTop: 'var(--spacing-sm)' }}>
+            <Flex
+              justify="flex-end"
+              gap="var(--spacing-sm)"
+              style={{ marginTop: 'var(--spacing-sm)' }}
+            >
               <Button type="primary" htmlType="submit" loading={loading}>
                 Cập nhật
               </Button>

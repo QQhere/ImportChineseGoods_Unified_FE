@@ -26,4 +26,11 @@ export const adminData = {
       params: data,
     });
   },
+
+  getChartData: (days = 30) => {
+    const apiUrl = '/admin/chart-data';
+    return axios.get(apiUrl, {
+      params: { days },
+    });
+  },
 };

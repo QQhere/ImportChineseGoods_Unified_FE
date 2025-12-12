@@ -1,15 +1,5 @@
 import { bolApi } from '@admin/api/bolApi';
-import {
-  Breadcrumb,
-  Flex,
-  Form,
-  Input,
-  DatePicker,
-  Select,
-  Button,
-  Card,
-  Typography,
-} from 'antd';
+import { Breadcrumb, Flex, Form, Input, DatePicker, Select, Button, Card, Typography } from 'antd';
 import { FilterOutlined, SearchOutlined, HomeOutlined } from '@ant-design/icons';
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
@@ -40,7 +30,6 @@ function BOLs() {
     query,
     handleFilter: handleFilterChange,
   } = useFilterQuery({
-    status: 'china_warehouse_received',
     dateRange: [dayjs().add(-30, 'd'), dayjs()],
     search: '',
     customer: '',
@@ -98,12 +87,16 @@ function BOLs() {
 
     setLoading(true);
     try {
-      // Thêm source_warehouse_id vào query
+      // Thêm current_warehouse_id vào query - filter các đơn đang ở kho hiện tại
       const queryWithWarehouse = {
         ...query,
-        source_warehouse_id: selectedChinaWarehouse.id,
+        current_warehouse_id: selectedChinaWarehouse.id,
       };
-      const response = await bolApi.queryBOL(queryWithWarehouse, pagination.page, pagination.pageSize);
+      const response = await bolApi.queryBOL(
+        queryWithWarehouse,
+        pagination.page,
+        pagination.pageSize
+      );
       if (isSuccessResponse(response)) {
         const data = getData(response);
         setBOLs(data?.bols?.rows || []);
@@ -161,7 +154,11 @@ function BOLs() {
       >
         <Form layout="vertical" onFinish={handleFilter} initialValues={filter}>
           <Flex gap="middle" wrap="wrap" align="flex-end">
-            <Form.Item label="Khách hàng" name="customer" style={{ marginBottom: 0, minWidth: '250px' }}>
+            <Form.Item
+              label="Khách hàng"
+              name="customer"
+              style={{ marginBottom: 0, minWidth: '250px' }}
+            >
               <Select
                 showSearch
                 placeholder="Tìm kiếm khách hàng"
@@ -172,11 +169,19 @@ function BOLs() {
               />
             </Form.Item>
 
-            <Form.Item label="Thời gian" name="dateRange" style={{ marginBottom: 0, minWidth: '300px' }}>
+            <Form.Item
+              label="Thời gian"
+              name="dateRange"
+              style={{ marginBottom: 0, minWidth: '300px' }}
+            >
               <RangePicker allowClear={false} presets={rangePresets} style={{ width: '100%' }} />
             </Form.Item>
 
-            <Form.Item label="Từ khóa" name="search" style={{ marginBottom: 0, flex: 1, minWidth: '300px' }}>
+            <Form.Item
+              label="Từ khóa"
+              name="search"
+              style={{ marginBottom: 0, flex: 1, minWidth: '300px' }}
+            >
               <Input placeholder="Nhập mã vận đơn..." prefix={<SearchOutlined />} />
             </Form.Item>
 

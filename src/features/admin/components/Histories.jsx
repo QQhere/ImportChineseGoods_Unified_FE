@@ -16,7 +16,7 @@ function Histories({ data }) {
         return {
           key: history.id,
           label: `${formatDate(history.create_at)} ${history?.employee ? `by ${history.employee.name}` : ''}`,
-          children: <StatusTag />,
+          children: StatusTag ? <StatusTag /> : history?.status,
         };
       })
     );

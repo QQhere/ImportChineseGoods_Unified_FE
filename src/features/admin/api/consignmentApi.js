@@ -30,4 +30,10 @@ export const consignmentApi = {
     const apiUrl = `/consignment/cancel/${consignment.id}`;
     return axios.patch(apiUrl);
   },
+
+  // Admin: Confirm payment
+  confirmPayment: (consignmentId, data) => {
+    const apiUrl = `/consignment/${consignmentId}/confirm-payment`;
+    return axios.post(apiUrl, data);
+  },
 };

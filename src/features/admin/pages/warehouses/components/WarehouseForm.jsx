@@ -24,7 +24,10 @@ function WarehouseForm({ initialValues, onSubmit, onCancel, loading }) {
         rules={[
           { required: true, message: 'Vui lòng nhập mã kho' },
           { max: 20, message: 'Mã kho tối đa 20 ký tự' },
-          { pattern: /^[A-Z0-9_-]+$/i, message: 'Mã kho chỉ chứa chữ cái, số, dấu gạch ngang và gạch dưới' },
+          {
+            pattern: /^[A-Z0-9_-]+$/i,
+            message: 'Mã kho chỉ chứa chữ cái, số, dấu gạch ngang và gạch dưới',
+          },
         ]}
       >
         <Input placeholder="VD: KHO-HN-01" disabled={!!initialValues} />

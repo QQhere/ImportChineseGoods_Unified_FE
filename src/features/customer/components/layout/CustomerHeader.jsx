@@ -58,13 +58,16 @@ const Header = () => {
           </Link>
         </div>
         <Divider type="vertical" style={{ height: '40px', margin: '0 var(--spacing-xl)' }} />
-        <div className="exchangeRate" style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--spacing-xs)' }}>
-          <Text style={{ fontSize: 'var(--font-size-sm)', fontWeight: 'var(--font-weight-medium)' }}>
+        <div
+          className="exchangeRate"
+          style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--spacing-xs)' }}
+        >
+          <Text
+            style={{ fontSize: 'var(--font-size-sm)', fontWeight: 'var(--font-weight-medium)' }}
+          >
             Tỷ giá:
           </Text>
-          <Text strong>
-            {formatUnit.moneyVN(applicableRate)}
-          </Text>
+          <Text strong>{formatUnit.moneyVN(applicableRate)}</Text>
         </div>
       </div>
 
@@ -94,11 +97,16 @@ const Header = () => {
                 <Text strong style={{ fontSize: 'var(--font-size-sm)' }}>
                   {auth?.user?.name}
                 </Text>
-                <Text type="secondary" style={{ fontSize: 'var(--font-size-xs)', display: 'block' }}>
+                <Text
+                  type="secondary"
+                  style={{ fontSize: 'var(--font-size-xs)', display: 'block' }}
+                >
                   Khách hàng
                 </Text>
               </div>
-              <DownOutlined style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }} />
+              <DownOutlined
+                style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}
+              />
             </Space>
           </div>
         </Dropdown>

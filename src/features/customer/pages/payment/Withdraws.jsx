@@ -11,7 +11,6 @@ import {
   Form,
   Input,
   InputNumber,
-  notification,
   Select,
   Card,
   Row,
@@ -23,11 +22,13 @@ import { WalletOutlined, BankOutlined, DollarOutlined } from '@ant-design/icons'
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import TransactionHistory from './components/TransactionHistory';
+import { useNotification } from '@shared/hooks/useNotification';
 
 const { Title, Text } = Typography;
 
 function Withdraws() {
   const [form] = Form.useForm();
+  const { notification } = useNotification();
   const [loading, setLoading] = useState(false);
   const [balance, setBalance] = useState(0);
   const [transactions, setTransactions] = useState([]);
@@ -82,7 +83,8 @@ function Withdraws() {
         setBalance(data?.transaction?.balance_after || 0);
         notification.success({
           message: 'Rút tiền thành công!',
-          description: res?.message || 'Yêu cầu rút tiền của bạn đã được gửi đi, vui lòng chờ xác nhận!',
+          description:
+            res?.message || 'Yêu cầu rút tiền của bạn đã được gửi đi, vui lòng chờ xác nhận!',
         });
         form.resetFields();
       } else {
@@ -135,7 +137,9 @@ function Withdraws() {
       />
 
       <Title level={3} style={{ marginBottom: 'var(--spacing-xl)' }}>
-        <WalletOutlined style={{ marginRight: 'var(--spacing-sm)', color: 'var(--customer-primary)' }} />
+        <WalletOutlined
+          style={{ marginRight: 'var(--spacing-sm)', color: 'var(--customer-primary)' }}
+        />
         Yêu cầu rút tiền
       </Title>
 
@@ -154,7 +158,9 @@ function Withdraws() {
       >
         <Statistic
           title={
-            <Text style={{ fontSize: 'var(--font-size-base)', color: 'var(--color-text-secondary)' }}>
+            <Text
+              style={{ fontSize: 'var(--font-size-base)', color: 'var(--color-text-secondary)' }}
+            >
               Số dư hiện tại
             </Text>
           }
@@ -194,7 +200,13 @@ function Withdraws() {
               },
             }}
           >
-            <Form form={form} onFinish={handleSubmit} layout="vertical" size="large" requiredMark="optional">
+            <Form
+              form={form}
+              onFinish={handleSubmit}
+              layout="vertical"
+              size="large"
+              requiredMark="optional"
+            >
               <Form.Item
                 label="Ngân hàng"
                 name="bank"
@@ -222,7 +234,10 @@ function Withdraws() {
                 ]}
                 style={{ marginBottom: 'var(--spacing-base)' }}
               >
-                <Input placeholder="Nhập số tài khoản" style={{ borderRadius: 'var(--radius-md)' }} />
+                <Input
+                  placeholder="Nhập số tài khoản"
+                  style={{ borderRadius: 'var(--radius-md)' }}
+                />
               </Form.Item>
 
               <Form.Item

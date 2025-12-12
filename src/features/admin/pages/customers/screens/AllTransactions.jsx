@@ -123,17 +123,36 @@ function AllTransactions() {
       >
         <Form layout="vertical" onFinish={handleFilter} initialValues={filter}>
           <Flex gap="middle" wrap="wrap" align="flex-end">
-            <Form.Item label="Loại giao dịch" name="type" style={{ marginBottom: 0, minWidth: '200px' }}>
+            <Form.Item
+              label="Loại giao dịch"
+              name="type"
+              style={{ marginBottom: 0, minWidth: '200px' }}
+            >
               <Select options={typeOptions} placeholder="Chọn loại giao dịch" />
             </Form.Item>
-            <Form.Item label="Trạng thái" name="status" style={{ marginBottom: 0, minWidth: '200px' }}>
+            <Form.Item
+              label="Trạng thái"
+              name="status"
+              style={{ marginBottom: 0, minWidth: '200px' }}
+            >
               <Select options={statusOptions} placeholder="Chọn trạng thái" />
             </Form.Item>
-            <Form.Item label="Thời gian" name="dateRange" style={{ marginBottom: 0, minWidth: '300px' }}>
+            <Form.Item
+              label="Thời gian"
+              name="dateRange"
+              style={{ marginBottom: 0, minWidth: '300px' }}
+            >
               <RangePicker allowClear={false} presets={rangePresets} style={{ width: '100%' }} />
             </Form.Item>
-            <Form.Item label="Từ khóa" name="search" style={{ marginBottom: 0, flex: 1, minWidth: '300px' }}>
-              <Input placeholder="Nhập mã giao dịch, tên khách hàng..." prefix={<SearchOutlined />} />
+            <Form.Item
+              label="Từ khóa"
+              name="search"
+              style={{ marginBottom: 0, flex: 1, minWidth: '300px' }}
+            >
+              <Input
+                placeholder="Nhập mã giao dịch, tên khách hàng..."
+                prefix={<SearchOutlined />}
+              />
             </Form.Item>
             <Form.Item style={{ marginBottom: 0 }}>
               <Button type="primary" htmlType="submit" icon={<FilterOutlined />}>

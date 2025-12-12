@@ -1,5 +1,3 @@
-import { notification } from 'antd';
-
 /**
  * Centralized error handling utility
  * Provides consistent error handling across the application
@@ -11,12 +9,12 @@ import { notification } from 'antd';
  * @param {Error|Object} error - Error object from API call
  * @param {string} defaultMessage - Default error message if none provided
  * @param {Object} options - Additional options
- * @param {boolean} options.showNotification - Whether to show notification (default: true)
+ * @param {Object} options.notification - Notification instance from useNotification hook
  * @param {Function} options.onError - Callback function to execute on error
  * @returns {Object} Formatted error object
  */
 export const handleApiError = (error, defaultMessage = 'Đã xảy ra lỗi', options = {}) => {
-  const { showNotification = true, onError } = options;
+  const { notification, onError } = options;
 
   // Log error in development
   if (import.meta.env.DEV) {
@@ -34,8 +32,8 @@ export const handleApiError = (error, defaultMessage = 'Đã xảy ra lỗi', op
     originalError: error,
   };
 
-  // Show notification if enabled
-  if (showNotification) {
+  // Show notification if notification instance is provided
+  if (notification) {
     notification.error({
       message: 'Lỗi',
       description: errorMessage,
@@ -56,17 +54,20 @@ export const handleApiError = (error, defaultMessage = 'Đã xảy ra lỗi', op
  *
  * @param {string} message - Success message
  * @param {Object} options - Additional options
+ * @param {Object} options.notification - Notification instance from useNotification hook
  * @param {string} options.description - Additional description
  * @param {number} options.duration - Duration in seconds (default: 3)
  */
 export const handleApiSuccess = (message = 'Thành công', options = {}) => {
-  const { description, duration = 3 } = options;
+  const { notification, description, duration = 3 } = options;
 
-  notification.success({
-    message: message,
-    description: description,
-    duration: duration,
-  });
+  if (notification) {
+    notification.success({
+      message: message,
+      description: description,
+      duration: duration,
+    });
+  }
 };
 
 /**

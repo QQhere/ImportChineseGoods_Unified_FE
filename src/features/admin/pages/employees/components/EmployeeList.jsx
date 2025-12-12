@@ -1,26 +1,17 @@
 import React, { useContext, useEffect, useState } from 'react';
-import {
-  Table,
-  Button,
-  Typography,
-  Image,
-  Space,
-  Flex,
-  notification,
-  Popover,
-  Modal,
-  Tag,
-} from 'antd';
+import { Table, Button, Typography, Image, Space, Flex, Popover, Modal, Tag } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import formatDate from '@shared/utils/formatDate';
 import { AuthContext } from '@shared/contexts/authcontext';
 import { employeeApi } from '@admin/api/employeeApi';
 import { render } from 'react-dom';
+import { useNotification } from '@shared/hooks/useNotification';
 const { Text, Link } = Typography;
 
 const EmployeeList = ({ data, total, loading, page, pageSize, onPageChange }) => {
   const navigate = useNavigate();
   const { auth } = useContext(AuthContext);
+  const { notification } = useNotification();
   const [employees, setEmployees] = useState(
     data.map((employee, index) => ({ ...employee, key: index + 1 }))
   );

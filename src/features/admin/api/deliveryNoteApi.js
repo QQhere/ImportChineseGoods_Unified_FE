@@ -31,4 +31,9 @@ export const deliveryApi = {
     const apiUrl = `/delivery/export/${id}`;
     return axios.patch(apiUrl);
   },
+
+  payDelivery: (id, data) => {
+    const apiUrl = `/delivery/pay/${id}`;
+    return axios.patch(apiUrl, data);
+  },
 };

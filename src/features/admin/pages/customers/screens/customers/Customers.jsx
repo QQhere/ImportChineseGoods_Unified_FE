@@ -1,15 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { customerApi } from '@customer/api/customerApi';
-import {
-  Breadcrumb,
-  Button,
-  Card,
-  Flex,
-  Form,
-  Input,
-  Select,
-  Typography,
-} from 'antd';
+import { Breadcrumb, Button, Card, Flex, Form, Input, Select, Typography } from 'antd';
 import { SearchOutlined, FilterOutlined } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
 import CustomersList from '../../components/CustomerList';
@@ -95,8 +86,15 @@ function Customers() {
       >
         <Form layout="vertical" onFinish={handleFilter} initialValues={filter}>
           <Flex gap="middle" wrap="wrap" align="flex-end">
-            <Form.Item label="Từ khóa" name="search" style={{ marginBottom: 0, flex: 1, minWidth: '300px' }}>
-              <Input placeholder="Nhập tên, số điện thoại, email khách hàng..." prefix={<SearchOutlined />} />
+            <Form.Item
+              label="Từ khóa"
+              name="search"
+              style={{ marginBottom: 0, flex: 1, minWidth: '300px' }}
+            >
+              <Input
+                placeholder="Nhập tên, số điện thoại, email khách hàng..."
+                prefix={<SearchOutlined />}
+              />
             </Form.Item>
             <Form.Item style={{ marginBottom: 0 }}>
               <Button type="primary" htmlType="submit" icon={<FilterOutlined />}>

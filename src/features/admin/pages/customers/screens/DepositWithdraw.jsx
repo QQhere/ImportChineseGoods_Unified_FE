@@ -1,23 +1,9 @@
 import { adminData } from '@admin/api/adminDataApi';
 import { transactionApi } from '@customer/api/transactionApi';
-import { BANK_OPTIONS } from '@shared/constants/bankOption';
-import { formatUnit } from '@shared/utils/formatUnit';
-import {
-  Breadcrumb,
-  Button,
-  Card,
-  Typography,
-  Flex,
-  Form,
-  Input,
-  InputNumber,
-  Select,
-  Table,
-} from 'antd';
-import React, { useEffect, useState, useCallback } from 'react';
+import { Breadcrumb, Button, Card, Typography, Flex, Form, Input, InputNumber, Select } from 'antd';
+import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import TransactionHistory from '../components/TransactionHistory';
-import TextArea from 'antd/es/input/TextArea';
 import usePagination from '@shared/hooks/usePagination';
 import { handleApiError, handleApiSuccess, isSuccessResponse } from '@shared/utils/errorHandler';
 import { getData } from '@shared/utils/responseHelper';
@@ -26,21 +12,9 @@ import { useDebounce } from '@shared/utils/debounce';
 
 const { Title, Text } = Typography;
 
-const formItemLayout = {
-  labelCol: {
-    xs: { span: 24 },
-    sm: { span: 6 },
-  },
-  wrapperCol: {
-    xs: { span: 24 },
-    sm: { span: 14 },
-  },
-};
-
 function DepositWithdraw() {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
-  const [customers, setCustomers] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [options, setOptions] = useState([]);
 
@@ -49,7 +23,8 @@ function DepositWithdraw() {
   const fetchTransactions = useCallback(async () => {
     setLoading(true);
     try {
-      const query = {};
+      // Chỉ lấy giao dịch nạp/rút tiền
+      const query = { category: ['deposit', 'withdraw'] };
       const res = await transactionApi.queryTransaction(
         query,
         pagination.page,
@@ -73,15 +48,6 @@ function DepositWithdraw() {
   useEffect(() => {
     fetchTransactions();
   }, [fetchTransactions]);
-
-  useEffect(() => {
-    setOptions(
-      customers.map((customer) => ({
-        value: customer.id,
-        label: `${customer.id} - ${customer.name}`,
-      }))
-    );
-  }, [customers]);
 
   const handleSubmit = async (values) => {
     setLoading(true);
@@ -176,7 +142,7 @@ function DepositWithdraw() {
 
             <Form.Item
               label="Loại giao dịch"
-              name="type"
+              name="category"
               rules={[{ required: true, message: 'Hãy chọn loại giao dịch!' }]}
               style={{ flex: 1, minWidth: '180px', marginBottom: 'var(--spacing-md)' }}
             >

@@ -1,10 +1,12 @@
 import { customerApi } from '@customer/api/customerApi';
-import { Button, Form, Input, notification, Card, Alert } from 'antd';
+import { Button, Form, Input, Card, Alert } from 'antd';
 import { LockOutlined } from '@ant-design/icons';
 import React from 'react';
+import { useNotification } from '@shared/hooks/useNotification';
 
 function ChangePassword() {
   const [form] = Form.useForm();
+  const { notification } = useNotification();
 
   const handleSubmit = async (values) => {
     const res = await customerApi.changePassword(values);

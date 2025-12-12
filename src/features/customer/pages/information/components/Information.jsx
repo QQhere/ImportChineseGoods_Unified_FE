@@ -1,18 +1,28 @@
-import { PlusOutlined, UserOutlined, PhoneOutlined, MailOutlined, HomeOutlined } from '@ant-design/icons';
+import {
+  PlusOutlined,
+  UserOutlined,
+  PhoneOutlined,
+  MailOutlined,
+  EnvironmentOutlined,
+  HomeOutlined,
+} from '@ant-design/icons';
 import { customerApi } from '@customer/api/customerApi';
 import uploadImageToCloudinary from '@shared/utils/uploadImage';
-import { notification, Form, Input, Button, Upload, Typography, Card, Row, Col } from 'antd';
-import TextArea from 'antd/es/input/TextArea';
+import { Form, Input, Button, Upload, Typography, Card, Row, Col, Select } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
+import { useNotification } from '@shared/hooks/useNotification';
+import { warehouseApi } from '@shared/api/warehouseApi';
 
 const { Text } = Typography;
 
 function Information() {
   const [form] = Form.useForm(); // Tạo đối tượng form
+  const { notification } = useNotification();
   const [information, setInformation] = useState({});
   const [loading, setLoading] = useState(false);
   const [fileList, setFileList] = useState([]);
+  const [warehouses, setWarehouses] = useState([]);
 
   useEffect(() => {
     const fetchInformation = async () => {
@@ -29,7 +39,17 @@ function Information() {
         });
       }
     };
+
+    const fetchWarehouses = async () => {
+      const response = await warehouseApi.getDestinationWarehouses();
+      if (isSuccess(response)) {
+        const data = getData(response);
+        setWarehouses(data?.warehouses || []);
+      }
+    };
+
     fetchInformation();
+    fetchWarehouses();
   }, [form]);
 
   const normFile = (e) => {
@@ -66,6 +86,7 @@ function Information() {
       address: values.address,
       note: values.note,
       avatar: formData.get('image_url') || null,
+      default_warehouse_id: values.default_warehouse_id || null,
     });
     if (isSuccess(res)) {
       notification.success({
@@ -99,7 +120,13 @@ function Information() {
         },
       }}
     >
-      <Form form={form} onFinish={handleSubmit} layout="vertical" size="large" requiredMark="optional">
+      <Form
+        form={form}
+        onFinish={handleSubmit}
+        layout="vertical"
+        size="large"
+        requiredMark="optional"
+      >
         <Row gutter={24}>
           <Col xs={24} md={12}>
             <Form.Item
@@ -112,11 +139,7 @@ function Information() {
           </Col>
 
           <Col xs={24} md={12}>
-            <Form.Item
-              label="Email"
-              name="email"
-              style={{ marginBottom: 'var(--spacing-base)' }}
-            >
+            <Form.Item label="Email" name="email" style={{ marginBottom: 'var(--spacing-base)' }}>
               <Input
                 prefix={<MailOutlined style={{ color: 'var(--color-text-tertiary)' }} />}
                 disabled
@@ -155,16 +178,36 @@ function Information() {
             </Form.Item>
           </Col>
 
-          <Col xs={24}>
+          <Col xs={24} md={12}>
             <Form.Item
               label="Địa chỉ"
               name="address"
               style={{ marginBottom: 'var(--spacing-base)' }}
             >
-              <TextArea
-                rows={3}
+              <Input
+                prefix={<HomeOutlined style={{ color: 'var(--color-text-tertiary)' }} />}
                 placeholder="Nhập địa chỉ"
                 style={{ borderRadius: 'var(--radius-md)' }}
+              />
+            </Form.Item>
+          </Col>
+
+          <Col xs={24} md={12}>
+            <Form.Item
+              label="Kho nhận hàng mặc định"
+              name="default_warehouse_id"
+              style={{ marginBottom: 'var(--spacing-base)' }}
+              tooltip="Kho sẽ được chọn mặc định khi bạn tạo đơn hàng mới"
+            >
+              <Select
+                placeholder="Chọn kho nhận hàng mặc định"
+                allowClear
+                style={{ borderRadius: 'var(--radius-md)' }}
+                suffixIcon={<EnvironmentOutlined style={{ color: 'var(--color-text-tertiary)' }} />}
+                options={warehouses.map((wh) => ({
+                  label: `${wh.name}${wh.address ? ` - ${wh.address}` : ''}`,
+                  value: wh.id,
+                }))}
               />
             </Form.Item>
           </Col>
@@ -224,8 +267,14 @@ function Information() {
                     }}
                     type="button"
                   >
-                    <PlusOutlined style={{ fontSize: 'var(--font-size-lg)', color: 'var(--customer-primary)' }} />
-                    <div style={{ marginTop: 'var(--spacing-sm)', fontSize: 'var(--font-size-sm)' }}>Upload</div>
+                    <PlusOutlined
+                      style={{ fontSize: 'var(--font-size-lg)', color: 'var(--customer-primary)' }}
+                    />
+                    <div
+                      style={{ marginTop: 'var(--spacing-sm)', fontSize: 'var(--font-size-sm)' }}
+                    >
+                      Upload
+                    </div>
                   </button>
                 )}
               </Upload>

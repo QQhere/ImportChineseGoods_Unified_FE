@@ -32,6 +32,8 @@ export default defineConfig({
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
           // Ant Design UI library
           'antd-vendor': ['antd', '@ant-design/icons'],
+          // Charts library (heavy, separate chunk for lazy loading)
+          'charts-vendor': ['@ant-design/charts'],
           // Utilities
           'utils-vendor': ['axios', 'moment', 'dompurify'],
         },

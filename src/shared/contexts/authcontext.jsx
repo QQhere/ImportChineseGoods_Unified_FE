@@ -1,5 +1,4 @@
 import { createContext, useState, useEffect } from 'react';
-import { notification } from 'antd';
 import { parametersApi } from '@shared/api/parameterApi';
 import { customerApi } from '@customer/api/customerApi';
 import { employeeApi } from '@admin/api/employeeApi';
@@ -87,20 +86,11 @@ export const AuthWrapper = (props) => {
             const data = getData(res);
             setApplicableRate(data?.parameter?.value || 'Đang tải...');
           } else {
-            notification.error({
-              message: 'Lấy thông tin tỷ giá thất bại',
-              description: res?.message || 'error',
-            });
+            console.error('Lấy thông tin tỷ giá thất bại:', res?.message || 'error');
           }
         })
         .catch((err) => {
-          if (import.meta.env.DEV) {
-            console.error('Error fetching exchange rate:', err);
-          }
-          notification.error({
-            message: 'Lấy thông tin tỷ giá thất bại',
-            description: err?.message || 'error',
-          });
+          console.error('Error fetching exchange rate:', err);
         });
     }
   }, [auth.isAuthenticated, auth.userType]);

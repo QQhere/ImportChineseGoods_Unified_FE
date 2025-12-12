@@ -14,7 +14,7 @@ const LoadingFallback = () => (
       width: '100%',
     }}
   >
-    <Spin size="large" tip="Đang tải..." />
+    <Spin size="large" />
   </div>
 );
 
@@ -48,6 +48,8 @@ const Withdraws = lazy(() => import('@customer/pages/payment/Withdraws'));
 const Transactions = lazy(() => import('@customer/pages/payment/Transactions'));
 const CustomerComplaintsPage = lazy(() => import('@customer/pages/complaints/ComplaintPage'));
 const CustomerInfoPage = lazy(() => import('@customer/pages/information/InfoPage'));
+const CustomerReturnsPage = lazy(() => import('@customer/pages/returns/screens/Returns'));
+const CustomerReturnDetailPage = lazy(() => import('@customer/pages/returns/screens/ReturnDetail'));
 
 // Admin pages
 const AdminHome = lazy(() => import('@admin/pages/overview/Home'));
@@ -65,6 +67,10 @@ const WarehouseTQPage = lazy(() => import('@admin/pages/warehouseTQ/WarehouseTQP
 const WarehouseVNPage = lazy(() => import('@admin/pages/warehouseVN/WarehouseVNPage'));
 const WarehousePage = lazy(() => import('@admin/pages/warehouses/WarehousePage'));
 const StatisticsPage = lazy(() => import('@admin/pages/statistics/StatisticsPage'));
+const CashbookStatistics = lazy(() => import('@admin/pages/statistics/screens/CashbookStatistics'));
+const AdminReturnsPage = lazy(() => import('@admin/pages/returns/screens/Returns'));
+const AdminCreateReturnPage = lazy(() => import('@admin/pages/returns/screens/CreateReturn'));
+const AdminReturnDetailPage = lazy(() => import('@admin/pages/returns/screens/ReturnDetail'));
 
 // =================================================================
 
@@ -194,6 +200,22 @@ const router = createBrowserRouter([
         ),
       },
       {
+        path: 'returns',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <CustomerReturnsPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'returns/:id',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <CustomerReturnDetailPage />
+          </Suspense>
+        ),
+      },
+      {
         path: 'information/*',
         element: (
           <Suspense fallback={<LoadingFallback />}>
@@ -278,6 +300,36 @@ const router = createBrowserRouter([
         ),
       },
       {
+        path: 'returns',
+        element: (
+          <RoleBasedRoute allowedRoles={['quan_ly', 'admin', 'ke_toan', 'quan_ly_don']}>
+            <Suspense fallback={<LoadingFallback />}>
+              <AdminReturnsPage />
+            </Suspense>
+          </RoleBasedRoute>
+        ),
+      },
+      {
+        path: 'returns/create',
+        element: (
+          <RoleBasedRoute allowedRoles={['quan_ly', 'admin', 'ke_toan', 'quan_ly_don']}>
+            <Suspense fallback={<LoadingFallback />}>
+              <AdminCreateReturnPage />
+            </Suspense>
+          </RoleBasedRoute>
+        ),
+      },
+      {
+        path: 'returns/:id',
+        element: (
+          <RoleBasedRoute allowedRoles={['quan_ly', 'admin', 'ke_toan', 'quan_ly_don']}>
+            <Suspense fallback={<LoadingFallback />}>
+              <AdminReturnDetailPage />
+            </Suspense>
+          </RoleBasedRoute>
+        ),
+      },
+      {
         path: 'information/*',
         element: (
           <Suspense fallback={<LoadingFallback />}>
@@ -357,6 +409,16 @@ const router = createBrowserRouter([
           <RoleBasedRoute allowedRoles={['quan_ly', 'admin']}>
             <Suspense fallback={<LoadingFallback />}>
               <StatisticsPage />
+            </Suspense>
+          </RoleBasedRoute>
+        ),
+      },
+      {
+        path: 'cashbook',
+        element: (
+          <RoleBasedRoute allowedRoles={['quan_ly', 'admin']}>
+            <Suspense fallback={<LoadingFallback />}>
+              <CashbookStatistics />
             </Suspense>
           </RoleBasedRoute>
         ),

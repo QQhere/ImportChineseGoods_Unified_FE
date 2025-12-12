@@ -1,15 +1,36 @@
 import { orderApi } from '@admin/api/orderApi';
-import { Button, Flex, Form, Input, InputNumber, notification, Select, Card, Typography, Tag, Divider, Space, Spin } from 'antd';
-import { HomeOutlined, SwapOutlined, CheckOutlined, EditOutlined, CloseOutlined } from '@ant-design/icons';
+import {
+  Button,
+  Flex,
+  Form,
+  Input,
+  InputNumber,
+  Select,
+  Card,
+  Typography,
+  Tag,
+  Divider,
+  Space,
+  Spin,
+} from 'antd';
+import {
+  HomeOutlined,
+  SwapOutlined,
+  CheckOutlined,
+  EditOutlined,
+  CloseOutlined,
+} from '@ant-design/icons';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useWarehouse } from '@admin/contexts/WarehouseContext';
+import { useNotification } from '@shared/hooks/useNotification';
 
 const { Text } = Typography;
 
 export default function OrderManagement({ data, locked }) {
   const [form] = Form.useForm();
   const navigate = useNavigate();
+  const { notification } = useNotification();
   const [loading, setLoading] = useState(false);
   const [warehouseLoading, setWarehouseLoading] = useState(false);
   const [isEditingWarehouse, setIsEditingWarehouse] = useState(false);
@@ -173,7 +194,13 @@ export default function OrderManagement({ data, locked }) {
   };
 
   return (
-    <Form form={form} layout="vertical" style={{ width: '100%' }} onFinish={handleUpdate} disabled={locked}>
+    <Form
+      form={form}
+      layout="vertical"
+      style={{ width: '100%' }}
+      onFinish={handleUpdate}
+      disabled={locked}
+    >
       {canUpdateWarehouse && (
         <>
           <Card
@@ -185,7 +212,11 @@ export default function OrderManagement({ data, locked }) {
               background: 'linear-gradient(135deg, #fff7e6 0%, #fff 100%)',
             }}
           >
-            <Flex justify="space-between" align="center" style={{ marginBottom: 'var(--spacing-sm)' }}>
+            <Flex
+              justify="space-between"
+              align="center"
+              style={{ marginBottom: 'var(--spacing-sm)' }}
+            >
               <Space>
                 <HomeOutlined style={{ color: '#fa8c16', fontSize: 16 }} />
                 <Text strong style={{ color: '#d46b08' }}>
@@ -219,7 +250,11 @@ export default function OrderManagement({ data, locked }) {
                     style={{ width: '100%' }}
                   />
                   <Flex gap="var(--spacing-xs)" justify="flex-end">
-                    <Button size="small" icon={<CloseOutlined />} onClick={handleCancelEditWarehouse}>
+                    <Button
+                      size="small"
+                      icon={<CloseOutlined />}
+                      onClick={handleCancelEditWarehouse}
+                    >
                       Hủy
                     </Button>
                     <Button
@@ -370,7 +405,11 @@ export default function OrderManagement({ data, locked }) {
 
       {showAdditionalFields && (
         <>
-          <Form.Item label="Tiền hàng (¥)" name="commodity_money" style={{ marginBottom: 'var(--spacing-md)' }}>
+          <Form.Item
+            label="Tiền hàng (¥)"
+            name="commodity_money"
+            style={{ marginBottom: 'var(--spacing-md)' }}
+          >
             <InputNumber style={{ width: '100%' }} disabled />
           </Form.Item>
           <Form.Item
@@ -391,7 +430,11 @@ export default function OrderManagement({ data, locked }) {
             <InputNumber style={{ width: '100%' }} min={0} />
           </Form.Item>
 
-          <Form.Item label="Tiền thương lượng (¥)" name="negotiable_money" style={{ marginBottom: 'var(--spacing-md)' }}>
+          <Form.Item
+            label="Tiền thương lượng (¥)"
+            name="negotiable_money"
+            style={{ marginBottom: 'var(--spacing-md)' }}
+          >
             <InputNumber style={{ width: '100%' }} disabled />
           </Form.Item>
         </>

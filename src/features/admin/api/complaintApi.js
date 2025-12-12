@@ -30,4 +30,22 @@ export const complaintApi = {
     const apiUrl = `/complaint/confirm/${id}`;
     return axios.patch(apiUrl);
   },
+
+  // Admin: Complete complaint
+  completeComplaint: (id, data) => {
+    const apiUrl = `/complaint/complete/${id}`;
+    return axios.patch(apiUrl, data);
+  },
+
+  // Get complaints by order ID
+  getComplaintsByOrderId: (orderId) => {
+    const apiUrl = `/complaint/order/${orderId}`;
+    return axios.get(apiUrl);
+  },
+
+  // Get complaints by consignment ID
+  getComplaintsByConsignmentId: (consignmentId) => {
+    const apiUrl = `/complaint/consignment/${consignmentId}`;
+    return axios.get(apiUrl);
+  },
 };

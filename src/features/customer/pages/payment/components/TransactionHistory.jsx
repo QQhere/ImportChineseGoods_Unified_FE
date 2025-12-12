@@ -2,11 +2,13 @@ import { transactionApi } from '@customer/api/transactionApi';
 import statusTagMapping from '@shared/components/ui/Tag';
 import formatDate from '@shared/utils/formatDate';
 import { formatUnit } from '@shared/utils/formatUnit';
-import { Button, Table, notification } from 'antd';
+import { Button, Table } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { isSuccess } from '@shared/utils/responseHelper';
+import { useNotification } from '@shared/hooks/useNotification';
 
 const TransactionHistory = ({ data, total, loading, page, pageSize, onPageChange }) => {
+  const { notification } = useNotification();
   const [transations, setTransactions] = useState(
     data.map((transation, index) => ({ ...transation, key: index + 1 }))
   );

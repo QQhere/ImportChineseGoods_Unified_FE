@@ -14,7 +14,6 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import dayjs from 'dayjs';
 import OrdersList from '../components/OrderList';
-import { employeeApi } from '@admin/api/employeeApi';
 import { statisticsApi } from '@admin/api/statisticApi';
 import { formatUnit } from '@shared/utils/formatUnit';
 import usePagination from '@shared/hooks/usePagination';
@@ -22,16 +21,15 @@ import useFilterQuery from '@shared/hooks/useFilterQuery';
 import { handleApiError, isSuccessResponse } from '@shared/utils/errorHandler';
 import { getData } from '@shared/utils/responseHelper';
 import { BUSINESS_RULES } from '@shared/constants/businessRules';
-import { useDebounce } from '@shared/utils/debounce';
 
 const { RangePicker } = DatePicker;
 const { Title, Text } = Typography;
 
 function ProfitStatistics() {
   const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [statisticsLoading, setStatisticsLoading] = useState(true);
+  const [ordersLoading, setOrdersLoading] = useState(true);
   const [data, setData] = useState({});
-  const [optionEmployees, setOptionEmployees] = useState([]);
 
   const pagination = usePagination(BUSINESS_RULES.PAGINATION.DEFAULT_PAGE_SIZE);
   const {
@@ -41,7 +39,6 @@ function ProfitStatistics() {
   } = useFilterQuery({
     type: 'all',
     dateRange: [dayjs().add(-30, 'd'), dayjs()],
-    employee: 'all',
   });
 
   const optionOrders = [
@@ -83,79 +80,55 @@ function ProfitStatistics() {
     pagination.resetToFirstPage();
   };
 
-  const searchEmployees = async (value) => {
-    try {
-      const response = await employeeApi.searchEmployee({ search: value }, 1, 10);
-      if (isSuccessResponse(response)) {
-        const data = getData(response);
-        const employees = (data?.employees?.rows || []).map((employee) => ({
-          label: employee.name,
-          value: employee.id,
-        }));
-
-        setOptionEmployees([
-          {
-            label: 'Tất cả nhân viên',
-            value: 'all',
-          },
-          ...employees,
-        ]);
-      } else {
-        handleApiError(response, 'Lỗi khi tìm kiếm nhân viên');
-      }
-    } catch (error) {
-      handleApiError(error, 'Lỗi kết nối');
-    }
-  };
-
-  const handleSearchEmployees = useDebounce(searchEmployees, BUSINESS_RULES.SEARCH.DEBOUNCE_DELAY);
-
+  // Fetch statistics - chỉ phụ thuộc vào query (filter), không phụ thuộc pagination
   const fetchStatistics = useCallback(async () => {
-    setLoading(true);
+    setStatisticsLoading(true);
     try {
-      const response = await statisticsApi.profit(query, pagination.page, pagination.pageSize);
+      const response = await statisticsApi.profit(query, 1, 1); // Chỉ cần lấy tổng, không cần pagination
       if (isSuccessResponse(response)) {
-        const data = getData(response);
-        setData(data?.statistics || {});
-        pagination.setTotal(data?.statistics?.count || 0);
+        const responseData = getData(response);
+        setData(responseData?.statistics || {});
+        pagination.setTotal(responseData?.statistics?.count || 0);
       } else {
         handleApiError(response, 'Lỗi khi lấy dữ liệu thống kê lợi nhuận');
       }
     } catch (error) {
       handleApiError(error, 'Lỗi kết nối');
     } finally {
-      setLoading(false);
+      setStatisticsLoading(false);
     }
-  }, [query, pagination.page, pagination.pageSize]);
+  }, [query]);
 
+  // Fetch orders - phụ thuộc vào cả query và pagination
   const fetchOrders = useCallback(async () => {
-    setLoading(true);
+    setOrdersLoading(true);
     try {
       const response = await statisticsApi.order(query, pagination.page, pagination.pageSize);
       if (isSuccessResponse(response)) {
-        const data = getData(response);
-        setOrders(data?.data || []);
+        const responseData = getData(response);
+        setOrders(responseData?.data || []);
+        if (responseData?.count !== undefined) {
+          pagination.setTotal(responseData.count);
+        }
       } else {
         handleApiError(response, 'Lỗi khi lấy dữ liệu đơn hàng');
       }
     } catch (error) {
       handleApiError(error, 'Lỗi kết nối');
     } finally {
-      setLoading(false);
+      setOrdersLoading(false);
     }
   }, [query, pagination.page, pagination.pageSize]);
 
+  // Fetch statistics khi filter thay đổi
   useEffect(() => {
     fetchStatistics();
   }, [fetchStatistics]);
 
+  // Fetch orders khi filter hoặc pagination thay đổi
   useEffect(() => {
     fetchOrders();
   }, [fetchOrders]);
-
-  useEffect(() => {
-    handleSearchEmployees('');
-  }, []);
 
   return (
     <div>
@@ -190,22 +163,19 @@ function ProfitStatistics() {
       >
         <Form layout="vertical" onFinish={handleFilter} initialValues={filter}>
           <Flex gap="middle" wrap="wrap" align="flex-end">
-            <Form.Item label="Phân loại" name="type" style={{ marginBottom: 0, flex: '1 1 200px', minWidth: '200px' }}>
+            <Form.Item
+              label="Phân loại"
+              name="type"
+              style={{ marginBottom: 0, flex: '1 1 200px', minWidth: '200px' }}
+            >
               <Select options={optionOrders} placeholder="Chọn loại đơn hàng" />
             </Form.Item>
 
-            <Form.Item label="Nhân viên" name="employee" style={{ marginBottom: 0, flex: '1 1 200px', minWidth: '200px' }}>
-              <Select
-                showSearch
-                placeholder="Tìm kiếm nhân viên"
-                filterOption={false}
-                onSearch={handleSearchEmployees}
-                options={optionEmployees}
-                allowClear
-              />
-            </Form.Item>
-
-            <Form.Item label="Thời gian" name="dateRange" style={{ marginBottom: 0, flex: '1 1 300px', minWidth: '300px' }}>
+            <Form.Item
+              label="Thời gian"
+              name="dateRange"
+              style={{ marginBottom: 0, flex: '1 1 300px', minWidth: '300px' }}
+            >
               <RangePicker allowClear={false} presets={rangePresets} style={{ width: '100%' }} />
             </Form.Item>
 
@@ -220,9 +190,9 @@ function ProfitStatistics() {
 
       <Flex gap="var(--spacing-md)" wrap="wrap" style={{ marginBottom: 'var(--spacing-lg)' }}>
         <Card
-          loading={loading}
+          loading={statisticsLoading}
           style={{
-            flex: '1 1 calc(20% - var(--spacing-md))',
+            flex: '1 1 calc(25% - var(--spacing-md))',
             minWidth: '200px',
             borderRadius: 'var(--radius-lg)',
             boxShadow: 'var(--shadow-card)',
@@ -238,9 +208,9 @@ function ProfitStatistics() {
         </Card>
 
         <Card
-          loading={loading}
+          loading={statisticsLoading}
           style={{
-            flex: '1 1 calc(20% - var(--spacing-md))',
+            flex: '1 1 calc(25% - var(--spacing-md))',
             minWidth: '200px',
             borderRadius: 'var(--radius-lg)',
             boxShadow: 'var(--shadow-card)',
@@ -257,9 +227,9 @@ function ProfitStatistics() {
         </Card>
 
         <Card
-          loading={loading}
+          loading={statisticsLoading}
           style={{
-            flex: '1 1 calc(20% - var(--spacing-md))',
+            flex: '1 1 calc(25% - var(--spacing-md))',
             minWidth: '200px',
             borderRadius: 'var(--radius-lg)',
             boxShadow: 'var(--shadow-card)',
@@ -268,39 +238,20 @@ function ProfitStatistics() {
           }}
         >
           <Statistic
-            title="Tổng tiền hàng"
-            value={data.totalCommodityMoneyVN || 0}
+            title="Thanh toán thực"
+            value={data.totalActualPaymentVN || 0}
             formatter={(value) => formatUnit.moneyVN(value)}
             valueStyle={{ color: 'var(--color-info)', fontWeight: 'var(--font-weight-bold)' }}
           />
           <Text type="secondary" style={{ fontSize: 'var(--font-size-sm)' }}>
-            ({formatUnit.moneyTQ(data.totalCommodityMoneyTQ || 0)})
+            ({formatUnit.moneyTQ(data.totalActualPaymentTQ || 0)})
           </Text>
         </Card>
 
         <Card
-          loading={loading}
+          loading={statisticsLoading}
           style={{
-            flex: '1 1 calc(20% - var(--spacing-md))',
-            minWidth: '200px',
-            borderRadius: 'var(--radius-lg)',
-            boxShadow: 'var(--shadow-card)',
-            border: 'none',
-            borderLeft: '4px solid var(--color-warning)',
-          }}
-        >
-          <Statistic
-            title="Tổng tiền vận chuyển"
-            value={data.totalShippingFee || 0}
-            formatter={(value) => formatUnit.moneyVN(value)}
-            valueStyle={{ color: 'var(--color-warning)', fontWeight: 'var(--font-weight-bold)' }}
-          />
-        </Card>
-
-        <Card
-          loading={loading}
-          style={{
-            flex: '1 1 calc(20% - var(--spacing-md))',
+            flex: '1 1 calc(25% - var(--spacing-md))',
             minWidth: '200px',
             borderRadius: 'var(--radius-lg)',
             boxShadow: 'var(--shadow-card)',
@@ -329,36 +280,37 @@ function ProfitStatistics() {
           },
         }}
       >
-        <Flex justify="space-between" align="center" style={{ marginBottom: 'var(--spacing-md)' }}>
-          <Text type="secondary">
-            Hiển thị {pagination.startResult} - {pagination.endResult} trong tổng{' '}
-            <Text strong>{pagination.total}</Text> kết quả
-          </Text>
-
-          <Flex gap="small" align="center">
-            <Text type="secondary">Hiển thị:</Text>
-            <Select
-              value={pagination.pageSize.toString()}
-              style={{ width: 120 }}
-              onChange={(value) => {
-                pagination.setPageSize(parseInt(value));
-                pagination.resetToFirstPage();
-              }}
-              options={BUSINESS_RULES.PAGINATION.PAGE_SIZE_OPTIONS.map((size) => ({
-                value: size.toString(),
-                label: `${size} / trang`,
-              }))}
-            />
-          </Flex>
-        </Flex>
-
         <OrdersList
           data={orders}
           total={pagination.total}
-          loading={loading}
+          loading={ordersLoading}
           page={pagination.page}
           pageSize={pagination.pageSize}
           onPageChange={pagination.handlePageChange}
+          headerExtra={
+            <Flex justify="space-between" align="center" style={{ flex: 1 }}>
+              <Text type="secondary">
+                Hiển thị {pagination.startResult} - {pagination.endResult} trong tổng{' '}
+                <Text strong>{pagination.total}</Text> kết quả
+              </Text>
+
+              <Flex gap="small" align="center">
+                <Text type="secondary">Hiển thị:</Text>
+                <Select
+                  value={pagination.pageSize.toString()}
+                  style={{ width: 120 }}
+                  onChange={(value) => {
+                    pagination.setPageSize(parseInt(value));
+                    pagination.resetToFirstPage();
+                  }}
+                  options={BUSINESS_RULES.PAGINATION.PAGE_SIZE_OPTIONS.map((size) => ({
+                    value: size.toString(),
+                    label: `${size} / trang`,
+                  }))}
+                />
+              </Flex>
+            </Flex>
+          }
         />
       </Card>
     </div>

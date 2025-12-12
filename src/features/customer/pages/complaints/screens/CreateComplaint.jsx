@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Button, Form, Upload, notification, Breadcrumb, Select, Typography, Card, Row, Col } from 'antd';
+import { Button, Form, Upload, Breadcrumb, Select, Typography, Card, Row, Col } from 'antd';
 import { PlusOutlined, WarningOutlined, FileImageOutlined } from '@ant-design/icons';
 import uploadImageToCloudinary from '@shared/utils/uploadImage';
 import { sanitizeInput } from '@shared/utils/sanitize';
@@ -8,11 +8,13 @@ import { complaintApi } from '@customer/api/complaintApi';
 import TextArea from 'antd/es/input/TextArea';
 import { getData } from '@customer/api/getDataApi';
 import { COMPLAINT_OPTIONS } from '@shared/constants/AppResource';
+import { useNotification } from '@shared/hooks/useNotification';
 
 const { Title, Text } = Typography;
 
 const CreateComplaint = () => {
   const [form] = Form.useForm();
+  const { notification } = useNotification();
   const [loading, setLoading] = useState(false);
   const [fileList, setFileList] = useState([]);
   const [dataOrder, setDataOrder] = useState({});
@@ -131,7 +133,9 @@ const CreateComplaint = () => {
       />
 
       <Title level={3} style={{ marginBottom: 'var(--spacing-xl)' }}>
-        <WarningOutlined style={{ marginRight: 'var(--spacing-sm)', color: 'var(--customer-primary)' }} />
+        <WarningOutlined
+          style={{ marginRight: 'var(--spacing-sm)', color: 'var(--customer-primary)' }}
+        />
         Tạo khiếu nại mới
       </Title>
 
@@ -149,7 +153,13 @@ const CreateComplaint = () => {
               },
             }}
           >
-            <Form form={form} onFinish={handleSubmit} layout="vertical" size="large" requiredMark="optional">
+            <Form
+              form={form}
+              onFinish={handleSubmit}
+              layout="vertical"
+              size="large"
+              requiredMark="optional"
+            >
               <Form.Item
                 label="Loại khiếu nại"
                 name="type"
@@ -234,9 +244,16 @@ const CreateComplaint = () => {
                       type="button"
                     >
                       <PlusOutlined
-                        style={{ fontSize: 'var(--font-size-lg)', color: 'var(--customer-primary)' }}
+                        style={{
+                          fontSize: 'var(--font-size-lg)',
+                          color: 'var(--customer-primary)',
+                        }}
                       />
-                      <div style={{ marginTop: 'var(--spacing-sm)', fontSize: 'var(--font-size-sm)' }}>Upload</div>
+                      <div
+                        style={{ marginTop: 'var(--spacing-sm)', fontSize: 'var(--font-size-sm)' }}
+                      >
+                        Upload
+                      </div>
                     </button>
                   )}
                 </Upload>
@@ -280,7 +297,13 @@ const CreateComplaint = () => {
               },
             }}
           >
-            <ul style={{ paddingLeft: 'var(--spacing-lg)', lineHeight: 'var(--line-height-relaxed)', margin: 0 }}>
+            <ul
+              style={{
+                paddingLeft: 'var(--spacing-lg)',
+                lineHeight: 'var(--line-height-relaxed)',
+                margin: 0,
+              }}
+            >
               <li>Chọn đúng loại khiếu nại để được xử lý nhanh chóng</li>
               <li>Chọn chính xác đơn hàng hoặc đơn ký gửi cần khiếu nại</li>
               <li>Mô tả chi tiết và rõ ràng vấn đề bạn gặp phải</li>

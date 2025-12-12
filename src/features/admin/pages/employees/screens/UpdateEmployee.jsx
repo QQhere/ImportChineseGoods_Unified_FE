@@ -1,14 +1,16 @@
 import { employeeApi } from '@admin/api/employeeApi';
 import FormEmployee from '@admin/components/FormEmployee';
-import { Breadcrumb, notification, Card, Typography } from 'antd';
+import { Breadcrumb, Card, Typography } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
+import { useNotification } from '@shared/hooks/useNotification';
 
 const { Title } = Typography;
 
 function UpdateEmployee() {
   const { employee_id } = useParams();
+  const { notification } = useNotification();
   const [employee, setEmployee] = useState({});
   const [loading, setLoading] = useState(false);
 

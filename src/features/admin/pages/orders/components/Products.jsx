@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Button, Typography, InputNumber, Table, Input, Image, notification } from 'antd';
+import { Button, Typography, InputNumber, Table, Input, Image } from 'antd';
 import { formatUnit } from '@shared/utils/formatUnit';
 import { productApi } from '@customer/api/productApi';
 import { useNavigate } from 'react-router-dom';
+import { useNotification } from '@shared/hooks/useNotification';
 const { Link } = Typography;
 
 const Products = ({ data, applicable_rate, locked }) => {
   const navigate = useNavigate();
+  const { notification } = useNotification();
   const [products, setProducts] = useState(
     data.map((product) => ({ ...product, key: product.id }))
   );

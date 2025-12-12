@@ -82,6 +82,11 @@ const SiderWeb = () => {
           icon: <DesktopOutlined />,
           label: <Link to="/admin/complaints">Khiếu nại</Link>,
         },
+        !isWarehouse && {
+          key: 'returns',
+          icon: <FileOutlined />,
+          label: <Link to="/admin/returns">Đơn trả hàng</Link>,
+        },
         isOrder && {
           key: 'statistics',
           icon: <FileOutlined />,
@@ -105,6 +110,11 @@ const SiderWeb = () => {
               label: <Link to="/admin/statistics/profit">Thống kê lợi nhuận</Link>,
             },
           ],
+        },
+        isAdmin && {
+          key: 'cashbook',
+          icon: <FileOutlined />,
+          label: <Link to="/admin/cashbook">Sổ quỹ</Link>,
         },
       ].filter(Boolean), // Loại bỏ các mục null/undefined
     },
@@ -199,12 +209,7 @@ const SiderWeb = () => {
   ].filter(Boolean);
 
   return (
-    <Sider
-      className="layouSider"
-      collapsible
-      width={250}
-      theme="light"
-    >
+    <Sider className="layouSider" collapsible width={250} theme="light">
       <Menu
         selectedKeys={[currentPath]}
         mode="inline"

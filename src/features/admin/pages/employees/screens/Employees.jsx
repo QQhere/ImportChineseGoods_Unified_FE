@@ -1,15 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { employeeApi } from '@admin/api/employeeApi';
-import {
-  Breadcrumb,
-  Button,
-  Card,
-  Flex,
-  Form,
-  Input,
-  Select,
-  Typography,
-} from 'antd';
+import { Breadcrumb, Button, Card, Flex, Form, Input, Select, Typography } from 'antd';
 import { SearchOutlined, FilterOutlined } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
 import EmployeeList from '../components/EmployeeList';
@@ -99,8 +90,15 @@ function Employees() {
       >
         <Form layout="vertical" onFinish={handleFilter} initialValues={filter}>
           <Flex gap="middle" wrap="wrap" align="flex-end">
-            <Form.Item label="Từ khóa" name="search" style={{ marginBottom: 0, flex: 1, minWidth: '300px' }}>
-              <Input placeholder="Nhập tên, email, số điện thoại nhân viên..." prefix={<SearchOutlined />} />
+            <Form.Item
+              label="Từ khóa"
+              name="search"
+              style={{ marginBottom: 0, flex: 1, minWidth: '300px' }}
+            >
+              <Input
+                placeholder="Nhập tên, email, số điện thoại nhân viên..."
+                prefix={<SearchOutlined />}
+              />
             </Form.Item>
             <Form.Item style={{ marginBottom: 0 }}>
               <Button type="primary" htmlType="submit" icon={<FilterOutlined />}>

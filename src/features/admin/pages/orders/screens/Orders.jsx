@@ -35,8 +35,9 @@ function Orders() {
     { label: 'Đang đặt hàng', value: 'ordering' },
     { label: 'Đã đặt hàng', value: 'ordered' },
     { label: 'Shop gửi hàng', value: 'shop_shipping' },
-    { label: 'Kho Trung Quốc nhận', value: 'china_warehouse_received' },
-    { label: 'Kho Việt Nam nhận', value: 'vietnam_warehouse_received' },
+    { label: 'Kho TQ nhận', value: 'source_warehouse_received' },
+    { label: 'Đang trung chuyển', value: 'in_transit' },
+    { label: 'Kho VN nhận', value: 'destination_warehouse_received' },
     { label: 'Chờ xuất kho', value: 'waiting_export' },
     { label: 'Đã xuất kho', value: 'exported' },
     { label: 'Đã hủy', value: 'cancelled' },
@@ -105,13 +106,25 @@ function Orders() {
       >
         <Form layout="vertical" onFinish={handleFilter} initialValues={filter}>
           <Flex gap="middle" wrap="wrap" align="flex-end">
-            <Form.Item label="Trạng thái" name="status" style={{ marginBottom: 0, minWidth: '200px' }}>
+            <Form.Item
+              label="Trạng thái"
+              name="status"
+              style={{ marginBottom: 0, minWidth: '200px' }}
+            >
               <Select options={options} placeholder="Chọn trạng thái" />
             </Form.Item>
-            <Form.Item label="Thời gian" name="dateRange" style={{ marginBottom: 0, minWidth: '300px' }}>
+            <Form.Item
+              label="Thời gian"
+              name="dateRange"
+              style={{ marginBottom: 0, minWidth: '300px' }}
+            >
               <RangePicker allowClear={false} presets={rangePresets} style={{ width: '100%' }} />
             </Form.Item>
-            <Form.Item label="Từ khóa" name="search" style={{ marginBottom: 0, flex: 1, minWidth: '250px' }}>
+            <Form.Item
+              label="Từ khóa"
+              name="search"
+              style={{ marginBottom: 0, flex: 1, minWidth: '250px' }}
+            >
               <Input placeholder="Nhập mã đơn, tên khách hàng..." prefix={<SearchOutlined />} />
             </Form.Item>
             <Form.Item style={{ marginBottom: 0 }}>
@@ -135,29 +148,6 @@ function Orders() {
           },
         }}
       >
-        <Flex justify="space-between" align="center" style={{ marginBottom: 'var(--spacing-md)' }}>
-          <Text type="secondary">
-            Hiển thị {pagination.startResult} - {pagination.endResult} trong tổng{' '}
-            <Text strong>{pagination.total}</Text> kết quả
-          </Text>
-
-          <Flex gap="small" align="center">
-            <Text type="secondary">Hiển thị:</Text>
-            <Select
-              value={pagination.pageSize.toString()}
-              style={{ width: 120 }}
-              onChange={(value) => {
-                pagination.setPageSize(parseInt(value));
-                pagination.resetToFirstPage();
-              }}
-              options={BUSINESS_RULES.PAGINATION.PAGE_SIZE_OPTIONS.map((size) => ({
-                value: size.toString(),
-                label: `${size} / trang`,
-              }))}
-            />
-          </Flex>
-        </Flex>
-
         <OrdersList
           data={orders}
           total={pagination.total}
@@ -165,6 +155,30 @@ function Orders() {
           page={pagination.page}
           pageSize={pagination.pageSize}
           onPageChange={pagination.handlePageChange}
+          headerExtra={
+            <Flex justify="space-between" align="center" style={{ flex: 1 }}>
+              <Text type="secondary">
+                Hiển thị {pagination.startResult} - {pagination.endResult} trong tổng{' '}
+                <Text strong>{pagination.total}</Text> kết quả
+              </Text>
+
+              <Flex gap="small" align="center">
+                <Text type="secondary">Hiển thị:</Text>
+                <Select
+                  value={pagination.pageSize.toString()}
+                  style={{ width: 120 }}
+                  onChange={(value) => {
+                    pagination.setPageSize(parseInt(value));
+                    pagination.resetToFirstPage();
+                  }}
+                  options={BUSINESS_RULES.PAGINATION.PAGE_SIZE_OPTIONS.map((size) => ({
+                    value: size.toString(),
+                    label: `${size} / trang`,
+                  }))}
+                />
+              </Flex>
+            </Flex>
+          }
         />
       </Card>
     </div>

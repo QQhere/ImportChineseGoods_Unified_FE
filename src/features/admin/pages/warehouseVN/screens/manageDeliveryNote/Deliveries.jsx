@@ -1,14 +1,4 @@
-import {
-  Breadcrumb,
-  Flex,
-  Form,
-  Input,
-  DatePicker,
-  Select,
-  Button,
-  Card,
-  Typography,
-} from 'antd';
+import { Breadcrumb, Flex, Form, Input, DatePicker, Select, Button, Card, Typography } from 'antd';
 import { FilterOutlined, SearchOutlined, EnvironmentOutlined } from '@ant-design/icons';
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
@@ -96,7 +86,11 @@ function Deliveries() {
         ...query,
         current_warehouse_id: selectedVietnamWarehouse.id,
       };
-      const response = await deliveryApi.queryDelivery(queryWithWarehouse, pagination.page, pagination.pageSize);
+      const response = await deliveryApi.queryDelivery(
+        queryWithWarehouse,
+        pagination.page,
+        pagination.pageSize
+      );
       if (isSuccessResponse(response)) {
         const data = getData(response);
         setOrders(data?.deliveryNotes?.rows || []);
@@ -154,15 +148,27 @@ function Deliveries() {
       >
         <Form layout="vertical" onFinish={handleFilter} initialValues={filter}>
           <Flex gap="middle" wrap="wrap" align="flex-end">
-            <Form.Item label="Trạng thái" name="status" style={{ marginBottom: 0, minWidth: '200px' }}>
+            <Form.Item
+              label="Trạng thái"
+              name="status"
+              style={{ marginBottom: 0, minWidth: '200px' }}
+            >
               <Select options={options} placeholder="Chọn trạng thái" />
             </Form.Item>
 
-            <Form.Item label="Thời gian" name="dateRange" style={{ marginBottom: 0, minWidth: '300px' }}>
+            <Form.Item
+              label="Thời gian"
+              name="dateRange"
+              style={{ marginBottom: 0, minWidth: '300px' }}
+            >
               <RangePicker allowClear={false} presets={rangePresets} style={{ width: '100%' }} />
             </Form.Item>
 
-            <Form.Item label="Từ khóa" name="search" style={{ marginBottom: 0, flex: 1, minWidth: '300px' }}>
+            <Form.Item
+              label="Từ khóa"
+              name="search"
+              style={{ marginBottom: 0, flex: 1, minWidth: '300px' }}
+            >
               <Input placeholder="Nhập mã phiếu xuất kho..." prefix={<SearchOutlined />} />
             </Form.Item>
 

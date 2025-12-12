@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { Table, Button, Typography, Image, Space, Flex, notification, Modal } from 'antd';
+import { Table, Button, Typography, Image, Space, Flex, Modal, Tag } from 'antd';
 import statusTagMapping from '@shared/components/ui/Tag';
 import { useNavigate } from 'react-router-dom';
 import { formatUnit } from '@shared/utils/formatUnit';
 import { orderApi } from '@customer/api/orderApi';
 import { isSuccess } from '@shared/utils/responseHelper';
-const { Text, Link } = Typography;
+import { useNotification } from '@shared/hooks/useNotification';
+const { Text } = Typography;
 
 const OrdersList = ({ data, total, loading, page, pageSize, onPageChange }) => {
   const navigate = useNavigate();
+  const { notification } = useNotification();
   const [orders, setOrders] = useState(data.map((order, index) => ({ ...order, key: index + 1 })));
   useEffect(() => {
     setOrders(data.map((order, index) => ({ ...order, key: index + 1 })));
@@ -95,6 +97,16 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange }) => {
         const StatusTag = statusTagMapping[status];
         return StatusTag ? <StatusTag /> : null;
       },
+    },
+    {
+      title: 'Thanh toán',
+      dataIndex: 'payment_status',
+      align: 'center',
+      render: (payment_status) => {
+        const PaymentStatusTag = statusTagMapping[payment_status];
+        return PaymentStatusTag ? <PaymentStatusTag /> : <Tag color="default">-</Tag>;
+      },
+      width: 140,
     },
     {
       title: 'Thao tác',

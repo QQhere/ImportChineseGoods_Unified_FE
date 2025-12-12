@@ -1,9 +1,11 @@
 import { employeeApi } from '@admin/api/employeeApi';
-import { Button, Form, Input, notification, Card, Flex } from 'antd';
+import { Button, Form, Input, Card, Flex } from 'antd';
 import React from 'react';
+import { useNotification } from '@shared/hooks/useNotification';
 
 function ChangePassword() {
   const [form] = Form.useForm();
+  const { notification } = useNotification();
 
   const handleSubmit = async (values) => {
     const res = await employeeApi.changePassword(values);

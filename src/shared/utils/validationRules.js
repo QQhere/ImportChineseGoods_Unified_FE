@@ -62,16 +62,12 @@ export const emailRules = ({ required = true } = {}) => {
     });
   }
 
-  rules.push(
-    {
-      type: 'email',
-      message: MESSAGES.emailInvalid,
-    },
-    {
-      pattern: PATTERNS.email,
-      message: MESSAGES.emailInvalid,
-    }
-  );
+  // Chỉ sử dụng pattern validation thay vì cả type và pattern
+  // để tránh hiện 2 lỗi cùng lúc
+  rules.push({
+    pattern: PATTERNS.email,
+    message: MESSAGES.emailInvalid,
+  });
 
   return rules;
 };
@@ -100,24 +96,23 @@ export const passwordRules = ({
     });
   }
 
+  // Gộp validation min, max, pattern vào 1 rule để tránh hiện nhiều lỗi cùng lúc
   rules.push({
-    min,
-    message: MESSAGES.passwordMin(min),
+    validator: (_, value) => {
+      if (!value) return Promise.resolve();
+
+      if (value.length < min) {
+        return Promise.reject(new Error(MESSAGES.passwordMin(min)));
+      }
+      if (max && value.length > max) {
+        return Promise.reject(new Error(MESSAGES.passwordMax(max)));
+      }
+      if (requirePattern && !PATTERNS.password.test(value)) {
+        return Promise.reject(new Error(MESSAGES.passwordPattern));
+      }
+      return Promise.resolve();
+    },
   });
-
-  if (max) {
-    rules.push({
-      max,
-      message: MESSAGES.passwordMax(max),
-    });
-  }
-
-  if (requirePattern) {
-    rules.push({
-      pattern: PATTERNS.password,
-      message: MESSAGES.passwordPattern,
-    });
-  }
 
   return rules;
 };
@@ -184,20 +179,23 @@ export const nameRules = ({ required = true, min = 2, max = 100 } = {}) => {
     });
   }
 
-  rules.push(
-    {
-      min,
-      message: MESSAGES.min('Họ và tên', min),
+  // Gộp validation min, max, pattern vào 1 rule để tránh hiện nhiều lỗi cùng lúc
+  rules.push({
+    validator: (_, value) => {
+      if (!value) return Promise.resolve();
+
+      if (value.length < min) {
+        return Promise.reject(new Error(MESSAGES.min('Họ và tên', min)));
+      }
+      if (value.length > max) {
+        return Promise.reject(new Error(MESSAGES.max('Họ và tên', max)));
+      }
+      if (!PATTERNS.name.test(value)) {
+        return Promise.reject(new Error(MESSAGES.nameInvalid));
+      }
+      return Promise.resolve();
     },
-    {
-      max,
-      message: MESSAGES.max('Họ và tên', max),
-    },
-    {
-      pattern: PATTERNS.name,
-      message: MESSAGES.nameInvalid,
-    }
-  );
+  });
 
   return rules;
 };
@@ -220,23 +218,23 @@ export const usernameRules = ({ required = true, min = 3, max = 50 } = {}) => {
     });
   }
 
-  rules.push(
-    {
-      min,
-      message: MESSAGES.min('Tên đăng nhập', min),
-    },
-    {
-      pattern: PATTERNS.username,
-      message: MESSAGES.usernameInvalid,
-    }
-  );
+  // Gộp validation min, max, pattern vào 1 rule để tránh hiện nhiều lỗi cùng lúc
+  rules.push({
+    validator: (_, value) => {
+      if (!value) return Promise.resolve();
 
-  if (max) {
-    rules.push({
-      max,
-      message: MESSAGES.max('Tên đăng nhập', max),
-    });
-  }
+      if (value.length < min) {
+        return Promise.reject(new Error(MESSAGES.min('Tên đăng nhập', min)));
+      }
+      if (max && value.length > max) {
+        return Promise.reject(new Error(MESSAGES.max('Tên đăng nhập', max)));
+      }
+      if (!PATTERNS.username.test(value)) {
+        return Promise.reject(new Error(MESSAGES.usernameInvalid));
+      }
+      return Promise.resolve();
+    },
+  });
 
   return rules;
 };

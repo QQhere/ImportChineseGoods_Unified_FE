@@ -3,29 +3,20 @@ import statusTagMapping from '@shared/components/ui/Tag';
 import formatDate from '@shared/utils/formatDate';
 import { formatUnit } from '@shared/utils/formatUnit';
 import TransactionsAll from '../../components/TransactionsAll';
-import {
-  Breadcrumb,
-  Button,
-  DatePicker,
-  Flex,
-  Form,
-  Input,
-  notification,
-  Select,
-  Card,
-  Typography,
-} from 'antd';
+import { Breadcrumb, Button, DatePicker, Flex, Form, Input, Select, Card, Typography } from 'antd';
 import { FilterOutlined, SearchOutlined } from '@ant-design/icons';
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
+import { useNotification } from '@shared/hooks/useNotification';
 
 const { RangePicker } = DatePicker;
 const { Title, Text } = Typography;
 
 function Transactions() {
   const { customer_id } = useParams();
+  const { notification } = useNotification();
   const [transations, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -59,12 +50,16 @@ function Transactions() {
       value: 'shop_shipping',
     },
     {
-      label: 'Kho Trung Quốc nhận',
-      value: 'china_warehouse_received',
+      label: 'Kho TQ nhận',
+      value: 'source_warehouse_received',
     },
     {
-      label: 'Kho Việt Nam nhận',
-      value: 'vietnam_warehouse_received',
+      label: 'Đang trung chuyển',
+      value: 'in_transit',
+    },
+    {
+      label: 'Kho VN nhận',
+      value: 'destination_warehouse_received',
     },
     {
       label: 'Chờ xuất kho',

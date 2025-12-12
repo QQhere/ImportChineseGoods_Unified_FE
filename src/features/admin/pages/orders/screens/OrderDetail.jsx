@@ -3,20 +3,35 @@ import {
   Button,
   Card,
   Flex,
-  notification,
   Popover,
   Space,
   Tag,
   Typography,
   Row,
   Col,
+  Alert,
+  Modal,
+  DatePicker,
+  InputNumber,
+  Table,
+  Empty,
 } from 'antd';
-import { EnvironmentOutlined, HomeOutlined, SendOutlined } from '@ant-design/icons';
-import React, { useEffect, useState } from 'react';
+import {
+  EnvironmentOutlined,
+  HomeOutlined,
+  WarningOutlined,
+  ClockCircleOutlined,
+  DollarOutlined,
+  ExclamationCircleOutlined,
+  EyeOutlined,
+  RollbackOutlined,
+} from '@ant-design/icons';
+import React, { useEffect, useState, useCallback } from 'react';
 const { Text, Paragraph, Title } = Typography;
 
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { orderApi } from '@admin/api/orderApi';
+import { complaintApi } from '@admin/api/complaintApi';
 import { formatUnit } from '@shared/utils/formatUnit';
 import Products from '../components/Products';
 import Histories from '@admin/components/Histories';
@@ -24,17 +39,41 @@ import formatDate from '@shared/utils/formatDate';
 import statusTagMapping from '@shared/components/ui/Tag';
 import OrderManagement from '../components/OrderManagement';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
+import { useNotification } from '@shared/hooks/useNotification';
+import dayjs from 'dayjs';
 
 const OrderDetail = () => {
   const { order_id } = useParams();
+  const navigate = useNavigate();
+  const { notification } = useNotification();
   const [order, setOrder] = useState({});
   const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState([]);
   const [locked, setLocked] = useState(false);
   const [locked1, setLocked1] = useState(false);
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [recordDate, setRecordDate] = useState(dayjs());
+  const [paymentAmount, setPaymentAmount] = useState(0);
+  const [paymentLoading, setPaymentLoading] = useState(false);
+  const [complaints, setComplaints] = useState([]);
+  const [complaintsLoading, setComplaintsLoading] = useState(false);
   const StatusTag = statusTagMapping[order?.status];
   const statusList = ['cancelled', 'exported'];
   const statusList1 = ['waiting_deposit', 'deposited', 'ordering'];
+
+  const fetchComplaints = useCallback(async () => {
+    setComplaintsLoading(true);
+    try {
+      const response = await complaintApi.getComplaintsByOrderId(order_id);
+      if (isSuccess(response)) {
+        setComplaints(getData(response)?.complaints || []);
+      }
+    } catch (error) {
+      console.error('Error fetching complaints:', error);
+    } finally {
+      setComplaintsLoading(false);
+    }
+  }, [order_id]);
 
   useEffect(() => {
     const fetchOrder = async () => {
@@ -55,7 +94,45 @@ const OrderDetail = () => {
     };
     setLoading(true);
     fetchOrder();
-  }, [order_id]);
+    fetchComplaints();
+  }, [order_id, fetchComplaints]);
+
+  const openPaymentModal = () => {
+    setPaymentAmount(Number(order.outstanding_amount) || 0);
+    setRecordDate(dayjs());
+    setPaymentModalOpen(true);
+  };
+
+  const handlePayment = async () => {
+    if (paymentAmount <= 0) {
+      notification.error({ message: 'Số tiền thanh toán phải lớn hơn 0' });
+      return;
+    }
+    if (paymentAmount > Number(order.outstanding_amount)) {
+      notification.error({ message: 'Số tiền thanh toán vượt quá số tiền còn nợ' });
+      return;
+    }
+
+    setPaymentLoading(true);
+    const response = await orderApi.confirmPayment(order_id, {
+      amount: paymentAmount,
+      record_date: recordDate.format('YYYY-MM-DD HH:mm:ss'),
+    });
+    setPaymentLoading(false);
+
+    if (isSuccess(response)) {
+      notification.success({ message: 'Thanh toán thành công' });
+      setPaymentModalOpen(false);
+      setTimeout(() => {
+        navigate(0);
+      }, 1000);
+    } else {
+      notification.error({
+        message: 'Lỗi khi thanh toán',
+        description: response?.EM || 'Vui lòng thử lại.',
+      });
+    }
+  };
 
   return (
     <div>
@@ -74,9 +151,84 @@ const OrderDetail = () => {
         style={{ marginBottom: 'var(--spacing-base)' }}
       />
 
-      <Title level={3} style={{ marginBottom: 'var(--spacing-lg)' }}>
-        Thông tin đơn hàng - {order_id}
-      </Title>
+      <Flex justify="space-between" align="center" style={{ marginBottom: 'var(--spacing-lg)' }}>
+        <Title level={3} style={{ margin: 0 }}>
+          Thông tin đơn hàng - {order_id}
+        </Title>
+        <Space>
+          {Number(order.outstanding_amount) > 0 && (
+            <Button type="primary" icon={<DollarOutlined />} onClick={openPaymentModal}>
+              Thanh toán
+            </Button>
+          )}
+          {!['cancelled', 'waiting_deposit'].includes(order.status) && (
+            <Button
+              icon={<RollbackOutlined />}
+              onClick={() => navigate(`/admin/returns/create?order_id=${order_id}`)}
+            >
+              Hoàn tiền / Trả hàng
+            </Button>
+          )}
+        </Space>
+      </Flex>
+
+      <Modal
+        title="Thanh toán đơn hàng"
+        open={paymentModalOpen}
+        onOk={handlePayment}
+        onCancel={() => setPaymentModalOpen(false)}
+        confirmLoading={paymentLoading}
+        okText="Xác nhận thanh toán"
+        cancelText="Hủy"
+      >
+        <Flex vertical gap="16px" style={{ padding: '16px 0' }}>
+          <div>
+            <Text strong>Số tiền còn nợ: </Text>
+            <Text type="danger" style={{ fontSize: '18px' }}>
+              {formatUnit.moneyVN(order.outstanding_amount)}
+            </Text>
+          </div>
+          <div>
+            <Text strong style={{ display: 'block', marginBottom: '8px' }}>
+              Số tiền thanh toán:
+            </Text>
+            <InputNumber
+              value={paymentAmount}
+              onChange={(value) => setPaymentAmount(value || 0)}
+              min={0}
+              max={Number(order.outstanding_amount) || 0}
+              style={{ width: '100%' }}
+              formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+              parser={(value) => value.replace(/\$\s?|(,*)/g, '')}
+              addonAfter="VNĐ"
+            />
+          </div>
+          <div>
+            <Text strong style={{ display: 'block', marginBottom: '8px' }}>
+              Ngày giờ ghi nhận doanh thu:
+            </Text>
+            <DatePicker
+              value={recordDate}
+              onChange={(date) => setRecordDate(date || dayjs())}
+              format="DD/MM/YYYY HH:mm:ss"
+              showTime={{ defaultValue: dayjs() }}
+              style={{ width: '100%' }}
+              allowClear={false}
+            />
+          </div>
+        </Flex>
+      </Modal>
+
+      {order.is_storage_warning && (
+        <Alert
+          message="Cảnh báo lưu kho quá hạn"
+          description={`Đơn hàng đã lưu kho ${order.storage_days} ngày tại ${order.currentWarehouse?.name || 'kho'}. Vui lòng xử lý sớm!`}
+          type="warning"
+          showIcon
+          icon={<WarningOutlined />}
+          style={{ marginBottom: 'var(--spacing-lg)' }}
+        />
+      )}
 
       <Flex vertical gap="var(--spacing-lg)">
         <Card
@@ -149,6 +301,20 @@ const OrderDetail = () => {
                   </Tag>
                 ) : (
                   <Tag color="blue">Đang vận chuyển</Tag>
+                )}
+              </div>
+              <div className="two-column">
+                <Text strong>Số ngày lưu kho: </Text>
+                {order.storage_days > 0 ? (
+                  <Tag
+                    color={order.is_storage_warning ? 'red' : 'default'}
+                    icon={<ClockCircleOutlined />}
+                  >
+                    {order.storage_days} ngày
+                    {order.is_storage_warning && <WarningOutlined style={{ marginLeft: 4 }} />}
+                  </Tag>
+                ) : (
+                  <span>-</span>
                 )}
               </div>
               <div className="two-column">
@@ -307,6 +473,95 @@ const OrderDetail = () => {
             <OrderManagement data={order} locked={locked} />
           </Card>
         </Flex>
+
+        {/* Card lịch sử khiếu nại */}
+        {complaints.length > 0 && (
+          <Card
+            loading={complaintsLoading}
+            title={
+              <Space>
+                <ExclamationCircleOutlined style={{ color: '#faad14' }} />
+                <span>Lịch sử khiếu nại ({complaints.length})</span>
+              </Space>
+            }
+            style={{
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: 'var(--shadow-card)',
+              border: 'none',
+            }}
+            styles={{
+              header: {
+                borderBottom: '2px solid rgba(250, 173, 20, 0.2)',
+                fontWeight: 'var(--font-weight-semibold)',
+              },
+              body: {
+                padding: 'var(--spacing-lg)',
+              },
+            }}
+          >
+            <Table
+              dataSource={complaints.map((c, i) => ({ ...c, key: i + 1 }))}
+              columns={[
+                {
+                  title: 'STT',
+                  dataIndex: 'key',
+                  width: 60,
+                },
+                {
+                  title: 'Loại khiếu nại',
+                  dataIndex: 'type',
+                  width: 140,
+                  render: (type) => {
+                    const TypeTag = statusTagMapping[type];
+                    return TypeTag ? <TypeTag /> : type;
+                  },
+                },
+                {
+                  title: 'Mô tả',
+                  dataIndex: 'description',
+                  ellipsis: true,
+                },
+                {
+                  title: 'Trạng thái',
+                  dataIndex: 'status',
+                  width: 120,
+                  render: (status) => {
+                    const StatusTag = statusTagMapping[status];
+                    return StatusTag ? <StatusTag /> : status;
+                  },
+                },
+                {
+                  title: 'Ngày tạo',
+                  dataIndex: 'create_at',
+                  width: 120,
+                  render: (date) => formatDate(date),
+                },
+                {
+                  title: 'Thao tác',
+                  key: 'action',
+                  width: 100,
+                  render: (_, record) => (
+                    <Button
+                      type="link"
+                      icon={<EyeOutlined />}
+                      onClick={() => navigate(`/admin/complaints/${record.id}`)}
+                    >
+                      Chi tiết
+                    </Button>
+                  ),
+                },
+              ]}
+              pagination={false}
+              size="small"
+              bordered
+              locale={{
+                emptyText: (
+                  <Empty description="Không có khiếu nại" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                ),
+              }}
+            />
+          </Card>
+        )}
       </Flex>
     </div>
   );

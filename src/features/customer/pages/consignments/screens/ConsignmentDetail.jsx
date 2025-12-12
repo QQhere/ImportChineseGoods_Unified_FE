@@ -1,8 +1,30 @@
 import { consignmentApi } from '@customer/api/consignmentApi';
+import { complaintApi } from '@customer/api/complaintApi';
 import statusTagMapping from '@shared/components/ui/Tag';
 import formatDate from '@shared/utils/formatDate';
 import { formatUnit } from '@shared/utils/formatUnit';
-import { Breadcrumb, Flex, notification, Timeline, Typography, Card, Row, Col, Descriptions, Tag } from 'antd';
+import uploadImageToCloudinary from '@shared/utils/uploadImage';
+import { sanitizeInput } from '@shared/utils/sanitize';
+import { COMPLAINT_OPTIONS, APP_RESOURCE } from '@shared/constants/AppResource';
+import {
+  Breadcrumb,
+  Flex,
+  Timeline,
+  Typography,
+  Card,
+  Row,
+  Col,
+  Descriptions,
+  Tag,
+  Button,
+  Modal,
+  Form,
+  Input,
+  Select,
+  Upload,
+  Space,
+  Table,
+} from 'antd';
 import {
   FileTextOutlined,
   InboxOutlined,
@@ -11,16 +33,41 @@ import {
   EnvironmentOutlined,
   SendOutlined,
   HomeOutlined,
+  WarningOutlined,
+  PlusOutlined,
+  HistoryOutlined,
+  RollbackOutlined,
 } from '@ant-design/icons';
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
 const { Text, Title } = Typography;
+const { TextArea } = Input;
+import { useNotification } from '@shared/hooks/useNotification';
 
 function ConsignmentDetail() {
   const { consignment_id } = useParams();
+  const { notification } = useNotification();
   const [consignment, setConsignment] = useState({});
   const [histories, setHistories] = useState([]);
+
+  // Complaint modal
+  const [complaintModalOpen, setComplaintModalOpen] = useState(false);
+  const [complaintLoading, setComplaintLoading] = useState(false);
+  const [fileList, setFileList] = useState([]);
+  const [complaintForm] = Form.useForm();
+
+  // Payment history
+  const [paymentHistory, setPaymentHistory] = useState([]);
+  const [loadingPayments, setLoadingPayments] = useState(false);
+
+  // Order returns
+  const [orderReturns, setOrderReturns] = useState([]);
+  const [loadingReturns, setLoadingReturns] = useState(false);
+
+  // Complaints
+  const [complaints, setComplaints] = useState([]);
+  const [complaintsLoading, setComplaintsLoading] = useState(false);
 
   useEffect(() => {
     const fetchConsignment = async () => {
@@ -39,6 +86,169 @@ function ConsignmentDetail() {
     fetchConsignment();
   }, []);
 
+  // Fetch payment history
+  useEffect(() => {
+    const fetchPaymentHistory = async () => {
+      if (!consignment_id) return;
+      setLoadingPayments(true);
+      try {
+        const response = await consignmentApi.getPaymentHistory(consignment_id);
+        if (isSuccess(response)) {
+          const data = getData(response);
+          setPaymentHistory(data?.transactions || []);
+        }
+      } catch (error) {
+        console.error('Error fetching payment history:', error);
+      } finally {
+        setLoadingPayments(false);
+      }
+    };
+    fetchPaymentHistory();
+  }, [consignment_id]);
+
+  // Fetch order returns
+  useEffect(() => {
+    const fetchOrderReturns = async () => {
+      if (!consignment_id) return;
+      setLoadingReturns(true);
+      try {
+        const response = await consignmentApi.getOrderReturns(consignment_id);
+        if (isSuccess(response)) {
+          const data = getData(response);
+          // Filter to only get returns for this specific consignment
+          const filtered = (data?.returns || []).filter((r) => r.consignment_id === consignment_id);
+          setOrderReturns(filtered);
+        }
+      } catch (error) {
+        console.error('Error fetching order returns:', error);
+      } finally {
+        setLoadingReturns(false);
+      }
+    };
+    fetchOrderReturns();
+  }, [consignment_id]);
+
+  // Fetch complaints
+  useEffect(() => {
+    const fetchComplaints = async () => {
+      if (!consignment_id) return;
+      setComplaintsLoading(true);
+      try {
+        const response = await complaintApi.getComplaintsByConsignmentId(consignment_id);
+        if (isSuccess(response)) {
+          const data = getData(response);
+          setComplaints(data?.complaints || []);
+        }
+      } catch (error) {
+        console.error('Error fetching complaints:', error);
+      } finally {
+        setComplaintsLoading(false);
+      }
+    };
+    fetchComplaints();
+  }, [consignment_id]);
+
+  // Handle complaint submission
+  const handleSubmitComplaint = async (values) => {
+    setComplaintLoading(true);
+    let imageUrl = null;
+
+    if (fileList.length > 0) {
+      try {
+        const image = await uploadImageToCloudinary(fileList[0]);
+        if (image.url) {
+          imageUrl = image.url;
+        }
+      } catch (error) {
+        notification.error({
+          message: 'Có lỗi khi upload ảnh!',
+          description: error.message || 'Đã xảy ra lỗi khi upload ảnh.',
+        });
+        setComplaintLoading(false);
+        return;
+      }
+    }
+
+    try {
+      const sanitizedData = {
+        type: sanitizeInput(values.type),
+        order_id: null,
+        consignment_id: consignment_id,
+        description: sanitizeInput(values.description),
+        image_url: imageUrl,
+      };
+
+      const res = await complaintApi.create(sanitizedData);
+
+      if (res.status === 200) {
+        notification.success({
+          message: 'Tạo khiếu nại thành công',
+          description: 'Chúng tôi sẽ xử lý khiếu nại của bạn trong thời gian sớm nhất.',
+        });
+        setComplaintModalOpen(false);
+        setFileList([]);
+        complaintForm.resetFields();
+      } else {
+        notification.error({
+          message: 'Có lỗi xảy ra khi tạo khiếu nại!',
+          description: res?.EM || res?.RM || 'Vui lòng thử lại.',
+        });
+      }
+    } catch (error) {
+      notification.error({
+        message: 'Lỗi',
+        description: error.message || 'Đã xảy ra lỗi. Vui lòng thử lại.',
+      });
+    } finally {
+      setComplaintLoading(false);
+    }
+  };
+
+  // Payment history columns
+  const paymentColumns = [
+    {
+      title: 'Thời gian',
+      dataIndex: 'record_date',
+      key: 'record_date',
+      render: (text) => formatDate(text),
+      width: 150,
+    },
+    {
+      title: 'Số tiền',
+      dataIndex: 'value',
+      key: 'value',
+      render: (value) => (
+        <Text style={{ color: 'var(--color-success)', fontWeight: 'var(--font-weight-medium)' }}>
+          +{formatUnit.moneyVN(value)}
+        </Text>
+      ),
+      width: 150,
+    },
+    {
+      title: 'Nội dung',
+      dataIndex: 'content',
+      key: 'content',
+    },
+  ];
+
+  // Order returns status tag
+  const getReturnStatusTag = (status) => {
+    const statusMap = {
+      pending: { color: 'default', text: 'Chờ xử lý' },
+      approved: { color: 'blue', text: 'Đã duyệt' },
+      shipping: { color: 'orange', text: 'Đang gửi hàng' },
+      received: { color: 'cyan', text: 'Đã nhận hàng' },
+      inspecting: { color: 'purple', text: 'Đang kiểm tra' },
+      inspection_done: { color: 'geekblue', text: 'Đã kiểm tra' },
+      refunded: { color: 'green', text: 'Đã hoàn tiền' },
+      completed: { color: 'green', text: 'Hoàn thành' },
+      cancelled: { color: 'red', text: 'Đã hủy' },
+      rejected: { color: 'red', text: 'Từ chối' },
+    };
+    const config = statusMap[status] || { color: 'default', text: status };
+    return <Tag color={config.color}>{config.text}</Tag>;
+  };
+
   return (
     <div>
       <Breadcrumb
@@ -56,10 +266,105 @@ function ConsignmentDetail() {
         style={{ marginBottom: 'var(--spacing-base)' }}
       />
 
-      <Title level={3} style={{ marginBottom: 'var(--spacing-lg)' }}>
-        <FileTextOutlined style={{ marginRight: 'var(--spacing-sm)', color: 'var(--customer-primary)' }} />
-        Chi tiết đơn ký gửi #{consignment.id}
-      </Title>
+      <Flex justify="space-between" align="center" style={{ marginBottom: 'var(--spacing-lg)' }}>
+        <Title level={3} style={{ margin: 0 }}>
+          <FileTextOutlined
+            style={{ marginRight: 'var(--spacing-sm)', color: 'var(--customer-primary)' }}
+          />
+          Chi tiết đơn ký gửi #{consignment.id}
+        </Title>
+        <Button
+          type="primary"
+          danger
+          icon={<WarningOutlined />}
+          onClick={() => setComplaintModalOpen(true)}
+        >
+          Khiếu nại
+        </Button>
+      </Flex>
+
+      {/* Complaint Modal */}
+      <Modal
+        title={
+          <span>
+            <WarningOutlined style={{ color: '#faad14', marginRight: 8 }} />
+            Tạo khiếu nại cho đơn ký gửi #{consignment_id}
+          </span>
+        }
+        open={complaintModalOpen}
+        onCancel={() => {
+          setComplaintModalOpen(false);
+          setFileList([]);
+          complaintForm.resetFields();
+        }}
+        footer={null}
+        width={600}
+      >
+        <Form
+          form={complaintForm}
+          onFinish={handleSubmitComplaint}
+          layout="vertical"
+          style={{ marginTop: 16 }}
+        >
+          <Form.Item
+            label="Loại khiếu nại"
+            name="type"
+            rules={[{ required: true, message: 'Hãy chọn loại khiếu nại!' }]}
+          >
+            <Select placeholder="Chọn loại khiếu nại" options={COMPLAINT_OPTIONS} />
+          </Form.Item>
+
+          <Form.Item
+            label="Mô tả chi tiết"
+            name="description"
+            rules={[{ required: true, message: 'Hãy nhập mô tả khiếu nại!' }]}
+          >
+            <TextArea rows={4} placeholder="Mô tả chi tiết về vấn đề khiếu nại..." />
+          </Form.Item>
+
+          <Form.Item label="Hình ảnh minh chứng (tùy chọn)">
+            <Upload
+              listType="picture-card"
+              beforeUpload={(file) => {
+                setFileList([file]);
+                return false;
+              }}
+              onRemove={() => setFileList([])}
+              maxCount={1}
+              fileList={fileList.map((file) => ({
+                uid: file.uid || '-1',
+                name: file.name,
+                status: 'done',
+                originFileObj: file,
+              }))}
+            >
+              {fileList.length === 0 && (
+                <div>
+                  <PlusOutlined />
+                  <div style={{ marginTop: 8 }}>Upload</div>
+                </div>
+              )}
+            </Upload>
+          </Form.Item>
+
+          <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
+            <Space>
+              <Button
+                onClick={() => {
+                  setComplaintModalOpen(false);
+                  setFileList([]);
+                  complaintForm.resetFields();
+                }}
+              >
+                Hủy
+              </Button>
+              <Button type="primary" htmlType="submit" loading={complaintLoading}>
+                Gửi khiếu nại
+              </Button>
+            </Space>
+          </Form.Item>
+        </Form>
+      </Modal>
 
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={16}>
@@ -100,12 +405,17 @@ function ConsignmentDetail() {
                 padding: 'var(--spacing-sm) var(--spacing-base)',
               }}
             >
-              <Descriptions.Item label="Cân nặng">{formatUnit.weight(consignment.weight)}</Descriptions.Item>
+              <Descriptions.Item label="Cân nặng">
+                {formatUnit.weight(consignment.weight)}
+              </Descriptions.Item>
               <Descriptions.Item label="Kho nhận hàng">
                 {consignment.destinationWarehouse ? (
                   <span>
-                    <EnvironmentOutlined style={{ marginRight: 4, color: 'var(--color-success)' }} />
-                    {consignment.destinationWarehouse.name} ({consignment.destinationWarehouse.code})
+                    <EnvironmentOutlined
+                      style={{ marginRight: 4, color: 'var(--color-success)' }}
+                    />
+                    {consignment.destinationWarehouse.name} ({consignment.destinationWarehouse.code}
+                    )
                   </span>
                 ) : (
                   consignment.warehouse?.name || '-'
@@ -126,9 +436,14 @@ function ConsignmentDetail() {
                 {formatUnit.moneyVN(consignment.incurred_fee)}
               </Descriptions.Item>
 
-              <Descriptions.Item label={`CK phí VC (${formatUnit.percent(consignment.shipping_discount)})`}>
+              <Descriptions.Item
+                label={`CK phí VC (${formatUnit.percent(consignment.shipping_discount)})`}
+              >
                 <Text style={{ color: 'var(--color-error)' }}>
-                  -{formatUnit.moneyVN((consignment.shipping_discount * consignment.shipping_fee) / 100)}
+                  -
+                  {formatUnit.moneyVN(
+                    (consignment.shipping_discount * consignment.shipping_fee) / 100
+                  )}
                 </Text>
               </Descriptions.Item>
 
@@ -216,7 +531,10 @@ function ConsignmentDetail() {
                 >
                   <Flex align="center" gap="small" style={{ marginBottom: 8 }}>
                     <EnvironmentOutlined
-                      style={{ color: consignment.currentWarehouse ? '#fa8c16' : '#bfbfbf', fontSize: 16 }}
+                      style={{
+                        color: consignment.currentWarehouse ? '#fa8c16' : '#bfbfbf',
+                        fontSize: 16,
+                      }}
                     />
                     <Text strong>Vị trí hiện tại</Text>
                     {consignment.currentWarehouse && <Tag color="orange">Đang ở đây</Tag>}
@@ -285,13 +603,14 @@ function ConsignmentDetail() {
             title={
               <span>
                 <DollarOutlined style={{ marginRight: 'var(--spacing-sm)' }} />
-                Tổng kết thanh toán
+                Thông tin thanh toán
               </span>
             }
             style={{
               borderRadius: 'var(--radius-lg)',
               boxShadow: 'var(--shadow-card)',
               border: 'none',
+              marginBottom: 'var(--spacing-base)',
             }}
             styles={{
               header: {
@@ -304,9 +623,14 @@ function ConsignmentDetail() {
               },
             }}
           >
-            <Flex vertical gap="small">
+            <Flex vertical gap="small" style={{ marginBottom: 'var(--spacing-lg)' }}>
               <Flex justify="space-between" align="center">
-                <Text style={{ fontSize: 'var(--font-size-base)', fontWeight: 'var(--font-weight-medium)' }}>
+                <Text
+                  style={{
+                    fontSize: 'var(--font-size-base)',
+                    fontWeight: 'var(--font-weight-medium)',
+                  }}
+                >
                   Tổng đơn:
                 </Text>
                 <Text
@@ -320,7 +644,12 @@ function ConsignmentDetail() {
                 </Text>
               </Flex>
               <Flex justify="space-between" align="center">
-                <Text style={{ fontSize: 'var(--font-size-base)', fontWeight: 'var(--font-weight-medium)' }}>
+                <Text
+                  style={{
+                    fontSize: 'var(--font-size-base)',
+                    fontWeight: 'var(--font-weight-medium)',
+                  }}
+                >
                   Đã thanh toán:
                 </Text>
                 <Text
@@ -334,7 +663,12 @@ function ConsignmentDetail() {
                 </Text>
               </Flex>
               <Flex justify="space-between" align="center">
-                <Text style={{ fontSize: 'var(--font-size-base)', fontWeight: 'var(--font-weight-medium)' }}>
+                <Text
+                  style={{
+                    fontSize: 'var(--font-size-base)',
+                    fontWeight: 'var(--font-weight-medium)',
+                  }}
+                >
                   Còn nợ:
                 </Text>
                 <Text
@@ -348,7 +682,206 @@ function ConsignmentDetail() {
                 </Text>
               </Flex>
             </Flex>
+
+            {/* Lịch sử thanh toán - chỉ hiển thị khi có dữ liệu */}
+            {paymentHistory.length > 0 && (
+              <div
+                style={{
+                  borderTop: '1px solid var(--color-border)',
+                  paddingTop: 'var(--spacing-base)',
+                  marginTop: 'var(--spacing-sm)',
+                }}
+              >
+                <Text strong style={{ display: 'block', marginBottom: 'var(--spacing-sm)' }}>
+                  <HistoryOutlined style={{ marginRight: 'var(--spacing-xs)' }} />
+                  Lịch sử thanh toán
+                </Text>
+                <Table
+                  columns={paymentColumns}
+                  dataSource={paymentHistory.map((item, index) => ({
+                    ...item,
+                    key: item.id || index,
+                  }))}
+                  pagination={false}
+                  size="small"
+                />
+              </div>
+            )}
           </Card>
+
+          {/* Thông tin trả hàng/hoàn tiền - chỉ hiển thị khi có dữ liệu */}
+          {orderReturns.length > 0 && (
+            <Card
+              title={
+                <span>
+                  <RollbackOutlined style={{ marginRight: 'var(--spacing-sm)' }} />
+                  Thông tin trả hàng/hoàn tiền
+                </span>
+              }
+              style={{
+                borderRadius: 'var(--radius-lg)',
+                boxShadow: 'var(--shadow-card)',
+                border: 'none',
+                marginBottom: 'var(--spacing-base)',
+              }}
+              styles={{
+                header: {
+                  borderBottom: `2px solid var(--customer-primary-lighter)`,
+                  fontWeight: 'var(--font-weight-semibold)',
+                  padding: 'var(--spacing-base) var(--spacing-lg)',
+                },
+                body: {
+                  padding: 'var(--spacing-base)',
+                },
+              }}
+            >
+              <Flex vertical gap="var(--spacing-base)">
+                {orderReturns.map((returnItem) => (
+                  <Card
+                    key={returnItem.id}
+                    size="small"
+                    style={{
+                      backgroundColor: 'var(--color-background-light)',
+                      borderRadius: 'var(--radius-md)',
+                    }}
+                  >
+                    <Flex justify="space-between" align="start">
+                      <div>
+                        <Text strong>Mã đơn: {returnItem.return_code}</Text>
+                        <br />
+                        <Text type="secondary" style={{ fontSize: 12 }}>
+                          Ngày tạo: {formatDate(returnItem.create_at)}
+                        </Text>
+                        <br />
+                        <Text type="secondary" style={{ fontSize: 12 }}>
+                          Loại:{' '}
+                          {returnItem.type === 'refund_only'
+                            ? 'Hoàn tiền'
+                            : returnItem.type === 'return_refund'
+                              ? 'Trả hàng & hoàn tiền'
+                              : returnItem.type}
+                        </Text>
+                        {returnItem.reason && (
+                          <>
+                            <br />
+                            <Text type="secondary" style={{ fontSize: 12 }}>
+                              Lý do: {returnItem.reason}
+                            </Text>
+                          </>
+                        )}
+                      </div>
+                      <div style={{ textAlign: 'right' }}>
+                        {getReturnStatusTag(returnItem.status)}
+                        <br />
+                        <Text
+                          style={{
+                            color: 'var(--color-success)',
+                            fontWeight: 'var(--font-weight-semibold)',
+                            fontSize: 16,
+                          }}
+                        >
+                          {formatUnit.moneyVN(
+                            returnItem.final_refund_amount || returnItem.refund_amount
+                          )}
+                        </Text>
+                      </div>
+                    </Flex>
+                  </Card>
+                ))}
+              </Flex>
+            </Card>
+          )}
+
+          {/* Lịch sử khiếu nại - chỉ hiển thị khi có dữ liệu */}
+          {complaints.length > 0 && (
+            <Card
+              title={
+                <span>
+                  <WarningOutlined style={{ marginRight: 'var(--spacing-sm)', color: '#faad14' }} />
+                  Lịch sử khiếu nại ({complaints.length})
+                </span>
+              }
+              style={{
+                borderRadius: 'var(--radius-lg)',
+                boxShadow: 'var(--shadow-card)',
+                border: 'none',
+                marginBottom: 'var(--spacing-base)',
+              }}
+              styles={{
+                header: {
+                  borderBottom: '2px solid rgba(250, 173, 20, 0.3)',
+                  fontWeight: 'var(--font-weight-semibold)',
+                  padding: 'var(--spacing-base) var(--spacing-lg)',
+                },
+                body: {
+                  padding: 'var(--spacing-base)',
+                },
+              }}
+              loading={complaintsLoading}
+            >
+              <Flex vertical gap="var(--spacing-sm)">
+                {complaints.map((complaint) => {
+                  const ComplaintStatusTag = statusTagMapping[complaint.status];
+                  return (
+                    <Card
+                      key={complaint.id}
+                      size="small"
+                      style={{
+                        backgroundColor: 'var(--color-background-light)',
+                        borderRadius: 'var(--radius-md)',
+                        borderLeft: `4px solid ${
+                          complaint.status === 'completed'
+                            ? '#52c41a'
+                            : complaint.status === 'processing'
+                              ? '#1890ff'
+                              : complaint.status === 'cancelled'
+                                ? '#ff4d4f'
+                                : '#d9d9d9'
+                        }`,
+                      }}
+                    >
+                      <Flex justify="space-between" align="start">
+                        <div style={{ flex: 1 }}>
+                          <Flex gap="small" align="center" style={{ marginBottom: 8 }}>
+                            <Text strong style={{ color: '#fa8c16' }}>
+                              {APP_RESOURCE.complaintType[complaint.type] || complaint.type}
+                            </Text>
+                            {ComplaintStatusTag ? (
+                              <ComplaintStatusTag />
+                            ) : (
+                              <Tag>{complaint.status}</Tag>
+                            )}
+                          </Flex>
+                          <Text style={{ display: 'block', marginBottom: 4 }}>
+                            {complaint.description}
+                          </Text>
+                          <Text type="secondary" style={{ fontSize: 12 }}>
+                            Ngày tạo: {formatDate(complaint.create_at)}
+                          </Text>
+                          {complaint.employee && (
+                            <>
+                              <br />
+                              <Text type="secondary" style={{ fontSize: 12 }}>
+                                Nhân viên xử lý: {complaint.employee.name}
+                              </Text>
+                            </>
+                          )}
+                          {complaint.note && (
+                            <>
+                              <br />
+                              <Text type="secondary" style={{ fontSize: 12 }}>
+                                Ghi chú: {complaint.note}
+                              </Text>
+                            </>
+                          )}
+                        </div>
+                      </Flex>
+                    </Card>
+                  );
+                })}
+              </Flex>
+            </Card>
+          )}
         </Col>
 
         <Col xs={24} lg={8}>
@@ -382,13 +915,18 @@ function ConsignmentDetail() {
                 return {
                   key: history.id,
                   label: (
-                    <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
+                    <div
+                      style={{
+                        fontSize: 'var(--font-size-xs)',
+                        color: 'var(--color-text-secondary)',
+                      }}
+                    >
                       {formatDate(history.create_at)}
                       <br />
                       {history?.employee ? `by ${history.employee.name}` : ''}
                     </div>
                   ),
-                  children: <StatusTag />,
+                  children: StatusTag ? <StatusTag /> : history.status,
                 };
               })}
             />

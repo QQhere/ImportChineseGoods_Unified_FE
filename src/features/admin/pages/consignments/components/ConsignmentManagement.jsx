@@ -1,11 +1,13 @@
 import { consignmentApi } from '@admin/api/consignmentApi';
-import { Button, Flex, Form, Input, InputNumber, notification, Space } from 'antd';
+import { Button, Flex, Form, Input, InputNumber, Space } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useNotification } from '@shared/hooks/useNotification';
 
 export default function ConsignmentManagement({ data, locked }) {
   const [form] = Form.useForm();
   const navigate = useNavigate();
+  const { notification } = useNotification();
 
   const setFormValues = () => {
     if (data) {
@@ -46,7 +48,13 @@ export default function ConsignmentManagement({ data, locked }) {
   };
 
   return (
-    <Form form={form} layout="vertical" style={{ width: '100%' }} onFinish={handleUpdate} disabled={locked}>
+    <Form
+      form={form}
+      layout="vertical"
+      style={{ width: '100%' }}
+      onFinish={handleUpdate}
+      disabled={locked}
+    >
       <Form.Item
         label="Cân nặng (kg)"
         name="weight"

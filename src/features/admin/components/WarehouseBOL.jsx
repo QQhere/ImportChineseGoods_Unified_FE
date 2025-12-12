@@ -1,16 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Table,
-  Button,
-  notification,
-  Space,
-  Flex,
-  Typography,
-  Popover,
-  Popconfirm,
-  Modal,
-  Select,
-} from 'antd';
+import { Table, Button, Space, Flex, Typography, Popover, Popconfirm, Modal, Select } from 'antd';
 const { Text } = Typography;
 import { useNavigate } from 'react-router-dom';
 import statusTagMapping from '@shared/components/ui/Tag';
@@ -20,9 +9,11 @@ import { bolApi } from '@admin/api/bolApi';
 import { formatUnit } from '@shared/utils/formatUnit';
 import { adminData } from '@admin/api/adminDataApi';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
+import { useNotification } from '@shared/hooks/useNotification';
 
 const WarehouseBOL = ({ data, total, loading, page, pageSize, onPageChange }) => {
   const navigate = useNavigate();
+  const { notification } = useNotification();
   const [bols, setBOLs] = useState([]);
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);

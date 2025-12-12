@@ -1,22 +1,13 @@
 import { bolApi } from '@admin/api/bolApi';
 import AddBOList from '@admin/components/AddBOLList';
-import {
-  Breadcrumb,
-  Button,
-  Flex,
-  Form,
-  Input,
-  InputNumber,
-  notification,
-  Card,
-  Typography,
-} from 'antd';
+import { Breadcrumb, Button, Flex, Form, Input, InputNumber, Card, Typography } from 'antd';
 import { HomeOutlined } from '@ant-design/icons';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
 import { useWarehouse } from '@admin/contexts/WarehouseContext';
 import { WarehouseInfoCard } from '@admin/components/WarehouseSelector';
+import { useNotification } from '@shared/hooks/useNotification';
 
 const { Title } = Typography;
 
@@ -24,6 +15,7 @@ function AddBOL() {
   const [form] = Form.useForm();
   const [bols, setBOLs] = useState([]);
   const { selectedChinaWarehouse } = useWarehouse();
+  const { notification } = useNotification();
 
   const onFinish = async (values) => {
     if (!selectedChinaWarehouse) {
@@ -36,8 +28,7 @@ function AddBOL() {
 
     const response = await bolApi.updateBOL({
       ...values,
-      status: 'china_warehouse_received',
-      source_warehouse_id: selectedChinaWarehouse.id,
+      current_warehouse_id: selectedChinaWarehouse.id,
     });
 
     if (isSuccess(response)) {
@@ -126,7 +117,11 @@ function AddBOL() {
               <Input placeholder="Nhập mã vận đơn" />
             </Form.Item>
 
-            <Form.Item label="Cân nặng (kg)" name="weight" style={{ minWidth: '200px', marginBottom: 0 }}>
+            <Form.Item
+              label="Cân nặng (kg)"
+              name="weight"
+              style={{ minWidth: '200px', marginBottom: 0 }}
+            >
               <InputNumber placeholder="Nhập cân nặng" style={{ width: '100%' }} min={0} />
             </Form.Item>
 

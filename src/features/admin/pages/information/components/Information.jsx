@@ -2,12 +2,14 @@ import { PlusOutlined } from '@ant-design/icons';
 import { employeeApi } from '@admin/api/employeeApi';
 import { AuthContext } from '@shared/contexts/authcontext';
 import uploadImageToCloudinary from '@shared/utils/uploadImage';
-import { notification, Form, Input, Button, Upload, Flex, Card } from 'antd';
+import { Form, Input, Button, Upload, Flex, Card } from 'antd';
 import React, { useContext, useEffect, useState } from 'react';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
+import { useNotification } from '@shared/hooks/useNotification';
 
 function Information() {
   const { auth } = useContext(AuthContext);
+  const { notification } = useNotification();
   const [form] = Form.useForm(); // Tạo đối tượng form
   const [information, setInformation] = useState({});
   const [loading, setLoading] = useState(false);
@@ -98,27 +100,15 @@ function Information() {
       }}
     >
       <Form form={form} layout="vertical" onFinish={handleSubmit}>
-        <Form.Item
-          label="Họ và tên"
-          name="name"
-          style={{ marginBottom: 'var(--spacing-md)' }}
-        >
+        <Form.Item label="Họ và tên" name="name" style={{ marginBottom: 'var(--spacing-md)' }}>
           <Input placeholder="Nhập họ và tên" />
         </Form.Item>
 
-        <Form.Item
-          label="Số điện thoại"
-          name="phone"
-          style={{ marginBottom: 'var(--spacing-md)' }}
-        >
+        <Form.Item label="Số điện thoại" name="phone" style={{ marginBottom: 'var(--spacing-md)' }}>
           <Input placeholder="Nhập số điện thoại" />
         </Form.Item>
 
-        <Form.Item
-          label="Email"
-          name="email"
-          style={{ marginBottom: 'var(--spacing-md)' }}
-        >
+        <Form.Item label="Email" name="email" style={{ marginBottom: 'var(--spacing-md)' }}>
           <Input placeholder="Nhập email" />
         </Form.Item>
 

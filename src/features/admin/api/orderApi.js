@@ -54,4 +54,10 @@ export const orderApi = {
     const apiUrl = `/order/${orderId}/source-warehouse`;
     return axios.patch(apiUrl, { warehouse_id: warehouseId });
   },
+
+  // Admin: Confirm payment
+  confirmPayment: (orderId, data) => {
+    const apiUrl = `/order/${orderId}/confirm-payment`;
+    return axios.post(apiUrl, data);
+  },
 };

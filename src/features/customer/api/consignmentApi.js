@@ -29,4 +29,16 @@ export const consignmentApi = {
     const apiUrl = `/consignment/${consignment.id}`;
     return axios.delete(apiUrl);
   },
+
+  // Customer: Get payment history
+  getPaymentHistory: (consignmentId) => {
+    const apiUrl = `/consignment/${consignmentId}/payment-history`;
+    return axios.get(apiUrl);
+  },
+
+  // Customer: Get order returns by consignment_id
+  getOrderReturns: (consignmentId) => {
+    const apiUrl = `/order-returns?search=${consignmentId}`;
+    return axios.get(apiUrl);
+  },
 };
