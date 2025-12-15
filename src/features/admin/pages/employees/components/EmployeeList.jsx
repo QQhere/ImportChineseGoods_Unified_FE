@@ -1,12 +1,13 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Table, Button, Typography, Image, Space, Flex, Popover, Modal, Tag } from 'antd';
+import { Table, Button, Typography, Space, Flex, Modal, Tag } from 'antd';
+import { SafetyCertificateOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import formatDate from '@shared/utils/formatDate';
 import { AuthContext } from '@shared/contexts/authcontext';
 import { employeeApi } from '@admin/api/employeeApi';
-import { render } from 'react-dom';
 import { useNotification } from '@shared/hooks/useNotification';
-const { Text, Link } = Typography;
+import EmployeePermissionModal from '@admin/pages/roles/components/EmployeePermissionModal';
+const { Text } = Typography;
 
 const EmployeeList = ({ data, total, loading, page, pageSize, onPageChange }) => {
   const navigate = useNavigate();
@@ -15,11 +16,28 @@ const EmployeeList = ({ data, total, loading, page, pageSize, onPageChange }) =>
   const [employees, setEmployees] = useState(
     data.map((employee, index) => ({ ...employee, key: index + 1 }))
   );
+  const [permissionModalOpen, setPermissionModalOpen] = useState(false);
+  const [selectedEmployee, setSelectedEmployee] = useState(null);
+
   useEffect(() => {
     setEmployees(data.map((employee, index) => ({ ...employee, key: index + 1 })));
   }, [data]);
 
-  const isAdmin = auth?.user?.role === 'admin' || auth?.user?.role === 'accountant';
+  const isAdmin = auth?.user?.role === 'admin';
+  const isAccountant = auth?.user?.role === 'accountant';
+  const canManage = isAdmin || isAccountant;
+
+  // Mở modal phân quyền
+  const openPermissionModal = (employee) => {
+    setSelectedEmployee(employee);
+    setPermissionModalOpen(true);
+  };
+
+  // Đóng modal phân quyền
+  const closePermissionModal = () => {
+    setPermissionModalOpen(false);
+    setSelectedEmployee(null);
+  };
 
   const columns = [
     {
@@ -85,27 +103,40 @@ const EmployeeList = ({ data, total, loading, page, pageSize, onPageChange }) =>
                 : 'Nhân viên kho';
       },
     },
-    isAdmin && {
+    canManage && {
       title: 'Thao tác',
-      width: '100px',
+      width: '150px',
       key: 'action',
       render: (_, record) => {
         const isLocked = record.is_active === true;
+        const isAdminUser = record.role === 'admin';
         return (
-          <Space size="middle" direction="vertical" align="center">
-            {isAdmin && (
+          <Space size="small" direction="vertical" align="center">
+            {canManage && (
               <Button
                 color="primary"
                 variant="filled"
                 onClick={() => navigate(`update/${record.id}`)}
+                style={{ width: '100%' }}
               >
                 Cập nhật
+              </Button>
+            )}
+            {/* Nút Phân quyền - chỉ admin có thể phân quyền cho nhân viên (không phải admin khác) */}
+            {isAdmin && !isAdminUser && (
+              <Button
+                icon={<SafetyCertificateOutlined />}
+                onClick={() => openPermissionModal(record)}
+                style={{ width: '100%' }}
+              >
+                Phân quyền
               </Button>
             )}
             {isLocked ? (
               <Button
                 color="danger"
                 variant="filled"
+                style={{ width: '100%' }}
                 onClick={() =>
                   Modal.confirm({
                     title: 'Xác nhận',
@@ -120,7 +151,12 @@ const EmployeeList = ({ data, total, loading, page, pageSize, onPageChange }) =>
                 Khóa
               </Button>
             ) : (
-              <Button color="danger" variant="filled" onClick={() => handleLock(record.id)}>
+              <Button
+                color="danger"
+                variant="filled"
+                style={{ width: '100%' }}
+                onClick={() => handleLock(record.id)}
+              >
                 Mở khóa
               </Button>
             )}
@@ -148,18 +184,28 @@ const EmployeeList = ({ data, total, loading, page, pageSize, onPageChange }) =>
   };
 
   return (
-    <Table
-      columns={columns}
-      bordered
-      dataSource={employees}
-      pagination={{
-        current: page,
-        pageSize: pageSize || 1000,
-        total: total,
-        onChange: (newPage, newPageSize) => onPageChange(newPage),
-      }}
-      loading={loading}
-    />
+    <>
+      <Table
+        columns={columns}
+        bordered
+        dataSource={employees}
+        pagination={{
+          current: page,
+          pageSize: pageSize || 1000,
+          total: total,
+          onChange: (newPage, newPageSize) => onPageChange(newPage),
+        }}
+        loading={loading}
+      />
+
+      {/* Modal phân quyền cho nhân viên */}
+      <EmployeePermissionModal
+        open={permissionModalOpen}
+        employeeId={selectedEmployee?.id}
+        employeeName={selectedEmployee?.name}
+        onClose={closePermissionModal}
+      />
+    </>
   );
 };
 

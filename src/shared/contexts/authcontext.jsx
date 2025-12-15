@@ -2,6 +2,7 @@ import { createContext, useState, useEffect } from 'react';
 import { parametersApi } from '@shared/api/parameterApi';
 import { customerApi } from '@customer/api/customerApi';
 import { employeeApi } from '@admin/api/employeeApi';
+import { permissionApi } from '@admin/api/permissionApi';
 import { isSuccess, getData } from '@shared/utils/responseHelper';
 
 // Khởi tạo AuthContext - Unified cho cả Customer và Employee
@@ -18,6 +19,7 @@ export const AuthContext = createContext({
     username: '',
     role: '',
   },
+  permissions: {}, // Permissions dạng map: { "orders.view": true, ... }
   appLoading: true,
   applicableRate: 'Đang tải...', // Chỉ cho customer
   setAuth: () => {},
@@ -37,6 +39,7 @@ export const AuthWrapper = (props) => {
       username: '',
       role: '',
     },
+    permissions: {}, // Permissions dạng map: { "orders.view": true, ... }
   });
   const [appLoading, setAppLoading] = useState(true);
   const [applicableRate, setApplicableRate] = useState('Đang tải...');
@@ -72,6 +75,7 @@ export const AuthWrapper = (props) => {
           username: '',
           role: '',
         },
+        permissions: {},
       });
     }
   };
@@ -122,6 +126,7 @@ export const AuthWrapper = (props) => {
             username: '',
             role: '',
           },
+          permissions: {},
         });
         setAppLoading(false);
         return;
@@ -150,6 +155,20 @@ export const AuthWrapper = (props) => {
         const employeeRes = await employeeApi.getEmployee('me');
         if (isSuccess(employeeRes)) {
           const userData = getData(employeeRes);
+
+          // Load permissions for employee - now returns map format
+          let permissions = {};
+          try {
+            const permRes = await permissionApi.getMyPermissions();
+            if (isSuccess(permRes)) {
+              const permData = getData(permRes);
+              // permissions is now a map: { "orders.view": true, ... }
+              permissions = permData?.permissions || {};
+            }
+          } catch (permError) {
+            console.error('Error loading permissions:', permError);
+          }
+
           setAuth({
             isAuthenticated: true,
             userType: 'employee',
@@ -160,6 +179,7 @@ export const AuthWrapper = (props) => {
               avatar: userData?.employee?.avatar,
               role: userData?.employee?.role,
             },
+            permissions,
           });
           setAppLoading(false);
           return;
@@ -177,6 +197,7 @@ export const AuthWrapper = (props) => {
             username: '',
             role: '',
           },
+          permissions: {},
         });
         setAppLoading(false);
       } catch (error) {
@@ -193,6 +214,7 @@ export const AuthWrapper = (props) => {
             username: '',
             role: '',
           },
+          permissions: {},
         });
         setAppLoading(false);
       }

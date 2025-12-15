@@ -1,10 +1,13 @@
 import { consignmentApi } from '@admin/api/consignmentApi';
-import { Button, Flex, Form, Input, InputNumber, Space } from 'antd';
-import React, { useEffect, useState } from 'react';
+import { Button, Flex, Form, Input, InputNumber, Alert } from 'antd';
+import { LockOutlined } from '@ant-design/icons';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useNotification } from '@shared/hooks/useNotification';
 
-export default function ConsignmentManagement({ data, locked }) {
+export default function ConsignmentManagement({ data, locked, canEdit = true }) {
+  // Combined lock: either status-based lock or permission-based lock
+  const isLocked = locked || !canEdit;
   const [form] = Form.useForm();
   const navigate = useNavigate();
   const { notification } = useNotification();
@@ -53,8 +56,17 @@ export default function ConsignmentManagement({ data, locked }) {
       layout="vertical"
       style={{ width: '100%' }}
       onFinish={handleUpdate}
-      disabled={locked}
+      disabled={isLocked}
     >
+      {!canEdit && !locked && (
+        <Alert
+          message="Bạn không có quyền chỉnh sửa đơn ký gửi"
+          type="warning"
+          showIcon
+          icon={<LockOutlined />}
+          style={{ marginBottom: 'var(--spacing-md)' }}
+        />
+      )}
       <Form.Item
         label="Cân nặng (kg)"
         name="weight"

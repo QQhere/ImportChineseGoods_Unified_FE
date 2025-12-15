@@ -71,13 +71,19 @@ const CashbookStatistics = lazy(() => import('@admin/pages/statistics/screens/Ca
 const AdminReturnsPage = lazy(() => import('@admin/pages/returns/screens/Returns'));
 const AdminCreateReturnPage = lazy(() => import('@admin/pages/returns/screens/CreateReturn'));
 const AdminReturnDetailPage = lazy(() => import('@admin/pages/returns/screens/ReturnDetail'));
+const RolePermissions = lazy(() => import('@admin/pages/roles/screens/RolePermissions'));
 
 // =================================================================
 
 // Root redirect component
 function RootRedirect() {
-  const { auth } = useContext(AuthContext);
+  const { auth, appLoading } = useContext(AuthContext);
   const { isAuthenticated, userType } = auth;
+
+  // Wait for auth verification to complete
+  if (appLoading) {
+    return <LoadingFallback />;
+  }
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
@@ -419,6 +425,16 @@ const router = createBrowserRouter([
           <RoleBasedRoute allowedRoles={['quan_ly', 'admin']}>
             <Suspense fallback={<LoadingFallback />}>
               <CashbookStatistics />
+            </Suspense>
+          </RoleBasedRoute>
+        ),
+      },
+      {
+        path: 'roles',
+        element: (
+          <RoleBasedRoute allowedRoles={['admin']}>
+            <Suspense fallback={<LoadingFallback />}>
+              <RolePermissions />
             </Suspense>
           </RoleBasedRoute>
         ),

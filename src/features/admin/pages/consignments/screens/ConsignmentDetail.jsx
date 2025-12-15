@@ -18,6 +18,7 @@ import {
   InputNumber,
   Table,
   Empty,
+  Tooltip,
 } from 'antd';
 import {
   EnvironmentOutlined,
@@ -28,6 +29,7 @@ import {
   ExclamationCircleOutlined,
   EyeOutlined,
   RollbackOutlined,
+  LockOutlined,
 } from '@ant-design/icons';
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
@@ -35,6 +37,8 @@ import ConsignmentManagement from '../components/ConsignmentManagement';
 import Histories from '@admin/components/Histories';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
 import { useNotification } from '@shared/hooks/useNotification';
+import { usePermission } from '@shared/hooks/usePermission';
+import { PERMISSIONS } from '@shared/constants/permissions';
 import dayjs from 'dayjs';
 const { Text, Paragraph, Title } = Typography;
 
@@ -42,6 +46,7 @@ function ConsignmentDetail() {
   const { consignment_id } = useParams();
   const navigate = useNavigate();
   const { notification } = useNotification();
+  const { hasPermission } = usePermission();
   const [consignment, setConsignment] = useState({});
   const [loading, setLoading] = useState(true);
   const [locked, setLocked] = useState(false);
@@ -51,6 +56,11 @@ function ConsignmentDetail() {
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [complaints, setComplaints] = useState([]);
   const [complaintsLoading, setComplaintsLoading] = useState(false);
+
+  // Permission checks
+  const canEditConsignment = hasPermission(PERMISSIONS.CONSIGNMENTS.EDIT);
+  const canCreateReturn = hasPermission(PERMISSIONS.RETURNS.CREATE);
+  const canCreateTransaction = hasPermission(PERMISSIONS.TRANSACTIONS.CREATE);
 
   const StatusTag = statusTagMapping[consignment?.status];
   const statusList = ['exported', 'cancelled'];
@@ -149,17 +159,27 @@ function ConsignmentDetail() {
         </Title>
         <Space>
           {Number(consignment.outstanding_amount) > 0 && (
-            <Button type="primary" icon={<DollarOutlined />} onClick={openPaymentModal}>
-              Thanh toán
-            </Button>
+            <Tooltip title={!canCreateTransaction ? 'Bạn không có quyền thanh toán' : ''}>
+              <Button
+                type="primary"
+                icon={canCreateTransaction ? <DollarOutlined /> : <LockOutlined />}
+                onClick={openPaymentModal}
+                disabled={!canCreateTransaction}
+              >
+                Thanh toán
+              </Button>
+            </Tooltip>
           )}
           {!['cancelled'].includes(consignment.status) && (
-            <Button
-              icon={<RollbackOutlined />}
-              onClick={() => navigate(`/admin/returns/create?consignment_id=${consignment_id}`)}
-            >
-              Hoàn tiền
-            </Button>
+            <Tooltip title={!canCreateReturn ? 'Bạn không có quyền tạo đơn hoàn trả' : ''}>
+              <Button
+                icon={canCreateReturn ? <RollbackOutlined /> : <LockOutlined />}
+                onClick={() => navigate(`/admin/returns/create?consignment_id=${consignment_id}`)}
+                disabled={!canCreateReturn}
+              >
+                Hoàn tiền
+              </Button>
+            </Tooltip>
           )}
         </Space>
       </Flex>
@@ -399,7 +419,7 @@ function ConsignmentDetail() {
             },
           }}
         >
-          <ConsignmentManagement data={consignment} locked={locked} />
+          <ConsignmentManagement data={consignment} locked={locked} canEdit={canEditConsignment} />
         </Card>
 
         {/* Card lịch sử khiếu nại */}

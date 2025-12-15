@@ -7,14 +7,13 @@ import {
   Space,
   Tag,
   Typography,
-  Row,
-  Col,
   Alert,
   Modal,
   DatePicker,
   InputNumber,
   Table,
   Empty,
+  Tooltip,
 } from 'antd';
 import {
   EnvironmentOutlined,
@@ -25,6 +24,7 @@ import {
   ExclamationCircleOutlined,
   EyeOutlined,
   RollbackOutlined,
+  LockOutlined,
 } from '@ant-design/icons';
 import React, { useEffect, useState, useCallback } from 'react';
 const { Text, Paragraph, Title } = Typography;
@@ -40,12 +40,15 @@ import statusTagMapping from '@shared/components/ui/Tag';
 import OrderManagement from '../components/OrderManagement';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
 import { useNotification } from '@shared/hooks/useNotification';
+import { usePermission } from '@shared/hooks/usePermission';
+import { PERMISSIONS } from '@shared/constants/permissions';
 import dayjs from 'dayjs';
 
 const OrderDetail = () => {
   const { order_id } = useParams();
   const navigate = useNavigate();
   const { notification } = useNotification();
+  const { hasPermission } = usePermission();
   const [order, setOrder] = useState({});
   const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState([]);
@@ -60,6 +63,12 @@ const OrderDetail = () => {
   const StatusTag = statusTagMapping[order?.status];
   const statusList = ['cancelled', 'exported'];
   const statusList1 = ['waiting_deposit', 'deposited', 'ordering'];
+
+  // Permission checks
+  const canEditOrder = hasPermission(PERMISSIONS.ORDERS.EDIT);
+  const canApproveOrder = hasPermission(PERMISSIONS.ORDERS.APPROVE);
+  const canCreateReturn = hasPermission(PERMISSIONS.RETURNS.CREATE);
+  const canCreateTransaction = hasPermission(PERMISSIONS.TRANSACTIONS.CREATE);
 
   const fetchComplaints = useCallback(async () => {
     setComplaintsLoading(true);
@@ -157,17 +166,27 @@ const OrderDetail = () => {
         </Title>
         <Space>
           {Number(order.outstanding_amount) > 0 && (
-            <Button type="primary" icon={<DollarOutlined />} onClick={openPaymentModal}>
-              Thanh toán
-            </Button>
+            <Tooltip title={!canCreateTransaction ? 'Bạn không có quyền thanh toán' : ''}>
+              <Button
+                type="primary"
+                icon={canCreateTransaction ? <DollarOutlined /> : <LockOutlined />}
+                onClick={openPaymentModal}
+                disabled={!canCreateTransaction}
+              >
+                Thanh toán
+              </Button>
+            </Tooltip>
           )}
           {!['cancelled', 'waiting_deposit'].includes(order.status) && (
-            <Button
-              icon={<RollbackOutlined />}
-              onClick={() => navigate(`/admin/returns/create?order_id=${order_id}`)}
-            >
-              Hoàn tiền / Trả hàng
-            </Button>
+            <Tooltip title={!canCreateReturn ? 'Bạn không có quyền tạo đơn hoàn trả' : ''}>
+              <Button
+                icon={canCreateReturn ? <RollbackOutlined /> : <LockOutlined />}
+                onClick={() => navigate(`/admin/returns/create?order_id=${order_id}`)}
+                disabled={!canCreateReturn}
+              >
+                Hoàn tiền / Trả hàng
+              </Button>
+            </Tooltip>
           )}
         </Space>
       </Flex>
@@ -470,7 +489,7 @@ const OrderDetail = () => {
               },
             }}
           >
-            <OrderManagement data={order} locked={locked} />
+            <OrderManagement data={order} locked={locked} canEdit={canEditOrder} />
           </Card>
         </Flex>
 

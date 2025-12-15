@@ -4,6 +4,7 @@ import React, { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '@shared/contexts/authcontext';
 import { employeeApi } from '@admin/api/employeeApi';
+import { permissionApi } from '@admin/api/permissionApi';
 import { useNotification } from '@shared/hooks/useNotification';
 import {
   getData,
@@ -32,6 +33,18 @@ const EmployeeLogin = () => {
       if (isSuccess(res)) {
         const data = getData(res);
 
+        // Load permissions cho employee sau khi login
+        let permissions = {};
+        try {
+          const permRes = await permissionApi.getMyPermissions();
+          if (isSuccess(permRes)) {
+            const permData = getData(permRes);
+            permissions = permData?.permissions || {};
+          }
+        } catch (permError) {
+          console.error('Error loading permissions:', permError);
+        }
+
         notification.success({
           message: 'Đăng nhập thành công',
           description: getMessage(res) || 'Chào mừng bạn quay trở lại!',
@@ -47,6 +60,7 @@ const EmployeeLogin = () => {
             avatar: data?.user?.avatar,
             role: data?.user?.role,
           },
+          permissions,
         });
 
         navigate('/admin/overview');

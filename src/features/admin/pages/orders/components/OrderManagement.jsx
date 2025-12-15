@@ -12,13 +12,15 @@ import {
   Divider,
   Space,
   Spin,
+  Alert,
+  Tooltip,
 } from 'antd';
 import {
   HomeOutlined,
-  SwapOutlined,
   CheckOutlined,
   EditOutlined,
   CloseOutlined,
+  LockOutlined,
 } from '@ant-design/icons';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -27,7 +29,9 @@ import { useNotification } from '@shared/hooks/useNotification';
 
 const { Text } = Typography;
 
-export default function OrderManagement({ data, locked }) {
+export default function OrderManagement({ data, locked, canEdit = true }) {
+  // Combined lock: either status-based lock or permission-based lock
+  const isLocked = locked || !canEdit;
   const [form] = Form.useForm();
   const navigate = useNavigate();
   const { notification } = useNotification();
@@ -199,8 +203,17 @@ export default function OrderManagement({ data, locked }) {
       layout="vertical"
       style={{ width: '100%' }}
       onFinish={handleUpdate}
-      disabled={locked}
+      disabled={isLocked}
     >
+      {!canEdit && !locked && (
+        <Alert
+          message="Bạn không có quyền chỉnh sửa đơn hàng"
+          type="warning"
+          showIcon
+          icon={<LockOutlined />}
+          style={{ marginBottom: 'var(--spacing-md)' }}
+        />
+      )}
       {canUpdateWarehouse && (
         <>
           <Card
@@ -223,7 +236,7 @@ export default function OrderManagement({ data, locked }) {
                   Kho nguồn (Trung Quốc)
                 </Text>
               </Space>
-              {!isEditingWarehouse && !locked && (
+              {!isEditingWarehouse && !isLocked && (
                 <Button
                   type="link"
                   size="small"
