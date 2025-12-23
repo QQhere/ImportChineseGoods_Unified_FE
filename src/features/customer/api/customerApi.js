@@ -41,6 +41,17 @@ export const customerApi = {
     return axios.patch(apiUrl, data);
   },
 
+  // Password reset
+  forgotPassword: (email) => {
+    const apiUrl = '/customer/forgot-password';
+    return axios.post(apiUrl, { email });
+  },
+
+  resetPassword: (token, password) => {
+    const apiUrl = '/customer/reset-password';
+    return axios.post(apiUrl, { token, password });
+  },
+
   // Admin methods
   getCustomerById: (id) => {
     const apiUrl = `/customer/${id}`;

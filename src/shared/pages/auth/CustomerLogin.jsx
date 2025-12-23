@@ -1,8 +1,8 @@
-import { Button, Form, Flex, Input, Card, Typography, Space } from 'antd';
+import { Button, Form, Flex, Input, Card, Typography, Space, Divider } from 'antd';
 import { UserOutlined, LockOutlined, LoginOutlined, ShopOutlined } from '@ant-design/icons';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import { customerApi } from '@customer/api/customerApi';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AuthContext } from '@shared/contexts/authcontext';
 import { useNotification } from '@shared/hooks/useNotification';
 import {
@@ -13,14 +13,37 @@ import {
   getValidationErrors,
 } from '@shared/utils/responseHelper';
 import { emailRules, passwordRules } from '@shared/utils/validationRules';
+import GoogleLoginButton from '@shared/components/GoogleLoginButton';
 
-const { Title, Text } = Typography;
+const { Title, Text, Link } = Typography;
 
 const CustomerLogin = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { setAuth } = useContext(AuthContext);
   const [loading, setLoading] = useState(false);
   const { notification } = useNotification();
+
+  // Check for OAuth error or session expiry on mount
+  useEffect(() => {
+    const error = searchParams.get('error');
+    const sessionExpired = searchParams.get('session_expired');
+    const message = searchParams.get('message');
+
+    if (error === 'oauth_failed') {
+      notification.error({
+        message: 'Đăng nhập thất bại',
+        description: message || 'Không thể đăng nhập bằng Google. Vui lòng thử lại.',
+      });
+    }
+
+    if (sessionExpired === 'true') {
+      notification.warning({
+        message: 'Phiên đăng nhập hết hạn',
+        description: 'Vui lòng đăng nhập lại để tiếp tục.',
+      });
+    }
+  }, [searchParams, notification]);
 
   const onFinish = async (values) => {
     const { email, password } = values;
@@ -166,7 +189,7 @@ const CustomerLogin = () => {
               />
             </Form.Item>
 
-            <Form.Item style={{ marginBottom: 'var(--spacing-md)' }}>
+            <Form.Item style={{ marginBottom: 'var(--spacing-sm)' }}>
               <Button
                 type="primary"
                 htmlType="submit"
@@ -182,6 +205,26 @@ const CustomerLogin = () => {
               >
                 Đăng nhập
               </Button>
+            </Form.Item>
+
+            <Form.Item style={{ marginBottom: 'var(--spacing-sm)', textAlign: 'right' }}>
+              <Button
+                type="link"
+                onClick={() => navigate('/forgot-password')}
+                style={{ padding: 0, color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)' }}
+              >
+                Quên mật khẩu?
+              </Button>
+            </Form.Item>
+
+            <Divider plain style={{ margin: 'var(--spacing-sm) 0' }}>
+              <Text type="secondary" style={{ fontSize: 'var(--font-size-sm)' }}>
+                Hoặc
+              </Text>
+            </Divider>
+
+            <Form.Item style={{ marginBottom: 'var(--spacing-md)' }}>
+              <GoogleLoginButton text="Đăng nhập với Google" />
             </Form.Item>
 
             <Form.Item style={{ marginBottom: 0, textAlign: 'center' }}>

@@ -25,6 +25,8 @@ import AdminLayout from '@/layouts/AdminLayout';
 // Auth pages - Keep non-lazy (needed for initial load)
 import CustomerLogin from '@shared/pages/auth/CustomerLogin';
 import Register from '@shared/pages/auth/Register';
+import ForgotPassword from '@shared/pages/auth/ForgotPassword';
+import ResetPassword from '@shared/pages/auth/ResetPassword';
 import EmployeeLogin from '@shared/pages/auth/EmployeeLogin';
 import NotFound from '@shared/pages/NotFound';
 import Unauthorized from '@shared/pages/Unauthorized';
@@ -46,6 +48,7 @@ const CustomerConsignmentPage = lazy(() => import('@customer/pages/consignments/
 const Deposits = lazy(() => import('@customer/pages/payment/Deposits'));
 const Withdraws = lazy(() => import('@customer/pages/payment/Withdraws'));
 const Transactions = lazy(() => import('@customer/pages/payment/Transactions'));
+const PaymentResult = lazy(() => import('@customer/pages/payment/PaymentResult'));
 const CustomerComplaintsPage = lazy(() => import('@customer/pages/complaints/ComplaintPage'));
 const CustomerInfoPage = lazy(() => import('@customer/pages/information/InfoPage'));
 const CustomerReturnsPage = lazy(() => import('@customer/pages/returns/screens/Returns'));
@@ -112,6 +115,14 @@ const router = createBrowserRouter([
   {
     path: '/register',
     element: <Register />,
+  },
+  {
+    path: '/forgot-password',
+    element: <ForgotPassword />,
+  },
+  {
+    path: '/reset-password',
+    element: <ResetPassword />,
   },
   {
     path: '/admin/login',
@@ -194,6 +205,14 @@ const router = createBrowserRouter([
         element: (
           <Suspense fallback={<LoadingFallback />}>
             <Transactions />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'payment-result',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <PaymentResult />
           </Suspense>
         ),
       },

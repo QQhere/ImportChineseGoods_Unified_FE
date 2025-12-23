@@ -16,6 +16,8 @@ import {
   Input,
   Upload,
   Table,
+  InputNumber,
+  Radio,
 } from 'antd';
 import {
   FileTextOutlined,
@@ -31,6 +33,8 @@ import {
   PlusOutlined,
   HistoryOutlined,
   RollbackOutlined,
+  WalletOutlined,
+  CreditCardOutlined,
 } from '@ant-design/icons';
 import React, { useEffect, useState } from 'react';
 const { Text, Title } = Typography;
@@ -40,6 +44,7 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import { orderApi } from '@customer/api/orderApi';
 import { complaintApi } from '@customer/api/complaintApi';
 import { warehouseApi } from '@shared/api/warehouseApi';
+import { paymentApi } from '@customer/api/paymentApi';
 import { formatUnit } from '@shared/utils/formatUnit';
 import formatDate from '@shared/utils/formatDate';
 import Products from '../components/Products';
@@ -62,26 +67,26 @@ function OrderDetail() {
   const [updatingWarehouse, setUpdatingWarehouse] = useState(false);
   const [isEditingWarehouse, setIsEditingWarehouse] = useState(false);
   const [selectedWarehouseId, setSelectedWarehouseId] = useState(null);
-
-  // Complaint modal
   const [complaintModalOpen, setComplaintModalOpen] = useState(false);
   const [complaintLoading, setComplaintLoading] = useState(false);
   const [fileList, setFileList] = useState([]);
   const [complaintForm] = Form.useForm();
-
-  // Payment history
   const [paymentHistory, setPaymentHistory] = useState([]);
   const [loadingPayments, setLoadingPayments] = useState(false);
-
-  // Order returns
   const [orderReturns, setOrderReturns] = useState([]);
   const [loadingReturns, setLoadingReturns] = useState(false);
-
-  // Complaints
   const [complaints, setComplaints] = useState([]);
   const [complaintsLoading, setComplaintsLoading] = useState(false);
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState('balance');
+  const [paymentAmount, setPaymentAmount] = useState(0);
+  const [paymentLoading, setPaymentLoading] = useState(false);
+  const [depositModalOpen, setDepositModalOpen] = useState(false);
+  const [depositMethod, setDepositMethod] = useState('balance');
+  const [depositInfo, setDepositInfo] = useState(null);
+  const [depositLoading, setDepositLoading] = useState(false);
+  const [loadingDepositInfo, setLoadingDepositInfo] = useState(false);
 
-  // Các trạng thái cho phép thay đổi kho đích
   const allowedStatusesForWarehouseUpdate = ['waiting_deposit', 'deposited', 'ordering'];
   const canUpdateWarehouse = allowedStatusesForWarehouseUpdate.includes(order.status);
 
@@ -103,7 +108,6 @@ function OrderDetail() {
     fetchOrder();
   }, [order_id]);
 
-  // Fetch payment history
   useEffect(() => {
     const fetchPaymentHistory = async () => {
       if (!order_id) return;
@@ -123,7 +127,6 @@ function OrderDetail() {
     fetchPaymentHistory();
   }, [order_id]);
 
-  // Fetch order returns
   useEffect(() => {
     const fetchOrderReturns = async () => {
       if (!order_id) return;
@@ -132,7 +135,6 @@ function OrderDetail() {
         const response = await orderApi.getOrderReturns(order_id);
         if (isSuccess(response)) {
           const data = getData(response);
-          // Filter to only get returns for this specific order
           const filtered = (data?.returns || []).filter((r) => r.order_id === order_id);
           setOrderReturns(filtered);
         }
@@ -145,7 +147,6 @@ function OrderDetail() {
     fetchOrderReturns();
   }, [order_id]);
 
-  // Fetch complaints
   useEffect(() => {
     const fetchComplaints = async () => {
       if (!order_id) return;
@@ -165,7 +166,6 @@ function OrderDetail() {
     fetchComplaints();
   }, [order_id]);
 
-  // Fetch danh sách kho đích khi bắt đầu chỉnh sửa
   useEffect(() => {
     const fetchWarehouses = async () => {
       if (!isEditingWarehouse) return;
@@ -226,7 +226,6 @@ function OrderDetail() {
     setSelectedWarehouseId(order.destination_warehouse_id);
   };
 
-  // Handle complaint submission
   const handleSubmitComplaint = async (values) => {
     setComplaintLoading(true);
     let imageUrl = null;
@@ -282,7 +281,208 @@ function OrderDetail() {
     }
   };
 
-  // Payment history columns
+  const openPaymentModal = () => {
+    setPaymentAmount(order.outstanding_amount || 0);
+    setPaymentMethod('balance');
+    setPaymentModalOpen(true);
+  };
+
+  const openDepositModal = async () => {
+    setLoadingDepositInfo(true);
+    setDepositModalOpen(true);
+    try {
+      const response = await orderApi.getDepositInfo(order.id);
+      if (isSuccess(response)) {
+        const data = getData(response);
+        setDepositInfo(data);
+      } else {
+        notification.error({
+          message: 'Lỗi',
+          description: response?.message || 'Không thể lấy thông tin đặt cọc.',
+        });
+        setDepositModalOpen(false);
+      }
+    } catch (error) {
+      notification.error({
+        message: 'Lỗi',
+        description: 'Đã xảy ra lỗi khi lấy thông tin đặt cọc.',
+      });
+      setDepositModalOpen(false);
+    } finally {
+      setLoadingDepositInfo(false);
+    }
+  };
+
+  const handleDeposit = async () => {
+    if (!depositInfo) return;
+
+    const depositAmount = depositInfo.remainingDeposit;
+
+    if (depositAmount <= 0) {
+      notification.info({
+        message: 'Đơn hàng đã đủ cọc',
+        description: 'Không cần đặt cọc thêm.',
+      });
+      setDepositModalOpen(false);
+      return;
+    }
+
+    setDepositLoading(true);
+
+    try {
+      if (depositMethod === 'momo') {
+        if (depositAmount < 10000) {
+          notification.error({
+            message: 'Số tiền tối thiểu',
+            description: 'Thanh toán qua Momo yêu cầu tối thiểu 10,000đ.',
+          });
+          setDepositLoading(false);
+          return;
+        }
+
+        const response = await paymentApi.createMomoPayment(
+          depositAmount,
+          'order_deposit',
+          order.id,
+          `Đặt cọc đơn hàng ${order.id}`
+        );
+
+        if (isSuccess(response)) {
+          const responseData = getData(response);
+          if (responseData?.payUrl) {
+            window.location.href = responseData.payUrl;
+          } else {
+            notification.error({
+              message: 'Lỗi thanh toán',
+              description: 'Không nhận được link thanh toán từ Momo.',
+            });
+          }
+        } else {
+          notification.error({
+            message: 'Lỗi thanh toán',
+            description: response?.message || 'Không thể tạo yêu cầu thanh toán Momo.',
+          });
+        }
+      } else {
+        if (!depositInfo.canDepositFromBalance) {
+          notification.error({
+            message: 'Số dư không đủ',
+            description: 'Số dư ví không đủ để đặt cọc. Vui lòng nạp thêm tiền hoặc chọn thanh toán qua Momo.',
+          });
+          setDepositLoading(false);
+          return;
+        }
+
+        const response = await orderApi.depositFromBalance(order.id, depositAmount);
+
+        if (isSuccess(response)) {
+          notification.success({
+            message: 'Đặt cọc thành công',
+            description: `Đã đặt cọc ${formatUnit.moneyVN(depositAmount)} cho đơn hàng.`,
+          });
+          setDepositModalOpen(false);
+          setTimeout(() => {
+            navigate(0);
+          }, 1000);
+        } else {
+          notification.error({
+            message: 'Đặt cọc thất bại',
+            description: response?.message || 'Không thể đặt cọc từ ví. Vui lòng kiểm tra số dư.',
+          });
+        }
+      }
+    } catch (error) {
+      notification.error({
+        message: 'Lỗi',
+        description: error.message || 'Đã xảy ra lỗi khi đặt cọc.',
+      });
+    } finally {
+      setDepositLoading(false);
+    }
+  };
+
+  const handlePayment = async () => {
+    if (!paymentAmount || paymentAmount <= 0) {
+      notification.error({
+        message: 'Số tiền không hợp lệ',
+        description: 'Vui lòng nhập số tiền thanh toán lớn hơn 0.',
+      });
+      return;
+    }
+
+    if (paymentAmount > order.outstanding_amount) {
+      notification.error({
+        message: 'Số tiền vượt quá',
+        description: 'Số tiền thanh toán không được vượt quá số tiền còn nợ.',
+      });
+      return;
+    }
+
+    setPaymentLoading(true);
+
+    try {
+      if (paymentMethod === 'momo') {
+        if (paymentAmount < 10000) {
+          notification.error({
+            message: 'Số tiền tối thiểu',
+            description: 'Thanh toán qua Momo yêu cầu tối thiểu 10,000đ.',
+          });
+          setPaymentLoading(false);
+          return;
+        }
+
+        const response = await paymentApi.createMomoPayment(
+          paymentAmount,
+          'order_payment',
+          order.id,
+          `Thanh toán đơn hàng ${order.id}`
+        );
+
+        if (isSuccess(response)) {
+          const responseData = getData(response);
+          if (responseData?.payUrl) {
+            window.location.href = responseData.payUrl;
+          } else {
+            notification.error({
+              message: 'Lỗi thanh toán',
+              description: 'Không nhận được link thanh toán từ Momo.',
+            });
+          }
+        } else {
+          notification.error({
+            message: 'Lỗi thanh toán',
+            description: response?.message || 'Không thể tạo yêu cầu thanh toán Momo.',
+          });
+        }
+      } else {
+        const response = await orderApi.payFromBalance(order.id, paymentAmount);
+
+        if (isSuccess(response)) {
+          notification.success({
+            message: 'Thanh toán thành công',
+            description: `Đã thanh toán ${formatUnit.moneyVN(paymentAmount)} từ ví.`,
+          });
+          setPaymentModalOpen(false);
+          setTimeout(() => {
+            navigate(0);
+          }, 1000);
+        } else {
+          notification.error({
+            message: 'Thanh toán thất bại',
+            description: response?.message || 'Không thể thanh toán từ ví. Vui lòng kiểm tra số dư.',
+          });
+        }
+      }
+    } catch (error) {
+      notification.error({
+        message: 'Lỗi',
+        description: error.message || 'Đã xảy ra lỗi khi thanh toán.',
+      });
+    } finally {
+      setPaymentLoading(false);
+    }
+  };
+
   const paymentColumns = [
     {
       title: 'Thời gian',
@@ -309,7 +509,6 @@ function OrderDetail() {
     },
   ];
 
-  // Order returns status tag
   const getReturnStatusTag = (status) => {
     const statusMap = {
       pending: { color: 'default', text: 'Chờ xử lý' },
@@ -361,7 +560,6 @@ function OrderDetail() {
         </Button>
       </Flex>
 
-      {/* Complaint Modal */}
       <Modal
         title={
           <span>
@@ -442,6 +640,266 @@ function OrderDetail() {
             </Space>
           </Form.Item>
         </Form>
+      </Modal>
+
+      <Modal
+        title={
+          <span>
+            <CreditCardOutlined style={{ color: 'var(--customer-primary)', marginRight: 8 }} />
+            Thanh toán đơn hàng #{order.id}
+          </span>
+        }
+        open={paymentModalOpen}
+        onCancel={() => setPaymentModalOpen(false)}
+        footer={null}
+        width={500}
+      >
+        <Flex vertical gap="var(--spacing-lg)" style={{ marginTop: 16 }}>
+          <Card size="small" style={{ backgroundColor: 'var(--color-background-light)' }}>
+            <Flex justify="space-between">
+              <Text>Còn nợ:</Text>
+              <Text strong style={{ color: 'var(--color-error)', fontSize: 16 }}>
+                {formatUnit.moneyVN(order.outstanding_amount)}
+              </Text>
+            </Flex>
+          </Card>
+
+          <div>
+            <Text strong style={{ display: 'block', marginBottom: 8 }}>
+              Số tiền thanh toán:
+            </Text>
+            <InputNumber
+              style={{ width: '100%' }}
+              size="large"
+              min={1000}
+              max={order.outstanding_amount}
+              value={paymentAmount}
+              onChange={(value) => setPaymentAmount(value)}
+              formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+              parser={(value) => value.replace(/\$\s?|(,*)/g, '')}
+              addonAfter="VNĐ"
+            />
+            <Flex gap="small" style={{ marginTop: 8 }}>
+              <Button
+                size="small"
+                onClick={() => setPaymentAmount(Math.min(100000, order.outstanding_amount))}
+              >
+                100k
+              </Button>
+              <Button
+                size="small"
+                onClick={() => setPaymentAmount(Math.min(500000, order.outstanding_amount))}
+              >
+                500k
+              </Button>
+              <Button
+                size="small"
+                onClick={() => setPaymentAmount(Math.min(1000000, order.outstanding_amount))}
+              >
+                1M
+              </Button>
+              <Button size="small" type="primary" onClick={() => setPaymentAmount(order.outstanding_amount)}>
+                Tất cả
+              </Button>
+            </Flex>
+          </div>
+
+          <div>
+            <Text strong style={{ display: 'block', marginBottom: 8 }}>
+              Phương thức thanh toán:
+            </Text>
+            <Radio.Group
+              value={paymentMethod}
+              onChange={(e) => setPaymentMethod(e.target.value)}
+              style={{ width: '100%' }}
+            >
+              <Space direction="vertical" style={{ width: '100%' }}>
+                <Radio.Button
+                  value="balance"
+                  style={{
+                    width: '100%',
+                    height: 'auto',
+                    padding: '12px 16px',
+                    borderRadius: 8,
+                  }}
+                >
+                  <Flex align="center" gap="small">
+                    <WalletOutlined style={{ fontSize: 20, color: 'var(--customer-primary)' }} />
+                    <div>
+                      <Text strong>Thanh toán từ ví</Text>
+                      <br />
+                      <Text type="secondary" style={{ fontSize: 12 }}>
+                        Trừ tiền trực tiếp từ số dư ví của bạn
+                      </Text>
+                    </div>
+                  </Flex>
+                </Radio.Button>
+                <Radio.Button
+                  value="momo"
+                  style={{
+                    width: '100%',
+                    height: 'auto',
+                    padding: '12px 16px',
+                    borderRadius: 8,
+                  }}
+                >
+                  <Flex align="center" gap="small">
+                    <img
+                      src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png"
+                      alt="Momo"
+                      style={{ width: 24, height: 24 }}
+                    />
+                    <div>
+                      <Text strong>Thanh toán qua Momo</Text>
+                      <br />
+                      <Text type="secondary" style={{ fontSize: 12 }}>
+                        Chuyển hướng đến ứng dụng Momo (tối thiểu 10,000đ)
+                      </Text>
+                    </div>
+                  </Flex>
+                </Radio.Button>
+              </Space>
+            </Radio.Group>
+          </div>
+
+          <Flex gap="small" justify="flex-end">
+            <Button onClick={() => setPaymentModalOpen(false)}>Hủy</Button>
+            <Button type="primary" onClick={handlePayment} loading={paymentLoading}>
+              {paymentMethod === 'momo' ? 'Thanh toán với Momo' : 'Xác nhận thanh toán'}
+            </Button>
+          </Flex>
+        </Flex>
+      </Modal>
+
+      <Modal
+        title={
+          <span>
+            <DollarOutlined style={{ color: '#fa8c16', marginRight: 8 }} />
+            Đặt cọc đơn hàng #{order.id}
+          </span>
+        }
+        open={depositModalOpen}
+        onCancel={() => {
+          setDepositModalOpen(false);
+          setDepositInfo(null);
+        }}
+        footer={null}
+        width={500}
+      >
+        <Spin spinning={loadingDepositInfo}>
+          {depositInfo && (
+            <Flex vertical gap="var(--spacing-lg)" style={{ marginTop: 16 }}>
+              <Card size="small" style={{ backgroundColor: 'var(--color-background-light)' }}>
+                <Flex vertical gap="small">
+                  <Flex justify="space-between">
+                    <Text>Tiền cọc tối thiểu:</Text>
+                    <Text strong style={{ color: 'var(--customer-primary)', fontSize: 16 }}>
+                      {formatUnit.moneyVN(depositInfo.minDeposit)}
+                    </Text>
+                  </Flex>
+                  <Flex justify="space-between">
+                    <Text>Đã cọc:</Text>
+                    <Text style={{ color: 'var(--color-success)' }}>
+                      {formatUnit.moneyVN(depositInfo.amountPaid)}
+                    </Text>
+                  </Flex>
+                  <Flex justify="space-between">
+                    <Text>Còn phải cọc:</Text>
+                    <Text strong style={{ color: '#fa8c16', fontSize: 18 }}>
+                      {formatUnit.moneyVN(depositInfo.remainingDeposit)}
+                    </Text>
+                  </Flex>
+                  <Flex justify="space-between" style={{ borderTop: '1px dashed var(--color-border)', paddingTop: 8 }}>
+                    <Text type="secondary">Số dư ví của bạn:</Text>
+                    <Text style={{ color: depositInfo.canDepositFromBalance ? 'var(--color-success)' : 'var(--color-error)' }}>
+                      {formatUnit.moneyVN(depositInfo.customerBalance)}
+                    </Text>
+                  </Flex>
+                </Flex>
+              </Card>
+
+              <div>
+                <Text strong style={{ display: 'block', marginBottom: 8 }}>
+                  Phương thức đặt cọc:
+                </Text>
+                <Radio.Group
+                  value={depositMethod}
+                  onChange={(e) => setDepositMethod(e.target.value)}
+                  style={{ width: '100%' }}
+                >
+                  <Space direction="vertical" style={{ width: '100%' }}>
+                    <Radio.Button
+                      value="balance"
+                      style={{
+                        width: '100%',
+                        height: 'auto',
+                        padding: '12px 16px',
+                        borderRadius: 8,
+                      }}
+                      disabled={!depositInfo.canDepositFromBalance}
+                    >
+                      <Flex align="center" gap="small">
+                        <WalletOutlined style={{ fontSize: 20, color: depositInfo.canDepositFromBalance ? 'var(--customer-primary)' : '#bfbfbf' }} />
+                        <div>
+                          <Text strong style={{ color: depositInfo.canDepositFromBalance ? undefined : '#bfbfbf' }}>
+                            Đặt cọc từ ví
+                          </Text>
+                          <br />
+                          <Text type="secondary" style={{ fontSize: 12 }}>
+                            {depositInfo.canDepositFromBalance
+                              ? 'Trừ tiền trực tiếp từ số dư ví của bạn'
+                              : 'Số dư không đủ để đặt cọc'}
+                          </Text>
+                        </div>
+                      </Flex>
+                    </Radio.Button>
+                    <Radio.Button
+                      value="momo"
+                      style={{
+                        width: '100%',
+                        height: 'auto',
+                        padding: '12px 16px',
+                        borderRadius: 8,
+                      }}
+                    >
+                      <Flex align="center" gap="small">
+                        <img
+                          src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png"
+                          alt="Momo"
+                          style={{ width: 24, height: 24 }}
+                        />
+                        <div>
+                          <Text strong>Đặt cọc qua Momo</Text>
+                          <br />
+                          <Text type="secondary" style={{ fontSize: 12 }}>
+                            Chuyển hướng đến ứng dụng Momo (tối thiểu 10,000đ)
+                          </Text>
+                        </div>
+                      </Flex>
+                    </Radio.Button>
+                  </Space>
+                </Radio.Group>
+              </div>
+
+              <Flex gap="small" justify="flex-end">
+                <Button onClick={() => {
+                  setDepositModalOpen(false);
+                  setDepositInfo(null);
+                }}>
+                  Hủy
+                </Button>
+                <Button
+                  type="primary"
+                  onClick={handleDeposit}
+                  loading={depositLoading}
+                  style={{ backgroundColor: '#fa8c16', borderColor: '#fa8c16' }}
+                >
+                  {depositMethod === 'momo' ? 'Đặt cọc với Momo' : 'Xác nhận đặt cọc'}
+                </Button>
+              </Flex>
+            </Flex>
+          )}
+        </Spin>
       </Modal>
 
       <Row gutter={[16, 16]}>
@@ -557,7 +1015,6 @@ function OrderDetail() {
             </Descriptions>
           </Card>
 
-          {/* Thông tin kho vận */}
           <Card
             title={
               <span>
@@ -583,7 +1040,6 @@ function OrderDetail() {
             }}
           >
             <Row gutter={[16, 16]}>
-              {/* Kho nguồn (Trung Quốc) */}
               <Col xs={24} md={8}>
                 <Card
                   size="small"
@@ -619,7 +1075,6 @@ function OrderDetail() {
                 </Card>
               </Col>
 
-              {/* Kho hiện tại */}
               <Col xs={24} md={8}>
                 <Card
                   size="small"
@@ -665,7 +1120,6 @@ function OrderDetail() {
                 </Card>
               </Col>
 
-              {/* Kho đích (Việt Nam) */}
               <Col xs={24} md={8}>
                 <Card
                   size="small"
@@ -804,7 +1258,6 @@ function OrderDetail() {
               },
             }}
           >
-            {/* Tổng kết thanh toán */}
             <Flex vertical gap="small" style={{ marginBottom: 'var(--spacing-lg)' }}>
               <Flex justify="space-between" align="center">
                 <Text
@@ -863,9 +1316,32 @@ function OrderDetail() {
                   {formatUnit.moneyVN(order.outstanding_amount)}
                 </Text>
               </Flex>
+
+              {order.status === 'waiting_deposit' && (
+                <Button
+                  type="primary"
+                  icon={<DollarOutlined />}
+                  onClick={openDepositModal}
+                  style={{ marginTop: 'var(--spacing-base)', backgroundColor: '#fa8c16', borderColor: '#fa8c16' }}
+                  block
+                >
+                  Đặt cọc ngay
+                </Button>
+              )}
+
+              {order.outstanding_amount > 0 && order.status !== 'waiting_deposit' && (
+                <Button
+                  type="primary"
+                  icon={<CreditCardOutlined />}
+                  onClick={openPaymentModal}
+                  style={{ marginTop: 'var(--spacing-base)' }}
+                  block
+                >
+                  Thanh toán ngay
+                </Button>
+              )}
             </Flex>
 
-            {/* Lịch sử thanh toán - chỉ hiển thị khi có dữ liệu */}
             {paymentHistory.length > 0 && (
               <div
                 style={{
@@ -913,7 +1389,6 @@ function OrderDetail() {
             <Products data={products} applicable_rate={order.applicable_rate} />
           </Card>
 
-          {/* Thông tin trả hàng/hoàn tiền - chỉ hiển thị khi có dữ liệu */}
           {orderReturns.length > 0 && (
             <Card
               title={
@@ -996,7 +1471,6 @@ function OrderDetail() {
             </Card>
           )}
 
-          {/* Lịch sử khiếu nại - chỉ hiển thị khi có dữ liệu */}
           {complaints.length > 0 && (
             <Card
               title={

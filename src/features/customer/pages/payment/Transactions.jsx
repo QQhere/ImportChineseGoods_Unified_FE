@@ -2,8 +2,8 @@ import { transactionApi } from '@customer/api/transactionApi';
 import statusTagMapping from '@shared/components/ui/Tag';
 import formatDate from '@shared/utils/formatDate';
 import { formatUnit } from '@shared/utils/formatUnit';
-import { Breadcrumb, Button, Flex, Select, Table, Typography, Card, Space, Statistic } from 'antd';
-import { HistoryOutlined, WalletOutlined } from '@ant-design/icons';
+import { Breadcrumb, Button, Flex, Select, Table, Typography, Card, Space, Statistic, Tag } from 'antd';
+import { HistoryOutlined, WalletOutlined, CreditCardOutlined } from '@ant-design/icons';
 import React, { useEffect, useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
@@ -145,6 +145,25 @@ function Transactions() {
         return <Text style={{ color: typeInfo?.color }}>{typeInfo?.label}</Text>;
       },
       width: 120,
+    },
+    {
+      title: 'Phương thức',
+      dataIndex: 'payment_method',
+      render: (method) => {
+        if (method === 'momo') {
+          return (
+            <Tag color="magenta" icon={<CreditCardOutlined />}>
+              Momo
+            </Tag>
+          );
+        }
+        return (
+          <Tag color="blue" icon={<WalletOutlined />}>
+            Ví
+          </Tag>
+        );
+      },
+      width: 110,
     },
     {
       title: 'Nội dung',

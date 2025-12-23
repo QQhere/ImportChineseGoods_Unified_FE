@@ -1,4 +1,4 @@
-import { Button, Flex, Form, Input, Card, Typography, Space } from 'antd';
+import { Button, Flex, Form, Input, Card, Typography, Space, Divider } from 'antd';
 import {
   UserOutlined,
   MailOutlined,
@@ -12,7 +12,6 @@ import { customerApi } from '@customer/api/customerApi';
 import { useNavigate } from 'react-router-dom';
 import { useNotification } from '@shared/hooks/useNotification';
 import {
-  getData,
   getMessage,
   isSuccess,
   hasValidationErrors,
@@ -25,6 +24,7 @@ import {
   passwordRules,
   confirmPasswordRules,
 } from '@shared/utils/validationRules';
+import GoogleLoginButton from '@shared/components/GoogleLoginButton';
 
 const { Title, Text } = Typography;
 
@@ -211,7 +211,7 @@ const Register = () => {
               />
             </Form.Item>
 
-            <Form.Item style={{ marginBottom: 'var(--spacing-md)' }}>
+            <Form.Item style={{ marginBottom: 'var(--spacing-sm)' }}>
               <Button
                 type="primary"
                 htmlType="submit"
@@ -227,6 +227,16 @@ const Register = () => {
               >
                 Đăng ký
               </Button>
+            </Form.Item>
+
+            <Divider plain style={{ margin: 'var(--spacing-sm) 0' }}>
+              <Text type="secondary" style={{ fontSize: 'var(--font-size-sm)' }}>
+                Hoặc
+              </Text>
+            </Divider>
+
+            <Form.Item style={{ marginBottom: 'var(--spacing-md)' }}>
+              <GoogleLoginButton text="Đăng ký với Google" />
             </Form.Item>
 
             <Form.Item style={{ marginBottom: 0, textAlign: 'center' }}>

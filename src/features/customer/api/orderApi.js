@@ -54,4 +54,22 @@ export const orderApi = {
     const apiUrl = `/order-returns?search=${orderId}`;
     return axios.get(apiUrl);
   },
+
+  // Customer: Pay order from balance
+  payFromBalance: (orderId, amount) => {
+    const apiUrl = `/order/${orderId}/pay-from-balance`;
+    return axios.post(apiUrl, { amount });
+  },
+
+  // Customer: Get deposit info for order
+  getDepositInfo: (orderId) => {
+    const apiUrl = `/order/${orderId}/deposit-info`;
+    return axios.get(apiUrl);
+  },
+
+  // Customer: Deposit order from balance
+  depositFromBalance: (orderId, amount) => {
+    const apiUrl = `/order/${orderId}/deposit`;
+    return axios.post(apiUrl, { amount });
+  },
 };

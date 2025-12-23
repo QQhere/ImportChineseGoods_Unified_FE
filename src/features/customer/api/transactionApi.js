@@ -20,17 +20,17 @@ export const transactionApi = {
     return axios.post(apiUrl, data);
   },
 
-  // Query giao dich voi filter
+  // Customer: xem lịch sử giao dịch của mình
   queryTransaction: (query, page, pageSize) => {
-    const apiUrl = '/transaction/query';
+    const apiUrl = '/transaction/my-transactions';
     return axios.get(apiUrl, {
       params: { ...query, page, pageSize },
     });
   },
 
-  // Huy giao dich (dang xu ly)
+  // Customer: hủy yêu cầu rút tiền của mình
   cancelTransaction: (id) => {
-    const apiUrl = `/transaction/cancel/${id}`;
+    const apiUrl = `/transaction/my-cancel/${id}`;
     return axios.post(apiUrl);
   },
 

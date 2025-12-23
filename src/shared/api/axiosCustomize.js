@@ -6,6 +6,21 @@ const instance = axios.create({
   withCredentials: true, // Enable sending cookies with requests
 });
 
+// Flag to prevent multiple refresh requests
+let isRefreshing = false;
+let failedQueue = [];
+
+const processQueue = (error, token = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve(token);
+    }
+  });
+  failedQueue = [];
+};
+
 // Add a request interceptor
 instance.interceptors.request.use(
   function (config) {
@@ -44,7 +59,59 @@ instance.interceptors.response.use(
     }
     return response;
   },
-  function (error) {
+  async function (error) {
+    const originalRequest = error.config;
+
+    // Check if error is due to token expiration (EC: -2 or 401 status)
+    if (
+      error?.response?.status === 401 &&
+      error?.response?.data?.EC === -2 &&
+      !originalRequest._retry
+    ) {
+      if (isRefreshing) {
+        // If already refreshing, queue this request
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        })
+          .then(() => {
+            return instance(originalRequest);
+          })
+          .catch((err) => {
+            return Promise.reject(err);
+          });
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      try {
+        // Try to refresh the token
+        const refreshResponse = await axios.post(
+          `${import.meta.env.VITE_BACKEND_URL}/auth/refresh`,
+          {},
+          { withCredentials: true }
+        );
+
+        if (refreshResponse.data?.EC === 0) {
+          // Token refreshed successfully, retry original request
+          processQueue(null);
+          return instance(originalRequest);
+        } else {
+          // Refresh failed, redirect to login
+          processQueue(new Error('Refresh token failed'));
+          window.location.href = '/login?session_expired=true';
+          return Promise.reject(error);
+        }
+      } catch (refreshError) {
+        // Refresh failed, redirect to login
+        processQueue(refreshError);
+        window.location.href = '/login?session_expired=true';
+        return Promise.reject(refreshError);
+      } finally {
+        isRefreshing = false;
+      }
+    }
+
     // Any status codes that falls outside the range of 2xx cause this function to trigger
     if (error?.response?.data) {
       const { EC, EM, DT } = error.response.data;

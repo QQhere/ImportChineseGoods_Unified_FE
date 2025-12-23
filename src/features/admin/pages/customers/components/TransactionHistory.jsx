@@ -1,6 +1,7 @@
 import formatDate from '@shared/utils/formatDate';
 import { formatUnit } from '@shared/utils/formatUnit';
 import { Table, Tag } from 'antd';
+import { WalletOutlined, CreditCardOutlined } from '@ant-design/icons';
 import { useEffect, useState } from 'react';
 
 // Mapping category sang tiếng Việt
@@ -82,6 +83,26 @@ const TransactionHistory = ({ data, total, loading, page, pageSize, onPageChange
         return <Tag color={mapping.color}>{mapping.label}</Tag>;
       },
       width: 120,
+      align: 'center',
+    },
+    {
+      title: 'Phương thức',
+      dataIndex: 'payment_method',
+      render: (method) => {
+        if (method === 'momo') {
+          return (
+            <Tag color="magenta" icon={<CreditCardOutlined />}>
+              Momo
+            </Tag>
+          );
+        }
+        return (
+          <Tag color="blue" icon={<WalletOutlined />}>
+            Ví
+          </Tag>
+        );
+      },
+      width: 100,
       align: 'center',
     },
     {

@@ -8,7 +8,7 @@ import {
 } from '@ant-design/icons';
 import { Breadcrumb, Card, Divider, Flex, Layout, Row, Col, Statistic, Typography } from 'antd';
 import { AuthContext } from '@shared/contexts/authcontext';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { getData } from '@customer/api/getDataApi';
 import { formatUnit } from '@shared/utils/formatUnit';
 import { useNotification } from '@shared/hooks/useNotification';
@@ -18,10 +18,25 @@ const { Title } = Typography;
 const Homepage = () => {
   const { auth, appLoading, setAppLoading } = useContext(AuthContext);
   const { notification } = useNotification();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [balance, setBalance] = useState(0);
   const [ordersCount, setOrdersCount] = useState(0);
   const [consignmentsCount, setConsignmentsCount] = useState(0);
   const [complaintsCount, setComplaintsCount] = useState(0);
+
+  // Show OAuth success notification
+  useEffect(() => {
+    const oauthSuccess = searchParams.get('oauth_success');
+    if (oauthSuccess === 'true') {
+      notification.success({
+        message: 'Đăng nhập thành công',
+        description: 'Chào mừng bạn đã đăng nhập bằng Google!',
+      });
+      // Remove the query param from URL
+      searchParams.delete('oauth_success');
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams, notification]);
 
   useEffect(() => {
     setAppLoading(true);
