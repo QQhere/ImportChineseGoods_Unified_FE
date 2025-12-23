@@ -1,12 +1,3 @@
-/**
- * Permission Constants
- * Định nghĩa tất cả các quyền trong hệ thống (Frontend)
- * Format: PERMISSIONS.MODULE.ACTION
- */
-
-// ═══════════════════════════════════════════════════════════════
-// MODULES - Các module trong hệ thống
-// ═══════════════════════════════════════════════════════════════
 export const MODULES = {
   ORDERS: 'orders',
   CONSIGNMENTS: 'consignments',
@@ -23,9 +14,6 @@ export const MODULES = {
   WAREHOUSES: 'warehouses',
 };
 
-// ═══════════════════════════════════════════════════════════════
-// ACTIONS - Các hành động có thể thực hiện
-// ═══════════════════════════════════════════════════════════════
 export const ACTIONS = {
   VIEW: 'view',
   CREATE: 'create',
@@ -36,12 +24,7 @@ export const ACTIONS = {
   EXPORT: 'export',
 };
 
-// ═══════════════════════════════════════════════════════════════
-// PERMISSIONS - Tất cả các quyền (Nested Object Format)
-// Sử dụng: PERMISSIONS.ORDERS.VIEW, PERMISSIONS.CUSTOMERS.EDIT, etc.
-// ═══════════════════════════════════════════════════════════════
 export const PERMISSIONS = {
-  // Đơn đặt hàng
   ORDERS: {
     VIEW: 'orders.view',
     CREATE: 'orders.create',
@@ -51,7 +34,6 @@ export const PERMISSIONS = {
     CANCEL: 'orders.cancel',
   },
 
-  // Đơn ký gửi
   CONSIGNMENTS: {
     VIEW: 'consignments.view',
     CREATE: 'consignments.create',
@@ -60,7 +42,6 @@ export const PERMISSIONS = {
     CANCEL: 'consignments.cancel',
   },
 
-  // Khách hàng
   CUSTOMERS: {
     VIEW: 'customers.view',
     CREATE: 'customers.create',
@@ -68,7 +49,6 @@ export const PERMISSIONS = {
     DELETE: 'customers.delete',
   },
 
-  // Nhân viên
   EMPLOYEES: {
     VIEW: 'employees.view',
     CREATE: 'employees.create',
@@ -76,7 +56,6 @@ export const PERMISSIONS = {
     DELETE: 'employees.delete',
   },
 
-  // Kho Trung Quốc
   WAREHOUSE_TQ: {
     VIEW: 'warehouse_tq.view',
     CREATE: 'warehouse_tq.create',
@@ -84,7 +63,6 @@ export const PERMISSIONS = {
     DELETE: 'warehouse_tq.delete',
   },
 
-  // Kho Việt Nam
   WAREHOUSE_VN: {
     VIEW: 'warehouse_vn.view',
     CREATE: 'warehouse_vn.create',
@@ -92,7 +70,6 @@ export const PERMISSIONS = {
     DELETE: 'warehouse_vn.delete',
   },
 
-  // Phiếu giao hàng
   DELIVERY: {
     VIEW: 'delivery.view',
     CREATE: 'delivery.create',
@@ -101,7 +78,6 @@ export const PERMISSIONS = {
     EXPORT: 'delivery.export',
   },
 
-  // Giao dịch
   TRANSACTIONS: {
     VIEW: 'transactions.view',
     CREATE: 'transactions.create',
@@ -110,7 +86,6 @@ export const PERMISSIONS = {
     APPROVE: 'transactions.approve',
   },
 
-  // Khiếu nại
   COMPLAINTS: {
     VIEW: 'complaints.view',
     CREATE: 'complaints.create',
@@ -118,7 +93,6 @@ export const PERMISSIONS = {
     DELETE: 'complaints.delete',
   },
 
-  // Đơn hoàn trả
   RETURNS: {
     VIEW: 'returns.view',
     CREATE: 'returns.create',
@@ -127,19 +101,16 @@ export const PERMISSIONS = {
     APPROVE: 'returns.approve',
   },
 
-  // Thống kê
   STATISTICS: {
     VIEW: 'statistics.view',
     EXPORT: 'statistics.export',
   },
 
-  // Tham số hệ thống
   PARAMETERS: {
     VIEW: 'parameters.view',
     EDIT: 'parameters.edit',
   },
 
-  // Quản lý kho
   WAREHOUSES: {
     VIEW: 'warehouses.view',
     CREATE: 'warehouses.create',
@@ -148,9 +119,6 @@ export const PERMISSIONS = {
   },
 };
 
-// ═══════════════════════════════════════════════════════════════
-// MODULE METADATA - Thông tin hiển thị modules
-// ═══════════════════════════════════════════════════════════════
 export const MODULE_METADATA = {
   [MODULES.ORDERS]: {
     name: 'Đơn đặt hàng',
@@ -226,9 +194,6 @@ export const MODULE_METADATA = {
   },
 };
 
-// ═══════════════════════════════════════════════════════════════
-// ACTION LABELS - Tên hiển thị của các actions
-// ═══════════════════════════════════════════════════════════════
 export const ACTION_LABELS = {
   [ACTIONS.VIEW]: 'Xem',
   [ACTIONS.CREATE]: 'Tạo',
@@ -239,9 +204,6 @@ export const ACTION_LABELS = {
   [ACTIONS.EXPORT]: 'Xuất',
 };
 
-// ═══════════════════════════════════════════════════════════════
-// ROLE LABELS - Tên hiển thị của các roles
-// ═══════════════════════════════════════════════════════════════
 export const ROLE_LABELS = {
   admin: 'Quản trị viên',
   accountant: 'Kế toán',

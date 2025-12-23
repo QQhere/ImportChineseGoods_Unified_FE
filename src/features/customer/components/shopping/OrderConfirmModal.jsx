@@ -18,7 +18,6 @@ const OrderConfirmModal = ({ open, onConfirm, onCancel, selectedProducts, shopNa
   const [loadingWarehouses, setLoadingWarehouses] = useState(false);
   const [orderNote, setOrderNote] = useState('');
 
-  // Calculate totals
   const { commodityMoney, purchaseFee, totalMoney, totalQuantity } = useMemo(() => {
     const rate = parseFloat(applicableRate) || 0;
     let totalQty = 0;
@@ -37,7 +36,6 @@ const OrderConfirmModal = ({ open, onConfirm, onCancel, selectedProducts, shopNa
     };
   }, [selectedProducts, applicableRate]);
 
-  // Fetch destination warehouses
   useEffect(() => {
     const fetchWarehouses = async () => {
       setLoadingWarehouses(true);
@@ -47,7 +45,6 @@ const OrderConfirmModal = ({ open, onConfirm, onCancel, selectedProducts, shopNa
           const data = getData(response);
           setWarehouses(data?.warehouses || []);
 
-          // Set default warehouse from user's default_warehouse_id
           if (user?.default_warehouse_id) {
             setSelectedWarehouse(user.default_warehouse_id);
           } else if (data?.warehouses?.length > 0) {
@@ -66,7 +63,6 @@ const OrderConfirmModal = ({ open, onConfirm, onCancel, selectedProducts, shopNa
     }
   }, [open, user?.default_warehouse_id]);
 
-  // Reset note khi modal đóng/mở
   useEffect(() => {
     if (!open) {
       setOrderNote('');
@@ -147,14 +143,12 @@ const OrderConfirmModal = ({ open, onConfirm, onCancel, selectedProducts, shopNa
       okButtonProps={{ disabled: !selectedWarehouse || loadingWarehouses }}
     >
       <Spin spinning={loadingWarehouses}>
-        {/* Shop Info */}
         <Flex align="center" gap="small" style={{ marginBottom: 16 }}>
           <ShopOutlined style={{ color: '#1890ff' }} />
           <Text strong>{shopName}</Text>
           <Text type="secondary">({selectedProducts.length} sản phẩm)</Text>
         </Flex>
 
-        {/* Product Table */}
         <Table
           dataSource={selectedProducts.map((p) => ({ ...p, key: p.id }))}
           columns={columns}
@@ -166,7 +160,6 @@ const OrderConfirmModal = ({ open, onConfirm, onCancel, selectedProducts, shopNa
 
         <Divider />
 
-        {/* Warehouse Selection */}
         <div style={{ marginBottom: 16 }}>
           <Title level={5}>
             <EnvironmentOutlined style={{ marginRight: 8 }} />
@@ -204,7 +197,6 @@ const OrderConfirmModal = ({ open, onConfirm, onCancel, selectedProducts, shopNa
           )}
         </div>
 
-        {/* Order Note */}
         <div style={{ marginBottom: 16 }}>
           <Title level={5}>
             <FileTextOutlined style={{ marginRight: 8 }} />
@@ -222,7 +214,6 @@ const OrderConfirmModal = ({ open, onConfirm, onCancel, selectedProducts, shopNa
 
         <Divider />
 
-        {/* Order Summary */}
         <Flex vertical gap="small">
           <Flex justify="space-between">
             <Text>Số lượng sản phẩm:</Text>

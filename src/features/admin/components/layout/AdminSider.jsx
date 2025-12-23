@@ -27,9 +27,8 @@ const { Sider } = Layout;
 const SiderWeb = () => {
   const { hasPermission, hasAnyPermission, isAdmin, role } = usePermission();
   const location = useLocation();
-  const currentPath = location.pathname.split('/')[2]; // Split by /admin/xxx
+  const currentPath = location.pathname.split('/')[2];
 
-  // Permission checks for each module
   const canViewOrders = hasPermission(PERMISSIONS.ORDERS.VIEW);
   const canViewConsignments = hasPermission(PERMISSIONS.CONSIGNMENTS.VIEW);
   const canViewCustomers = hasPermission(PERMISSIONS.CUSTOMERS.VIEW);
@@ -46,32 +45,27 @@ const SiderWeb = () => {
   const canViewDelivery = hasPermission(PERMISSIONS.DELIVERY.VIEW);
   const canCreateDelivery = hasPermission(PERMISSIONS.DELIVERY.CREATE);
 
-  // Tạo items menu dựa trên permissions
   const items = [
     {
       key: 'menu',
       label: 'Menu',
       type: 'group',
       children: [
-        // Tổng quan - tất cả đều có thể xem
         {
           key: 'overview',
           icon: <PieChartOutlined />,
           label: <Link to="/admin/overview">Tổng quan</Link>,
         },
-        // Đơn đặt hàng
         canViewOrders && {
           key: 'orders',
           icon: <DesktopOutlined />,
           label: <Link to="/admin/orders">Đơn đặt hàng</Link>,
         },
-        // Đơn ký gửi
         canViewConsignments && {
           key: 'consignments',
           icon: <DesktopOutlined />,
           label: <Link to="/admin/consignments">Đơn ký gửi</Link>,
         },
-        // Khách hàng - submenu nếu có nhiều quyền, single item nếu chỉ xem
         canViewCustomers &&
           (canViewTransactions || canCreateTransactions
             ? {
@@ -98,19 +92,16 @@ const SiderWeb = () => {
                 icon: <TeamOutlined />,
                 label: <Link to="/admin/customers">Danh sách khách hàng</Link>,
               }),
-        // Khiếu nại
         canViewComplaints && {
           key: 'complaints',
           icon: <ExclamationCircleOutlined />,
           label: <Link to="/admin/complaints">Khiếu nại</Link>,
         },
-        // Đơn trả hàng
         canViewReturns && {
           key: 'returns',
           icon: <RollbackOutlined />,
           label: <Link to="/admin/returns">Đơn trả hàng</Link>,
         },
-        // Thống kê - full menu cho admin, limited cho others
         canViewStatistics &&
           (isAdmin
             ? {
@@ -137,7 +128,6 @@ const SiderWeb = () => {
                 icon: <BarChartOutlined />,
                 label: <Link to="/admin/statistics/debt">Thống kê công nợ</Link>,
               }),
-        // Sổ quỹ - chỉ accountant/admin có transactions.approve
         hasPermission(PERMISSIONS.TRANSACTIONS.APPROVE) && {
           key: 'cashbook',
           icon: <DollarOutlined />,
@@ -145,7 +135,6 @@ const SiderWeb = () => {
         },
       ].filter(Boolean),
     },
-    // Quản lý kho - hiển thị nếu có quyền bất kỳ về kho
     hasAnyPermission([
       PERMISSIONS.WAREHOUSES.VIEW,
       PERMISSIONS.WAREHOUSE_TQ.VIEW,
@@ -156,14 +145,12 @@ const SiderWeb = () => {
       label: 'Quản lý kho',
       type: 'group',
       children: [
-        // Danh sách kho - chỉ admin
         isAdmin &&
           canViewWarehouses && {
             key: 'warehouses',
             icon: <DatabaseOutlined />,
             label: <Link to="/admin/warehouses">Danh sách kho</Link>,
           },
-        // Kho Trung Quốc
         canViewWarehouseTQ && {
           key: 'warehouseTQ',
           icon: <HomeOutlined />,
@@ -181,7 +168,6 @@ const SiderWeb = () => {
             },
           ].filter(Boolean),
         },
-        // Kho Việt Nam
         canViewWarehouseVN && {
           key: 'warehouseVN',
           icon: <EnvironmentOutlined />,
@@ -211,7 +197,6 @@ const SiderWeb = () => {
         },
       ].filter(Boolean),
     },
-    // Quản lý tài khoản - cần quyền employees
     canViewEmployees && {
       key: 'account',
       label: 'Tài khoản',
@@ -229,7 +214,6 @@ const SiderWeb = () => {
         },
       ].filter(Boolean),
     },
-    // Cài đặt hệ thống - chỉ admin
     isAdmin && {
       key: 'settings',
       label: 'Cài đặt hệ thống',

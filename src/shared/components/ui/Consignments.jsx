@@ -36,10 +36,8 @@ import { useNotification } from '@shared/hooks/useNotification';
 
 const { Text } = Typography;
 
-// Storage key for column settings
 const STORAGE_KEY = 'consignmentList_columnSettings';
 
-// Sortable item component for drag-drop
 const SortableItem = ({ id, children, disabled }) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
@@ -115,7 +113,6 @@ const ConsignmentsList = ({
     }
   };
 
-  // Define all available columns with keys
   const allColumnsConfig = useMemo(() => {
     const currentPage = page || 1;
     const currentPageSize = pageSize || 1000;
@@ -252,12 +249,10 @@ const ConsignmentsList = ({
     ];
   }, [navigate, page, pageSize, prefix]);
 
-  // Get configurable column keys (excluding fixed columns)
   const configurableColumnKeys = useMemo(() => {
     return allColumnsConfig.filter((col) => !col.fixed).map((col) => col.key);
   }, [allColumnsConfig]);
 
-  // Initialize column settings from localStorage
   const [columnSettings, setColumnSettings] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -265,7 +260,6 @@ const ConsignmentsList = ({
         return JSON.parse(saved);
       }
     } catch {
-      // Ignore parse errors
     }
     return {
       visibleColumns: configurableColumnKeys,
@@ -273,7 +267,6 @@ const ConsignmentsList = ({
     };
   });
 
-  // Sync column order with available columns
   useEffect(() => {
     setColumnSettings((prev) => {
       const availableKeys = configurableColumnKeys;
@@ -292,12 +285,10 @@ const ConsignmentsList = ({
     });
   }, [configurableColumnKeys]);
 
-  // Save settings to localStorage
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(columnSettings));
   }, [columnSettings]);
 
-  // Build final columns array
   const columns = useMemo(() => {
     const sttColumn = allColumnsConfig.find((col) => col.key === 'stt');
     const actionColumn = allColumnsConfig.find((col) => col.key === 'action');
@@ -309,7 +300,6 @@ const ConsignmentsList = ({
     return [sttColumn, ...orderedColumns, actionColumn].filter(Boolean);
   }, [allColumnsConfig, columnSettings]);
 
-  // DnD sensors
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -317,7 +307,6 @@ const ConsignmentsList = ({
     })
   );
 
-  // Handle drag end
   const handleDragEnd = useCallback((event) => {
     const { active, over } = event;
 
@@ -334,7 +323,6 @@ const ConsignmentsList = ({
     }
   }, []);
 
-  // Toggle column visibility
   const toggleColumnVisibility = useCallback((columnKey) => {
     setColumnSettings((prev) => {
       const isVisible = prev.visibleColumns.includes(columnKey);
@@ -347,7 +335,6 @@ const ConsignmentsList = ({
     });
   }, []);
 
-  // Reset to default
   const resetToDefault = useCallback(() => {
     setColumnSettings({
       visibleColumns: configurableColumnKeys,
@@ -355,7 +342,6 @@ const ConsignmentsList = ({
     });
   }, [configurableColumnKeys]);
 
-  // Get column title by key
   const getColumnTitle = useCallback(
     (key) => {
       const col = allColumnsConfig.find((c) => c.key === key);
@@ -364,7 +350,6 @@ const ConsignmentsList = ({
     [allColumnsConfig]
   );
 
-  // Settings button component
   const settingsButton = (
     <Tooltip title="Cài đặt cột hiển thị">
       <Button
@@ -378,7 +363,6 @@ const ConsignmentsList = ({
 
   return (
     <>
-      {/* Header with extra content and settings button */}
       {headerExtra && (
         <Flex justify="space-between" align="center" style={{ marginBottom: 'var(--spacing-md)' }}>
           {headerExtra}
@@ -386,7 +370,6 @@ const ConsignmentsList = ({
         </Flex>
       )}
 
-      {/* Show settings button alone if no headerExtra */}
       {!headerExtra && (
         <Flex justify="flex-end" style={{ marginBottom: 'var(--spacing-sm)' }}>
           {settingsButton}

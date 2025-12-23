@@ -29,7 +29,6 @@ import { Line, Column } from '@ant-design/charts';
 
 const { Title, Text } = Typography;
 
-// Mapping trạng thái sang tiếng Việt
 const statusMapping = {
   waiting_deposit: 'Chờ đặt cọc',
   deposited: 'Đã đặt cọc',
@@ -101,7 +100,6 @@ const Homepage = () => {
       });
   }, []);
 
-  // Fetch chart data for admin/accountant only
   useEffect(() => {
     if (isAdmin) {
       fetchChartData();
@@ -127,10 +125,9 @@ const Homepage = () => {
     }
   };
 
-  // Chuẩn bị dữ liệu cho biểu đồ doanh thu (Line chart)
   const revenueChartData = revenueData.flatMap((item) => [
     {
-      date: item.date.substring(5), // MM-DD
+      date: item.date.substring(5),
       value: item.orderRevenue,
       type: 'Đơn đặt hàng',
     },
@@ -141,7 +138,6 @@ const Homepage = () => {
     },
   ]);
 
-  // Chuẩn bị dữ liệu cho biểu đồ số lượng đơn (Column chart)
   const ordersChartData = ordersData.flatMap((item) => [
     {
       date: item.date.substring(5),
@@ -155,7 +151,6 @@ const Homepage = () => {
     },
   ]);
 
-  // Chuẩn bị dữ liệu cho biểu đồ trạng thái đơn hàng
   const statusChartData = [
     ...orderStatusStats.map((item) => ({
       status: statusMapping[item.status] || item.status,
@@ -169,10 +164,8 @@ const Homepage = () => {
     })),
   ];
 
-  // Màu sắc đồng bộ cho tất cả biểu đồ
-  const chartColors = ['#52c41a', '#1890ff']; // Đơn đặt hàng: xanh lá, Đơn ký gửi: xanh dương
+  const chartColors = ['#52c41a', '#1890ff'];
 
-  // Config cho biểu đồ doanh thu
   const revenueChartConfig = {
     data: revenueChartData,
     xField: 'date',
@@ -209,7 +202,6 @@ const Homepage = () => {
     },
   };
 
-  // Config cho biểu đồ số lượng đơn
   const ordersChartConfig = {
     data: ordersChartData,
     xField: 'date',
@@ -227,7 +219,6 @@ const Homepage = () => {
     label: false,
   };
 
-  // Config cho biểu đồ trạng thái
   const statusChartConfig = {
     data: statusChartData,
     xField: 'status',
@@ -245,7 +236,6 @@ const Homepage = () => {
     label: false,
   };
 
-  // Stats data for non-warehouse roles
   const statsData = [
     {
       title: 'Doanh thu ngày',
@@ -281,7 +271,6 @@ const Homepage = () => {
     },
   ];
 
-  // Stats data for warehouse role
   const warehouseStatsData = [
     {
       title: 'Phiếu xuất hàng chưa xuất',
@@ -396,7 +385,6 @@ const Homepage = () => {
         ))}
       </Row>
 
-      {/* Charts section - only for admin/accountant */}
       {isAdmin && (
         <>
           <Divider style={{ margin: 'var(--spacing-3xl) 0 var(--spacing-xl) 0' }} />
@@ -426,7 +414,6 @@ const Homepage = () => {
           </Flex>
 
           <Row gutter={[16, 16]}>
-            {/* Biểu đồ doanh thu */}
             <Col xs={24} lg={12}>
               <Card
                 title="Doanh thu theo ngày"
@@ -456,7 +443,6 @@ const Homepage = () => {
               </Card>
             </Col>
 
-            {/* Biểu đồ số lượng đơn */}
             <Col xs={24} lg={12}>
               <Card
                 title="Số lượng đơn hàng mới theo ngày"
@@ -486,7 +472,6 @@ const Homepage = () => {
               </Card>
             </Col>
 
-            {/* Biểu đồ trạng thái đơn */}
             <Col xs={24}>
               <Card
                 title="Phân bố đơn hàng theo trạng thái"

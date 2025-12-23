@@ -1,13 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { App } from 'antd';
 
-/**
- * Custom hook for API calls with loading, error handling, and auto-fetch
- * @param {Function} apiFunc - API function to call
- * @param {Array} dependencies - Dependencies for useCallback
- * @param {Object} options - Configuration options
- * @returns {Object} { data, loading, error, execute, refetch }
- */
 export const useApi = (apiFunc, dependencies = [], options = {}) => {
   const { notification } = App.useApp();
   const {
@@ -30,7 +23,6 @@ export const useApi = (apiFunc, dependencies = [], options = {}) => {
     try {
       const response = await apiFunc(...args);
 
-      // Check if response is successful (EC = 0 or status 200/201)
       if (response.status === 200 || response.status === 201 || response.EC === 0) {
         setData(response);
 
@@ -87,9 +79,6 @@ export const useApi = (apiFunc, dependencies = [], options = {}) => {
   };
 };
 
-/**
- * Hook for paginated API calls
- */
 export const usePaginatedApi = (apiFunc, dependencies = [], options = {}) => {
   const [page, setPage] = useState(options.initialPage || 1);
   const [pageSize, setPageSize] = useState(options.initialPageSize || 50);

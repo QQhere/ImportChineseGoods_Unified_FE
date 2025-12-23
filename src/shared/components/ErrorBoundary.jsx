@@ -1,11 +1,6 @@
 import React from 'react';
 import { Result, Button } from 'antd';
 
-/**
- * Error Boundary Component
- * Catches JavaScript errors anywhere in the child component tree
- * Logs errors and displays fallback UI
- */
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
@@ -16,18 +11,11 @@ class ErrorBoundary extends React.Component {
     };
   }
 
-  /**
-   * Update state when an error is caught
-   */
   static getDerivedStateFromError(error) {
     return { hasError: true };
   }
 
-  /**
-   * Log error details
-   */
   componentDidCatch(error, errorInfo) {
-    // Log error to console in development
     if (import.meta.env.DEV) {
       console.error('Error caught by ErrorBoundary:', error, errorInfo);
     }
@@ -36,18 +24,8 @@ class ErrorBoundary extends React.Component {
       error,
       errorInfo,
     });
-
-    // TODO: Send error to error tracking service
-    // Example: Sentry, LogRocket, etc.
-    // errorTracker.captureException(error, {
-    //   errorInfo,
-    //   context: 'ErrorBoundary',
-    // });
   }
 
-  /**
-   * Reset error state and redirect to home
-   */
   handleReset = () => {
     this.setState({
       hasError: false,
@@ -55,13 +33,9 @@ class ErrorBoundary extends React.Component {
       errorInfo: null,
     });
 
-    // Redirect to home page
     window.location.href = '/';
   };
 
-  /**
-   * Reload the page
-   */
   handleReload = () => {
     window.location.reload();
   };

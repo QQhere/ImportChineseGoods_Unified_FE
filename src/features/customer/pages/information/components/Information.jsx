@@ -17,7 +17,7 @@ import { warehouseApi } from '@shared/api/warehouseApi';
 const { Text } = Typography;
 
 function Information() {
-  const [form] = Form.useForm(); // Tạo đối tượng form
+  const [form] = Form.useForm();
   const { notification } = useNotification();
   const [information, setInformation] = useState({});
   const [loading, setLoading] = useState(false);
@@ -74,12 +74,11 @@ function Information() {
           message: 'Có lỗi khi upload ảnh!',
           description: error.message || 'Đã xảy ra lỗi khi upload ảnh lên Cloudinary.',
         });
-        setLoading(false); // Tắt loading nếu có lỗi
+        setLoading(false);
         return;
       }
     }
 
-    // Gọi API cập nhật thông tin
     const res = await customerApi.editInfo({
       name: values.name,
       phone: values.phone,

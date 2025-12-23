@@ -4,7 +4,6 @@ import { Table, Tag } from 'antd';
 import { WalletOutlined, CreditCardOutlined } from '@ant-design/icons';
 import { useEffect, useState } from 'react';
 
-// Mapping category sang tiếng Việt
 const categoryMapping = {
   deposit: { label: 'Nạp tiền', color: 'green' },
   withdraw: { label: 'Rút tiền', color: 'orange' },

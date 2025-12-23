@@ -59,14 +59,12 @@ function AllTransactions() {
   const fetchTransactions = useCallback(async () => {
     setLoading(true);
     try {
-      // Build query with conditional fields
       const queryParams = { ...query };
       if (query.dateRange) {
         queryParams.start_date = query.dateRange[0];
         queryParams.end_date = query.dateRange[1];
         delete queryParams.dateRange;
       }
-      // Remove 'all' values from query
       if (queryParams.status === 'all') delete queryParams.status;
       if (queryParams.type === 'all') delete queryParams.type;
 

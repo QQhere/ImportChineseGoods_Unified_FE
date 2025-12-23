@@ -33,7 +33,6 @@ const EmployeeLogin = () => {
       if (isSuccess(res)) {
         const data = getData(res);
 
-        // Load permissions cho employee sau khi login
         let permissions = {};
         try {
           const permRes = await permissionApi.getMyPermissions();

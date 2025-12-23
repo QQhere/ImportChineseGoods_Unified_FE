@@ -20,7 +20,6 @@ const ProductShop = ({ data, onShopEmpty, productApi, orderApi }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [orderLoading, setOrderLoading] = useState(false);
 
-  // Memoize calculated values instead of using state
   const { commodityMoney, purchaseFee, totalMoney } = useMemo(() => {
     const rate = parseFloat(applicableRate) || 0;
     const total = selectedRows.reduce((acc, curr) => {
@@ -99,7 +98,6 @@ const ProductShop = ({ data, onShopEmpty, productApi, orderApi }) => {
     [products, productApi]
   );
 
-  // Mở modal xác nhận đơn hàng
   const handleOpenOrderModal = useCallback(() => {
     if (selectedRows.length === 0) {
       notification.error({
@@ -111,12 +109,10 @@ const ProductShop = ({ data, onShopEmpty, productApi, orderApi }) => {
     setIsModalOpen(true);
   }, [selectedRows]);
 
-  // Xác nhận đặt hàng với kho đích và ghi chú
   const handleConfirmOrder = useCallback(
     async (destinationWarehouseId, orderNote) => {
       setOrderLoading(true);
       try {
-        // Lấy dữ liệu sản phẩm mới nhất từ products state (bao gồm note đã cập nhật)
         const updatedSelectedProducts = selectedRowKeys
           .map((key) => products.find((p) => p.key === key))
           .filter(Boolean);
@@ -134,7 +130,6 @@ const ProductShop = ({ data, onShopEmpty, productApi, orderApi }) => {
             description: response?.message || 'Đơn hàng của bạn đã được tạo',
           });
 
-          // Cập nhật danh sách sản phẩm
           const remainingProducts = products.filter(
             (item) => !selectedRows.some((selected) => selected.key === item.key)
           );
@@ -143,7 +138,6 @@ const ProductShop = ({ data, onShopEmpty, productApi, orderApi }) => {
           setSelectedRows([]);
           setIsModalOpen(false);
 
-          // Kiểm tra nếu không còn sản phẩm, gọi hàm onShopEmpty
           if (remainingProducts.length === 0) {
             onShopEmpty(data.shop);
           }
@@ -278,7 +272,6 @@ const ProductShop = ({ data, onShopEmpty, productApi, orderApi }) => {
       />
       <Divider />
 
-      {/* Order Confirmation Modal */}
       <OrderConfirmModal
         open={isModalOpen}
         onConfirm={handleConfirmOrder}

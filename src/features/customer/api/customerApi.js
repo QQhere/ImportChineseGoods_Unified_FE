@@ -41,7 +41,6 @@ export const customerApi = {
     return axios.patch(apiUrl, data);
   },
 
-  // Password reset
   forgotPassword: (email) => {
     const apiUrl = '/customer/forgot-password';
     return axios.post(apiUrl, { email });
@@ -52,7 +51,6 @@ export const customerApi = {
     return axios.post(apiUrl, { token, password });
   },
 
-  // Admin methods
   getCustomerById: (id) => {
     const apiUrl = `/customer/${id}`;
     return axios.get(apiUrl);
@@ -61,7 +59,6 @@ export const customerApi = {
   search: (query, page, pageSize) => {
     const apiUrl = `/customer/search?page=${page}&pageSize=${pageSize}`;
 
-    // Gọi API với params
     return axios.get(apiUrl, {
       params: {
         ...query,

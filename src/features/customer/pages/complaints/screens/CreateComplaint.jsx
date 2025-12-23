@@ -56,7 +56,6 @@ const CreateComplaint = () => {
     return e?.fileList;
   };
 
-  // Hàm gửi dữ liệu sản phẩm lên server
   const handleSubmit = async (values) => {
     const formData = new FormData();
     setLoading('loading');

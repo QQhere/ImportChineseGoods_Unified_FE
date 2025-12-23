@@ -37,7 +37,6 @@ function ImportConsignment({ consignmentApi, homeRoute }) {
   const { auth } = useContext(AuthContext);
   const user = auth?.user;
 
-  // Fetch destination warehouses on mount
   useEffect(() => {
     const fetchWarehouses = async () => {
       setLoadingWarehouses(true);
@@ -47,7 +46,6 @@ function ImportConsignment({ consignmentApi, homeRoute }) {
           const data = getData(response);
           setWarehouses(data?.warehouses || []);
 
-          // Set default warehouse from user's default_warehouse_id
           if (user?.default_warehouse_id) {
             form.setFieldValue('destination_warehouse_id', user.default_warehouse_id);
             const defaultWarehouse = data?.warehouses?.find(
@@ -67,7 +65,6 @@ function ImportConsignment({ consignmentApi, homeRoute }) {
     };
 
     fetchWarehouses();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.default_warehouse_id]);
 
   const handleWarehouseChange = (warehouseId) => {
@@ -114,7 +111,7 @@ function ImportConsignment({ consignmentApi, homeRoute }) {
         };
 
         setConsignments((prevConsignments) => [...prevConsignments, newConsignment]);
-        form.resetFields(['bol', 'note']); // Keep warehouse selection
+        form.resetFields(['bol', 'note']);
       } else {
         notification.error({
           message: 'Tạo đơn ký gửi thất bại',

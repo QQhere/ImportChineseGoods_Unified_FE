@@ -15,9 +15,6 @@ export const APP_RESOURCE = {
     wrong_item: 'Sản phẩm không đúng',
     missing_item: 'Thiếu sản phẩm',
   },
-  // ═══════════════════════════════════════════════════════════════
-  // ORDER RETURN
-  // ═══════════════════════════════════════════════════════════════
   returnType: {
     refund_only: 'Chỉ hoàn tiền',
     return_refund: 'Trả hàng + Hoàn tiền',
@@ -67,9 +64,6 @@ export const APP_RESOURCE = {
     best_express: 'Best Express',
     other: 'Khác',
   },
-  // ═══════════════════════════════════════════════════════════════
-  // TRANSACTION
-  // ═══════════════════════════════════════════════════════════════
   transactionType: {
     receipt: 'Phiếu thu',
     payment: 'Phiếu chi',
@@ -90,9 +84,6 @@ export const APP_RESOURCE = {
     completed: 'Hoàn thành',
     cancelled: 'Đã hủy',
   },
-  // ═══════════════════════════════════════════════════════════════
-  // ORDER STATUS (với hệ thống đa kho mới)
-  // ═══════════════════════════════════════════════════════════════
   orderStatus: {
     waiting_deposit: 'Chờ đặt cọc',
     deposited: 'Đã đặt cọc',
@@ -106,9 +97,6 @@ export const APP_RESOURCE = {
     exported: 'Đã xuất kho',
     cancelled: 'Đã hủy',
   },
-  // ═══════════════════════════════════════════════════════════════
-  // ENTITY TYPE
-  // ═══════════════════════════════════════════════════════════════
   entityType: {
     order: 'Đơn đặt hàng',
     consignment: 'Đơn ký gửi',

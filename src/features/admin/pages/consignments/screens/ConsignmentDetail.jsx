@@ -57,7 +57,6 @@ function ConsignmentDetail() {
   const [complaints, setComplaints] = useState([]);
   const [complaintsLoading, setComplaintsLoading] = useState(false);
 
-  // Permission checks
   const canEditConsignment = hasPermission(PERMISSIONS.CONSIGNMENTS.EDIT);
   const canCreateReturn = hasPermission(PERMISSIONS.RETURNS.CREATE);
   const canCreateTransaction = hasPermission(PERMISSIONS.TRANSACTIONS.CREATE);
@@ -422,7 +421,6 @@ function ConsignmentDetail() {
           <ConsignmentManagement data={consignment} locked={locked} canEdit={canEditConsignment} />
         </Card>
 
-        {/* Card lịch sử khiếu nại */}
         {complaints.length > 0 && (
           <Card
             loading={complaintsLoading}

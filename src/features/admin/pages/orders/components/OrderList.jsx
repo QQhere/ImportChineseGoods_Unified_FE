@@ -40,10 +40,8 @@ import { useNotification } from '@shared/hooks/useNotification';
 
 const { Text } = Typography;
 
-// Storage key for column settings
 const STORAGE_KEY = 'adminOrderList_columnSettings';
 
-// Sortable item component for drag-drop
 const SortableItem = ({ id, children, disabled }) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
@@ -335,12 +333,10 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
     ];
   }, [navigate, page, pageSize, notification]);
 
-  // Get configurable column keys (excluding fixed columns)
   const configurableColumnKeys = useMemo(() => {
     return allColumnsConfig.filter((col) => !col.fixed).map((col) => col.key);
   }, [allColumnsConfig]);
 
-  // Initialize column settings from localStorage
   const [columnSettings, setColumnSettings] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -348,7 +344,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
         return JSON.parse(saved);
       }
     } catch {
-      // Ignore parse errors
     }
     return {
       visibleColumns: configurableColumnKeys,
@@ -356,7 +351,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
     };
   });
 
-  // Sync column order with available columns
   useEffect(() => {
     setColumnSettings((prev) => {
       const availableKeys = configurableColumnKeys;
@@ -375,12 +369,10 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
     });
   }, [configurableColumnKeys]);
 
-  // Save settings to localStorage
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(columnSettings));
   }, [columnSettings]);
 
-  // Build final columns array
   const columns = useMemo(() => {
     const sttColumn = allColumnsConfig.find((col) => col.key === 'stt');
     const actionColumn = allColumnsConfig.find((col) => col.key === 'action');
@@ -392,7 +384,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
     return [sttColumn, ...orderedColumns, actionColumn].filter(Boolean);
   }, [allColumnsConfig, columnSettings]);
 
-  // DnD sensors
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -400,7 +391,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
     })
   );
 
-  // Handle drag end
   const handleDragEnd = useCallback((event) => {
     const { active, over } = event;
 
@@ -417,7 +407,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
     }
   }, []);
 
-  // Toggle column visibility
   const toggleColumnVisibility = useCallback((columnKey) => {
     setColumnSettings((prev) => {
       const isVisible = prev.visibleColumns.includes(columnKey);
@@ -430,7 +419,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
     });
   }, []);
 
-  // Reset to default
   const resetToDefault = useCallback(() => {
     setColumnSettings({
       visibleColumns: configurableColumnKeys,
@@ -438,7 +426,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
     });
   }, [configurableColumnKeys]);
 
-  // Get column title by key
   const getColumnTitle = useCallback(
     (key) => {
       const col = allColumnsConfig.find((c) => c.key === key);
@@ -447,7 +434,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
     [allColumnsConfig]
   );
 
-  // Settings button component
   const settingsButton = (
     <Tooltip title="Cài đặt cột hiển thị">
       <Button
@@ -461,7 +447,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
 
   return (
     <>
-      {/* Header with extra content and settings button */}
       {headerExtra && (
         <Flex justify="space-between" align="center" style={{ marginBottom: 'var(--spacing-md)' }}>
           {headerExtra}
@@ -469,7 +454,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
         </Flex>
       )}
 
-      {/* Show settings button alone if no headerExtra */}
       {!headerExtra && (
         <Flex justify="flex-end" style={{ marginBottom: 'var(--spacing-sm)' }}>
           {settingsButton}

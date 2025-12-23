@@ -6,7 +6,6 @@ import { AuthContext } from '@shared/contexts/authcontext';
 const CustomerRoute = ({ children }) => {
   const { auth, appLoading } = useContext(AuthContext);
 
-  // Wait for auth verification to complete before making routing decisions
   if (appLoading) {
     return (
       <div

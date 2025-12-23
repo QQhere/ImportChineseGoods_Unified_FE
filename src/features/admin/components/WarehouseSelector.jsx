@@ -5,12 +5,6 @@ import { useWarehouse } from '@admin/contexts/WarehouseContext';
 
 const { Text } = Typography;
 
-/**
- * Warehouse selector component - can be used in sidebar or pages
- * @param {string} region - 'china' | 'vietnam' | 'both'
- * @param {boolean} compact - compact mode for sidebar
- * @param {function} onChange - callback when warehouse changes
- */
 function WarehouseSelector({ region = 'both', compact = false, onChange }) {
   const {
     chinaWarehouses,
@@ -35,7 +29,6 @@ function WarehouseSelector({ region = 'both', compact = false, onChange }) {
   }
 
   if (compact) {
-    // Compact mode for sidebar
     return (
       <Flex vertical gap="small" style={{ padding: '8px 16px' }}>
         {(region === 'china' || region === 'both') && chinaWarehouses.length > 0 && (
@@ -76,7 +69,6 @@ function WarehouseSelector({ region = 'both', compact = false, onChange }) {
     );
   }
 
-  // Full mode for pages
   return (
     <Space size="middle">
       {(region === 'china' || region === 'both') && chinaWarehouses.length > 0 && (
@@ -117,9 +109,6 @@ function WarehouseSelector({ region = 'both', compact = false, onChange }) {
   );
 }
 
-/**
- * Warehouse info card - shows selected warehouse details
- */
 export function WarehouseInfoCard({ region, style }) {
   const { selectedChinaWarehouse, selectedVietnamWarehouse } = useWarehouse();
 

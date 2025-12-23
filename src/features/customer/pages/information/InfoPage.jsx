@@ -9,17 +9,16 @@ function InfoPage() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { notification } = useNotification();
-  const [activeTab, setActiveTab] = useState('profile'); // Mặc định là profile
+  const [activeTab, setActiveTab] = useState('profile');
   const [showCompleteProfile, setShowCompleteProfile] = useState(false);
 
   useEffect(() => {
     const queryParams = new URLSearchParams(location.search);
-    const tab = queryParams.get('tab'); // Lấy giá trị tab từ URL
+    const tab = queryParams.get('tab');
     if (tab) {
       setActiveTab(tab);
     }
 
-    // Check if user needs to complete profile (from OAuth)
     const complete = queryParams.get('complete');
     const oauthSuccess = queryParams.get('oauth_success');
 
@@ -31,12 +30,11 @@ function InfoPage() {
           description: 'Vui lòng cập nhật số điện thoại để hoàn tất đăng ký.',
         });
       }
-      // Clean up URL params
       searchParams.delete('complete');
       searchParams.delete('oauth_success');
       setSearchParams(searchParams, { replace: true });
     }
-  }, [location.search]); // Mỗi khi URL thay đổi, kiểm tra lại giá trị tab
+  }, [location.search]);
 
   const onChange = (key) => {
     setActiveTab(key);

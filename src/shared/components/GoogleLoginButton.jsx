@@ -3,7 +3,6 @@ import { GoogleOutlined } from '@ant-design/icons';
 
 const GoogleLoginButton = ({ text = 'Đăng nhập với Google', loading = false }) => {
   const handleGoogleLogin = () => {
-    // Redirect to backend OAuth endpoint
     const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8080/v1/api';
     window.location.href = `${backendUrl}/oauth/google`;
   };

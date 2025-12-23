@@ -1,14 +1,5 @@
-/**
- * Input sanitization utilities to prevent XSS attacks
- */
 import DOMPurify from 'dompurify';
 
-/**
- * Sanitize HTML string to prevent XSS
- * @param {string} input - Input string
- * @param {Object} config - DOMPurify configuration
- * @returns {string} Sanitized string
- */
 export const sanitizeHtml = (input, config = {}) => {
   if (typeof input !== 'string') return input;
 
@@ -21,34 +12,22 @@ export const sanitizeHtml = (input, config = {}) => {
   return DOMPurify.sanitize(input, defaultConfig);
 };
 
-/**
- * Sanitize plain text input
- * @param {string} input - Input string
- * @returns {string} Sanitized string
- */
 export const sanitizeInput = (input) => {
   if (typeof input !== 'string') return input;
 
   return input
     .trim()
-    .replace(/[<>]/g, '') // Remove < and >
-    .replace(/javascript:/gi, '') // Remove javascript: protocol
-    .replace(/on\w+=/gi, ''); // Remove event handlers like onclick=
+    .replace(/[<>]/g, '')
+    .replace(/javascript:/gi, '')
+    .replace(/on\w+=/gi, '');
 };
 
-/**
- * Sanitize and validate URL
- * @param {string} url - URL string
- * @returns {string} Sanitized URL
- * @throws {Error} If URL is invalid
- */
 export const sanitizeUrl = (url) => {
   if (!url) throw new Error('URL is required');
 
   try {
     const parsed = new URL(url);
 
-    // Only allow http and https protocols
     if (!['http:', 'https:'].includes(parsed.protocol)) {
       throw new Error('Invalid URL protocol. Only http and https are allowed');
     }
@@ -59,12 +38,6 @@ export const sanitizeUrl = (url) => {
   }
 };
 
-/**
- * Sanitize number input
- * @param {*} input - Input value
- * @param {Object} options - Validation options
- * @returns {number} Sanitized number
- */
 export const sanitizeNumber = (input, options = {}) => {
   const { min, max, defaultValue = 0 } = options;
 
@@ -85,11 +58,6 @@ export const sanitizeNumber = (input, options = {}) => {
   return num;
 };
 
-/**
- * Sanitize object - recursively sanitize all string properties
- * @param {Object} obj - Object to sanitize
- * @returns {Object} Sanitized object
- */
 export const sanitizeObject = (obj) => {
   if (typeof obj !== 'object' || obj === null) {
     return obj;
@@ -114,15 +82,9 @@ export const sanitizeObject = (obj) => {
   return sanitized;
 };
 
-/**
- * Validate file upload
- * @param {File} file - File object
- * @param {Object} options - Validation options
- * @throws {Error} If validation fails
- */
 export const validateFile = (file, options = {}) => {
   const {
-    maxSize = 5 * 1024 * 1024, // 5MB default
+    maxSize = 5 * 1024 * 1024,
     allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
   } = options;
 

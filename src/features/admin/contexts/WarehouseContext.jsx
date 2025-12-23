@@ -15,7 +15,6 @@ export function WarehouseProvider({ children }) {
   });
   const [loading, setLoading] = useState(true);
 
-  // Fetch warehouses on mount
   useEffect(() => {
     const fetchAllWarehouses = async () => {
       try {
@@ -42,7 +41,6 @@ export function WarehouseProvider({ children }) {
           vietnam: vietnamWarehouses,
         });
 
-        // Load saved selection from localStorage or select first warehouse
         const savedChina = localStorage.getItem('selectedChinaWarehouse');
         const savedVietnam = localStorage.getItem('selectedVietnamWarehouse');
 
@@ -68,14 +66,12 @@ export function WarehouseProvider({ children }) {
     fetchAllWarehouses();
   }, []);
 
-  // Select warehouse by region
   const selectWarehouse = useCallback((region, warehouse) => {
     setSelectedWarehouse((prev) => ({
       ...prev,
       [region]: warehouse,
     }));
 
-    // Save to localStorage
     if (warehouse) {
       localStorage.setItem(
         region === 'china' ? 'selectedChinaWarehouse' : 'selectedVietnamWarehouse',
@@ -84,7 +80,6 @@ export function WarehouseProvider({ children }) {
     }
   }, []);
 
-  // Get warehouses by region
   const getWarehousesByRegion = useCallback(
     (region) => {
       return warehouses[region] || [];
@@ -92,7 +87,6 @@ export function WarehouseProvider({ children }) {
     [warehouses]
   );
 
-  // Get selected warehouse by region
   const getSelectedWarehouse = useCallback(
     (region) => {
       return selectedWarehouse[region];
@@ -107,7 +101,6 @@ export function WarehouseProvider({ children }) {
     selectWarehouse,
     getWarehousesByRegion,
     getSelectedWarehouse,
-    // Shortcuts
     chinaWarehouses: warehouses.china,
     vietnamWarehouses: warehouses.vietnam,
     selectedChinaWarehouse: selectedWarehouse.china,

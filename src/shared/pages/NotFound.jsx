@@ -6,21 +6,17 @@ const NotFound = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Determine home path based on current URL path
   const getHomePath = () => {
     const pathname = location.pathname;
 
-    // If path starts with /customer, return to customer overview
     if (pathname.startsWith('/customer')) {
       return '/customer/overview';
     }
 
-    // If path starts with /admin, return to admin overview
     if (pathname.startsWith('/admin')) {
       return '/admin/overview';
     }
 
-    // Default to login page
     return '/login';
   };
 

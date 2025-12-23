@@ -56,16 +56,10 @@ function ConsignmentDetail() {
   const [complaintLoading, setComplaintLoading] = useState(false);
   const [fileList, setFileList] = useState([]);
   const [complaintForm] = Form.useForm();
-
-  // Payment history
   const [paymentHistory, setPaymentHistory] = useState([]);
   const [loadingPayments, setLoadingPayments] = useState(false);
-
-  // Order returns
   const [orderReturns, setOrderReturns] = useState([]);
   const [loadingReturns, setLoadingReturns] = useState(false);
-
-  // Complaints
   const [complaints, setComplaints] = useState([]);
   const [complaintsLoading, setComplaintsLoading] = useState(false);
 
@@ -86,7 +80,6 @@ function ConsignmentDetail() {
     fetchConsignment();
   }, []);
 
-  // Fetch payment history
   useEffect(() => {
     const fetchPaymentHistory = async () => {
       if (!consignment_id) return;
@@ -106,7 +99,6 @@ function ConsignmentDetail() {
     fetchPaymentHistory();
   }, [consignment_id]);
 
-  // Fetch order returns
   useEffect(() => {
     const fetchOrderReturns = async () => {
       if (!consignment_id) return;
@@ -128,7 +120,6 @@ function ConsignmentDetail() {
     fetchOrderReturns();
   }, [consignment_id]);
 
-  // Fetch complaints
   useEffect(() => {
     const fetchComplaints = async () => {
       if (!consignment_id) return;
@@ -148,7 +139,6 @@ function ConsignmentDetail() {
     fetchComplaints();
   }, [consignment_id]);
 
-  // Handle complaint submission
   const handleSubmitComplaint = async (values) => {
     setComplaintLoading(true);
     let imageUrl = null;
@@ -204,7 +194,6 @@ function ConsignmentDetail() {
     }
   };
 
-  // Payment history columns
   const paymentColumns = [
     {
       title: 'Thời gian',
@@ -231,7 +220,6 @@ function ConsignmentDetail() {
     },
   ];
 
-  // Order returns status tag
   const getReturnStatusTag = (status) => {
     const statusMap = {
       pending: { color: 'default', text: 'Chờ xử lý' },
@@ -453,7 +441,6 @@ function ConsignmentDetail() {
             </Descriptions>
           </Card>
 
-          {/* Thông tin kho vận */}
           <Card
             title={
               <span>
@@ -479,7 +466,6 @@ function ConsignmentDetail() {
             }}
           >
             <Row gutter={[16, 16]}>
-              {/* Kho nguồn (Trung Quốc) */}
               <Col xs={24} md={8}>
                 <Card
                   size="small"
@@ -515,7 +501,6 @@ function ConsignmentDetail() {
                 </Card>
               </Col>
 
-              {/* Kho hiện tại */}
               <Col xs={24} md={8}>
                 <Card
                   size="small"
@@ -561,7 +546,6 @@ function ConsignmentDetail() {
                 </Card>
               </Col>
 
-              {/* Kho đích (Việt Nam) */}
               <Col xs={24} md={8}>
                 <Card
                   size="small"
@@ -683,7 +667,6 @@ function ConsignmentDetail() {
               </Flex>
             </Flex>
 
-            {/* Lịch sử thanh toán - chỉ hiển thị khi có dữ liệu */}
             {paymentHistory.length > 0 && (
               <div
                 style={{
@@ -709,7 +692,6 @@ function ConsignmentDetail() {
             )}
           </Card>
 
-          {/* Thông tin trả hàng/hoàn tiền - chỉ hiển thị khi có dữ liệu */}
           {orderReturns.length > 0 && (
             <Card
               title={
@@ -792,7 +774,6 @@ function ConsignmentDetail() {
             </Card>
           )}
 
-          {/* Lịch sử khiếu nại - chỉ hiển thị khi có dữ liệu */}
           {complaints.length > 0 && (
             <Card
               title={

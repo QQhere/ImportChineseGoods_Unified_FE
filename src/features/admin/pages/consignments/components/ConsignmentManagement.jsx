@@ -6,7 +6,6 @@ import { useNavigate } from 'react-router-dom';
 import { useNotification } from '@shared/hooks/useNotification';
 
 export default function ConsignmentManagement({ data, locked, canEdit = true }) {
-  // Combined lock: either status-based lock or permission-based lock
   const isLocked = locked || !canEdit;
   const [form] = Form.useForm();
   const navigate = useNavigate();

@@ -15,19 +15,15 @@ import { BUSINESS_RULES } from '@shared/constants/businessRules';
 const { RangePicker } = DatePicker;
 const { Title, Text } = Typography;
 
-// Mapping type sang tiếng Việt
 const typeMapping = {
   receipt: 'Phiếu thu',
   payment: 'Phiếu chi',
 };
 
-// Mapping category sang tiếng Việt
 const categoryMapping = {
-  // Phiếu thu
   payment: 'Thanh toán',
   deposit: 'Nạp tiền',
   other_income: 'Thu nhập khác',
-  // Phiếu chi
   refund: 'Hoàn tiền',
   compensation: 'Bồi thường',
   withdraw: 'Rút tiền',
@@ -92,11 +88,10 @@ function CashbookStatistics() {
     pagination.resetToFirstPage();
   };
 
-  // Fetch statistics - chỉ phụ thuộc vào query (filter), không phụ thuộc pagination
   const fetchStatistics = useCallback(async () => {
     setStatisticsLoading(true);
     try {
-      const response = await statisticsApi.cashbook(query, 1, 1); // Chỉ cần lấy tổng
+      const response = await statisticsApi.cashbook(query, 1, 1);
       if (isSuccessResponse(response)) {
         const resData = getData(response);
         setData(resData?.statistics || {});
@@ -111,7 +106,6 @@ function CashbookStatistics() {
     }
   }, [query]);
 
-  // Fetch transactions - phụ thuộc vào cả query và pagination
   const fetchTransactions = useCallback(async () => {
     setTransactionsLoading(true);
     try {
@@ -132,12 +126,10 @@ function CashbookStatistics() {
     }
   }, [query, pagination.page, pagination.pageSize]);
 
-  // Fetch statistics khi filter thay đổi
   useEffect(() => {
     fetchStatistics();
   }, [fetchStatistics]);
 
-  // Fetch transactions khi filter hoặc pagination thay đổi
   useEffect(() => {
     fetchTransactions();
   }, [fetchTransactions]);
@@ -202,7 +194,6 @@ function CashbookStatistics() {
             </Form.Item>
           </Flex>
 
-          {/* Công thức: Số dư đầu kỳ + Tổng thu - Tổng chi = Số dư cuối kỳ */}
           <Flex
             align="center"
             style={{
@@ -212,7 +203,6 @@ function CashbookStatistics() {
               borderRadius: 'var(--radius-md)',
             }}
           >
-            {/* Số dư đầu kỳ */}
             <Flex vertical align="center" style={{ flex: 1, padding: '8px 0' }}>
               <Text type="secondary" style={{ fontSize: '12px' }}>
                 Số dư đầu kỳ
@@ -228,7 +218,6 @@ function CashbookStatistics() {
               +
             </Text>
 
-            {/* Tổng thu */}
             <Flex vertical align="center" style={{ flex: 1, padding: '8px 0' }}>
               <Text type="secondary" style={{ fontSize: '12px' }}>
                 Tổng thu ({data.countReceipt || 0})
@@ -244,7 +233,6 @@ function CashbookStatistics() {
               −
             </Text>
 
-            {/* Tổng chi */}
             <Flex vertical align="center" style={{ flex: 1, padding: '8px 0' }}>
               <Text type="secondary" style={{ fontSize: '12px' }}>
                 Tổng chi ({data.countPayment || 0})
@@ -260,7 +248,6 @@ function CashbookStatistics() {
               =
             </Text>
 
-            {/* Số dư cuối kỳ */}
             <Flex
               vertical
               align="center"

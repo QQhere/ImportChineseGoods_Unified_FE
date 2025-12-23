@@ -88,7 +88,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange }) => {
     {
       title: 'Ghi chú',
       dataIndex: 'note',
-      // width: '30%',
     },
     {
       title: 'Trạng thái',

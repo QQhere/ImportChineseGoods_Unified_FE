@@ -22,7 +22,7 @@ const SiderWeb = () => {
   const [collapsed, setCollapsed] = useState(false);
 
   const location = useLocation();
-  const currentPath = location.pathname.split('/')[2]; // Split by /customer/xxx
+  const currentPath = location.pathname.split('/')[2];
 
   const items = [
     {

@@ -1,30 +1,21 @@
-/**
- * Business rules and constants
- * Centralized configuration for business logic
- */
-
 export const BUSINESS_RULES = {
-  // Purchase fee calculation
   PURCHASE_FEE: {
-    RATE: 0.03, // 3%
-    MIN_FEE: 10000, // 10,000 VND minimum
+    RATE: 0.03,
+    MIN_FEE: 10000,
   },
 
-  // Order management
   ORDER: {
-    MIN_DEPOSIT_RATE: 0.5, // 50% minimum deposit
-    CANCELLATION_TIME_LIMIT: 24 * 60 * 60 * 1000, // 24 hours in milliseconds
+    MIN_DEPOSIT_RATE: 0.5,
+    CANCELLATION_TIME_LIMIT: 24 * 60 * 60 * 1000,
     MAX_PRODUCTS_PER_ORDER: 100,
   },
 
-  // File upload
   FILE_UPLOAD: {
-    MAX_SIZE: 5 * 1024 * 1024, // 5MB
+    MAX_SIZE: 5 * 1024 * 1024,
     ALLOWED_IMAGE_TYPES: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
     MAX_IMAGES_PER_PRODUCT: 5,
   },
 
-  // Pagination
   PAGINATION: {
     DEFAULT_PAGE: 1,
     DEFAULT_PAGE_SIZE: 50,
@@ -34,13 +25,11 @@ export const BUSINESS_RULES = {
     MAX_PAGE_SIZE: 100,
   },
 
-  // Search
   SEARCH: {
     MIN_QUERY_LENGTH: 2,
-    DEBOUNCE_DELAY: 500, // milliseconds
+    DEBOUNCE_DELAY: 500,
   },
 
-  // Currency
   CURRENCY: {
     VND: {
       symbol: '₫',
@@ -54,7 +43,6 @@ export const BUSINESS_RULES = {
     },
   },
 
-  // Validation
   VALIDATION: {
     PASSWORD: {
       MIN_LENGTH: 6,
@@ -77,7 +65,6 @@ export const BUSINESS_RULES = {
     },
   },
 
-  // Status
   ORDER_STATUS: {
     PENDING: 'pending',
     CONFIRMED: 'confirmed',
@@ -102,30 +89,15 @@ export const BUSINESS_RULES = {
   },
 };
 
-/**
- * Calculate purchase fee based on commodity value
- * @param {number} commodityValue - Total commodity value in VND
- * @returns {number} Purchase fee in VND
- */
 export const calculatePurchaseFee = (commodityValue) => {
   const fee = commodityValue * BUSINESS_RULES.PURCHASE_FEE.RATE;
   return Math.round(Math.max(fee, BUSINESS_RULES.PURCHASE_FEE.MIN_FEE));
 };
 
-/**
- * Calculate minimum deposit required
- * @param {number} totalAmount - Total order amount
- * @returns {number} Minimum deposit required
- */
 export const calculateMinDeposit = (totalAmount) => {
   return Math.round(totalAmount * BUSINESS_RULES.ORDER.MIN_DEPOSIT_RATE);
 };
 
-/**
- * Check if order can be cancelled
- * @param {Date|string} orderDate - Order creation date
- * @returns {boolean} Whether order can be cancelled
- */
 export const canCancelOrder = (orderDate) => {
   const orderTime = new Date(orderDate).getTime();
   const now = Date.now();
@@ -134,12 +106,6 @@ export const canCancelOrder = (orderDate) => {
   return timeDiff <= BUSINESS_RULES.ORDER.CANCELLATION_TIME_LIMIT;
 };
 
-/**
- * Format currency
- * @param {number} amount - Amount to format
- * @param {string} currency - Currency code (VND or CNY)
- * @returns {string} Formatted currency string
- */
 export const formatCurrency = (amount, currency = 'VND') => {
   const config = BUSINESS_RULES.CURRENCY[currency];
 

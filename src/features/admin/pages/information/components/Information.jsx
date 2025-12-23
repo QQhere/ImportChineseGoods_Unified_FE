@@ -10,7 +10,7 @@ import { useNotification } from '@shared/hooks/useNotification';
 function Information() {
   const { auth } = useContext(AuthContext);
   const { notification } = useNotification();
-  const [form] = Form.useForm(); // Tạo đối tượng form
+  const [form] = Form.useForm();
   const [information, setInformation] = useState({});
   const [loading, setLoading] = useState(false);
   const [fileList, setFileList] = useState([]);

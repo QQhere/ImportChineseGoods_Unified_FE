@@ -1,31 +1,26 @@
 import axios from 'axios';
 
-// Configuration constants
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_FILE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-const UPLOAD_TIMEOUT = 30000; // 30 seconds
+const UPLOAD_TIMEOUT = 30000;
 
 const uploadImageToCloudinary = async (file) => {
   const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
   const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 
-  // Validate environment variables
   if (!cloudName || !uploadPreset) {
     throw new Error('Cloudinary configuration is missing. Please check environment variables.');
   }
 
-  // Validate file exists
   if (!file) {
     throw new Error('No file provided');
   }
 
-  // Validate file size
   if (file.size > MAX_FILE_SIZE) {
     const maxSizeMB = (MAX_FILE_SIZE / (1024 * 1024)).toFixed(1);
     throw new Error(`File size exceeds ${maxSizeMB}MB limit`);
   }
 
-  // Validate file type
   if (!ALLOWED_FILE_TYPES.includes(file.type)) {
     const allowedTypesStr = ALLOWED_FILE_TYPES.map((type) => type.split('/')[1])
       .join(', ')
@@ -62,7 +57,6 @@ const uploadImageToCloudinary = async (file) => {
       console.error('Error uploading image: ', error);
     }
 
-    // Return error with message
     throw new Error(
       error.response?.data?.error?.message || error.message || 'Failed to upload image'
     );

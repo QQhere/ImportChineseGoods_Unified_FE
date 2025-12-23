@@ -24,7 +24,6 @@ const Homepage = () => {
   const [consignmentsCount, setConsignmentsCount] = useState(0);
   const [complaintsCount, setComplaintsCount] = useState(0);
 
-  // Show OAuth success notification
   useEffect(() => {
     const oauthSuccess = searchParams.get('oauth_success');
     if (oauthSuccess === 'true') {
@@ -32,7 +31,6 @@ const Homepage = () => {
         message: 'Đăng nhập thành công',
         description: 'Chào mừng bạn đã đăng nhập bằng Google!',
       });
-      // Remove the query param from URL
       searchParams.delete('oauth_success');
       setSearchParams(searchParams, { replace: true });
     }

@@ -12,21 +12,19 @@ function PaymentResult() {
   const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [paymentData, setPaymentData] = useState(null);
-  const [status, setStatus] = useState('loading'); // loading, success, failed
+  const [status, setStatus] = useState('loading');
 
-  // Get params from Momo callback
   const resultCode = searchParams.get('resultCode');
   const orderId = searchParams.get('orderId');
   const message = searchParams.get('message');
   const amount = searchParams.get('amount');
   const transId = searchParams.get('transId');
 
-  // Xác định loại thanh toán từ paymentType param
   const paymentType = searchParams.get('paymentType');
   const isOrderPayment = paymentType === 'order_payment';
   const isOrderDeposit = paymentType === 'order_deposit';
-  const isOrderRelated = isOrderPayment || isOrderDeposit; // Có liên quan đến đơn hàng
-  const orderCode = searchParams.get('orderCode'); // Mã đơn hàng thực tế (VD: DH0001)
+  const isOrderRelated = isOrderPayment || isOrderDeposit;
+  const orderCode = searchParams.get('orderCode');
 
   useEffect(() => {
     const checkPaymentStatus = async () => {
@@ -36,7 +34,6 @@ function PaymentResult() {
         return;
       }
 
-      // Quick check based on resultCode
       if (resultCode === '0') {
         setStatus('success');
         setPaymentData({
@@ -61,7 +58,6 @@ function PaymentResult() {
         return;
       }
 
-      // If no resultCode, check status from API
       try {
         const response = await paymentApi.checkMomoStatus(orderId);
 
@@ -108,7 +104,6 @@ function PaymentResult() {
     );
   }
 
-  // Xác định title và subtitle dựa vào loại giao dịch
   const getSuccessTitle = () => {
     if (isOrderDeposit) return 'Đặt cọc đơn hàng thành công!';
     if (isOrderPayment) return 'Thanh toán đơn hàng thành công!';

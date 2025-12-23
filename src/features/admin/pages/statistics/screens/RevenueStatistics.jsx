@@ -80,11 +80,10 @@ function RevenueStatistics() {
     pagination.resetToFirstPage();
   };
 
-  // Fetch statistics - chỉ phụ thuộc vào query (filter), không phụ thuộc pagination
   const fetchStatistics = useCallback(async () => {
     setStatisticsLoading(true);
     try {
-      const response = await statisticsApi.revenue(query, 1, 1); // Chỉ cần lấy tổng, không cần pagination
+      const response = await statisticsApi.revenue(query, 1, 1);
       if (isSuccessResponse(response)) {
         const responseData = getData(response);
         setData(responseData?.statistics || {});
@@ -99,7 +98,6 @@ function RevenueStatistics() {
     }
   }, [query]);
 
-  // Fetch orders - phụ thuộc vào cả query và pagination
   const fetchOrders = useCallback(async () => {
     setOrdersLoading(true);
     try {
@@ -120,12 +118,10 @@ function RevenueStatistics() {
     }
   }, [query, pagination.page, pagination.pageSize]);
 
-  // Fetch statistics khi filter thay đổi
   useEffect(() => {
     fetchStatistics();
   }, [fetchStatistics]);
 
-  // Fetch orders khi filter hoặc pagination thay đổi
   useEffect(() => {
     fetchOrders();
   }, [fetchOrders]);

@@ -38,7 +38,6 @@ import { getData } from '@shared/utils/responseHelper';
 
 const { Title, Text } = Typography;
 
-// Card style chung giống OrderDetail
 const cardStyle = {
   borderRadius: 'var(--radius-lg)',
   boxShadow: 'var(--shadow-card)',
@@ -62,7 +61,6 @@ function ComplaintDetail() {
   const [complaint, setComplaint] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
 
-  // Modal states
   const [createReturnModal, setCreateReturnModal] = useState(false);
   const [completeModal, setCompleteModal] = useState(false);
   const [cancelModal, setCancelModal] = useState(false);
@@ -92,7 +90,6 @@ function ComplaintDetail() {
     fetchComplaintDetail();
   }, [fetchComplaintDetail]);
 
-  // Xác nhận tiếp nhận xử lý
   const handleConfirmProcess = async () => {
     setActionLoading(true);
     try {
@@ -110,7 +107,6 @@ function ComplaintDetail() {
     }
   };
 
-  // Hoàn thành khiếu nại
   const handleComplete = async (values) => {
     setActionLoading(true);
     try {
@@ -130,7 +126,6 @@ function ComplaintDetail() {
     }
   };
 
-  // Hủy khiếu nại
   const handleCancel = async (values) => {
     setActionLoading(true);
     try {
@@ -153,7 +148,6 @@ function ComplaintDetail() {
     }
   };
 
-  // Tạo đơn hoàn tiền/trả hàng
   const handleCreateReturn = async (values) => {
     setActionLoading(true);
     try {
@@ -178,12 +172,10 @@ function ComplaintDetail() {
         setCreateReturnModal(false);
         returnForm.resetFields();
 
-        // Đánh dấu khiếu nại là đang xử lý nếu chưa
         if (complaint.status === 'pending') {
           await complaintApi.confirmProcess(complaint.id);
         }
 
-        // Chuyển đến trang chi tiết đơn hoàn tiền
         const returnData = getData(response);
         if (returnData?.orderReturn?.id) {
           navigate(`/admin/returns/${returnData.orderReturn.id}`);
@@ -237,7 +229,6 @@ function ComplaintDetail() {
 
       <Row gutter={[24, 24]}>
         <Col span={16}>
-          {/* Thông tin khiếu nại */}
           <Card
             loading={loading}
             title="Thông tin khiếu nại"
@@ -286,7 +277,6 @@ function ComplaintDetail() {
             </div>
           </Card>
 
-          {/* Thông tin xử lý */}
           <Card
             loading={loading}
             title="Thông tin xử lý"
@@ -307,7 +297,6 @@ function ComplaintDetail() {
             </div>
           </Card>
 
-          {/* Ảnh khiếu nại */}
           {complaint.image_url && (
             <Card
               title="Ảnh đính kèm"
@@ -324,7 +313,6 @@ function ComplaintDetail() {
         </Col>
 
         <Col span={8}>
-          {/* Thông tin khách hàng */}
           <Card
             title="Thông tin khách hàng"
             style={{ ...cardStyle, marginBottom: 'var(--spacing-lg)' }}
@@ -348,7 +336,6 @@ function ComplaintDetail() {
             </div>
           </Card>
 
-          {/* Thao tác */}
           <Card title="Thao tác" style={cardStyle} styles={cardStyles}>
             <Space direction="vertical" style={{ width: '100%' }} size="middle">
               {isPending && (
@@ -429,7 +416,6 @@ function ComplaintDetail() {
         </Col>
       </Row>
 
-      {/* Modal: Complete */}
       <Modal
         title="Hoàn thành khiếu nại"
         open={completeModal}
@@ -451,7 +437,6 @@ function ComplaintDetail() {
         </Form>
       </Modal>
 
-      {/* Modal: Cancel */}
       <Modal
         title="Hủy khiếu nại"
         open={cancelModal}
@@ -478,7 +463,6 @@ function ComplaintDetail() {
         </Form>
       </Modal>
 
-      {/* Modal: Create Return */}
       <Modal
         title={
           <Space>

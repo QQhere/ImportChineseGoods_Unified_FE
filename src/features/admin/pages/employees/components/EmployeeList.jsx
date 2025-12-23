@@ -27,13 +27,11 @@ const EmployeeList = ({ data, total, loading, page, pageSize, onPageChange }) =>
   const isAccountant = auth?.user?.role === 'accountant';
   const canManage = isAdmin || isAccountant;
 
-  // Mở modal phân quyền
   const openPermissionModal = (employee) => {
     setSelectedEmployee(employee);
     setPermissionModalOpen(true);
   };
 
-  // Đóng modal phân quyền
   const closePermissionModal = () => {
     setPermissionModalOpen(false);
     setSelectedEmployee(null);
@@ -122,7 +120,6 @@ const EmployeeList = ({ data, total, loading, page, pageSize, onPageChange }) =>
                 Cập nhật
               </Button>
             )}
-            {/* Nút Phân quyền - chỉ admin có thể phân quyền cho nhân viên (không phải admin khác) */}
             {isAdmin && !isAdminUser && (
               <Button
                 icon={<SafetyCertificateOutlined />}
@@ -198,7 +195,6 @@ const EmployeeList = ({ data, total, loading, page, pageSize, onPageChange }) =>
         loading={loading}
       />
 
-      {/* Modal phân quyền cho nhân viên */}
       <EmployeePermissionModal
         open={permissionModalOpen}
         employeeId={selectedEmployee?.id}

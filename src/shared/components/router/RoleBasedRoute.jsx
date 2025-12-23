@@ -6,7 +6,6 @@ import { AuthContext } from '@shared/contexts/authcontext';
 const RoleBasedRoute = ({ children, allowedRoles = [] }) => {
   const { auth, appLoading } = useContext(AuthContext);
 
-  // Wait for auth verification to complete before making routing decisions
   if (appLoading) {
     return (
       <div

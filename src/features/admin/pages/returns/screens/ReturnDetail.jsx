@@ -35,7 +35,6 @@ import dayjs from 'dayjs';
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 
-// Card style chung
 const cardStyle = {
   borderRadius: 'var(--radius-lg)',
   boxShadow: 'var(--shadow-card)',

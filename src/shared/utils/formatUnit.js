@@ -3,15 +3,15 @@ export const formatUnit = {
     return parseFloat(amount).toLocaleString('vi-VN', {
       style: 'currency',
       currency: 'VND',
-      maximumFractionDigits: 0, // Không hiển thị chữ số thập phân
+      maximumFractionDigits: 0,
     });
   },
   moneyTQ: (amount) => {
     return parseFloat(amount).toLocaleString('zh-CN', {
       style: 'currency',
       currency: 'CNY',
-      minimumFractionDigits: 0, // Ít nhất 0 chữ số thập phân
-      maximumFractionDigits: 2, // Tối đa 2 chữ số thập phân
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
     });
   },
   weight: (weight) => {
@@ -19,8 +19,8 @@ export const formatUnit = {
       style: 'unit',
       unit: 'kilogram',
       unitDisplay: 'short',
-      minimumFractionDigits: 0, // Ít nhất 0 chữ số thập phân
-      maximumFractionDigits: 3, // Tối đa 3 chữ số thập phân
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 3,
     });
   },
   weightFee: (weightFee) => {
@@ -33,14 +33,14 @@ export const formatUnit = {
   },
   percent: (percent) => {
     return `${parseFloat(percent).toLocaleString('en-US', {
-      minimumFractionDigits: 0, // Ít nhất 0 chữ số thập phân
-      maximumFractionDigits: 2, // Tối đa 2 chữ số thập phân
-    })}%`; // Thêm ký hiệu % thủ công
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    })}%`;
   },
   number: (number) => {
     return parseFloat(number).toLocaleString('en-US', {
-      minimumFractionDigits: 0, // Ít nhất 0 chữ số thập phân
-      maximumFractionDigits: 0, // Tối đa 0 chữ số thập phân
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
     });
   },
 };

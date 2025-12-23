@@ -1,38 +1,19 @@
-/**
- * Centralized error handling utility
- * Provides consistent error handling across the application
- */
-
-/**
- * Handle API errors with user-friendly notifications
- *
- * @param {Error|Object} error - Error object from API call
- * @param {string} defaultMessage - Default error message if none provided
- * @param {Object} options - Additional options
- * @param {Object} options.notification - Notification instance from useNotification hook
- * @param {Function} options.onError - Callback function to execute on error
- * @returns {Object} Formatted error object
- */
 export const handleApiError = (error, defaultMessage = 'Đã xảy ra lỗi', options = {}) => {
   const { notification, onError } = options;
 
-  // Log error in development
   if (import.meta.env.DEV) {
     console.error('API Error:', error);
   }
 
-  // Extract error message
   const errorMessage = error?.RM || error?.message || defaultMessage;
   const errorStatus = error?.status || error?.response?.status;
 
-  // Prepare error object
   const formattedError = {
     message: errorMessage,
     status: errorStatus,
     originalError: error,
   };
 
-  // Show notification if notification instance is provided
   if (notification) {
     notification.error({
       message: 'Lỗi',
@@ -41,7 +22,6 @@ export const handleApiError = (error, defaultMessage = 'Đã xảy ra lỗi', op
     });
   }
 
-  // Execute callback if provided
   if (onError && typeof onError === 'function') {
     onError(formattedError);
   }
@@ -49,15 +29,6 @@ export const handleApiError = (error, defaultMessage = 'Đã xảy ra lỗi', op
   return formattedError;
 };
 
-/**
- * Handle API success with notification
- *
- * @param {string} message - Success message
- * @param {Object} options - Additional options
- * @param {Object} options.notification - Notification instance from useNotification hook
- * @param {string} options.description - Additional description
- * @param {number} options.duration - Duration in seconds (default: 3)
- */
 export const handleApiSuccess = (message = 'Thành công', options = {}) => {
   const { notification, description, duration = 3 } = options;
 
@@ -70,22 +41,10 @@ export const handleApiSuccess = (message = 'Thành công', options = {}) => {
   }
 };
 
-/**
- * Check if API response is successful
- *
- * @param {Object} response - API response object
- * @returns {boolean} True if successful
- */
 export const isSuccessResponse = (response) => {
   return response?.status === 200 || response?.status === 201;
 };
 
-/**
- * Handle form validation errors
- *
- * @param {Object} errorInfo - Ant Design form error info
- * @param {boolean} showNotification - Whether to show notification
- */
 export const handleFormError = (errorInfo, showNotification = false) => {
   if (import.meta.env.DEV) {
     console.log('Form validation failed:', errorInfo);
@@ -100,13 +59,6 @@ export const handleFormError = (errorInfo, showNotification = false) => {
   }
 };
 
-/**
- * Create a standardized error handler for async operations
- *
- * @param {Function} asyncFn - Async function to wrap
- * @param {Object} options - Error handling options
- * @returns {Function} Wrapped async function
- */
 export const withErrorHandler = (asyncFn, options = {}) => {
   return async (...args) => {
     try {
@@ -116,14 +68,9 @@ export const withErrorHandler = (asyncFn, options = {}) => {
       handleApiError(error, options.defaultMessage, options);
       throw error;
     }
-  };
+  }
 };
 
-/**
- * Handle network errors (offline, timeout, etc.)
- *
- * @param {Error} error - Network error
- */
 export const handleNetworkError = (error) => {
   if (!navigator.onLine) {
     notification.error({

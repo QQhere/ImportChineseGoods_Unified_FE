@@ -24,7 +24,6 @@ const CustomerLogin = () => {
   const [loading, setLoading] = useState(false);
   const { notification } = useNotification();
 
-  // Check for OAuth error or session expiry on mount
   useEffect(() => {
     const error = searchParams.get('error');
     const sessionExpired = searchParams.get('session_expired');

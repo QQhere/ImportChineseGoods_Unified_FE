@@ -31,7 +31,6 @@ export const employeeApi = {
   searchEmployee: (query, page, pageSize) => {
     const apiUrl = `/employee/search?page=${page}&pageSize=${pageSize}`;
 
-    // Gọi API với params
     return axios.get(apiUrl, {
       params: {
         ...query,

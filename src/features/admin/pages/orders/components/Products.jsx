@@ -13,12 +13,10 @@ const Products = ({ data, applicable_rate, locked }) => {
     data.map((product) => ({ ...product, key: product.id }))
   );
 
-  // Cập nhật state mỗi khi prop data thay đổi
   useEffect(() => {
     setProducts(data.map((product) => ({ ...product, key: product.id })));
   }, [data]);
 
-  // Hàm xử lý khi số lượng hoặc đơn giá thay đổi
   const handleChange = (key, field, value) => {
     setProducts((prevProducts) =>
       prevProducts.map((product) =>
@@ -27,7 +25,6 @@ const Products = ({ data, applicable_rate, locked }) => {
     );
   };
 
-  // Hàm gọi API cập nhật sản phẩm
   const updateProducts = async () => {
     products.forEach(async (product) => {
       const res = await productApi.updateProduct(product);
@@ -44,11 +41,10 @@ const Products = ({ data, applicable_rate, locked }) => {
       message: 'Cập nhật thành công',
     });
     setTimeout(() => {
-      navigate(0); // Reload trang
+      navigate(0);
     }, 1000);
   };
 
-  // Cấu hình cột của bảng
   const columns = [
     {
       title: 'Sản phẩm',
@@ -116,7 +112,6 @@ const Products = ({ data, applicable_rate, locked }) => {
 
   return (
     <div>
-      {/* Bảng sản phẩm */}
       <Table
         columns={columns}
         dataSource={products}
@@ -125,7 +120,6 @@ const Products = ({ data, applicable_rate, locked }) => {
         style={{ marginTop: '20px' }}
       />
 
-      {/* Nút lưu */}
       <div style={{ marginTop: '20px', textAlign: 'right' }}>
         <Button type="primary" onClick={updateProducts} disabled={locked}>
           Lưu

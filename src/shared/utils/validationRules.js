@@ -1,21 +1,11 @@
-/**
- * Common validation rules for Ant Design Forms
- * Centralized validation to avoid code duplication
- */
-
-// ==================== REGEX PATTERNS ====================
-
 export const PATTERNS = {
   email: /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/,
   phone: /^(0|\+84)[0-9]{9,10}$/,
   username: /^[a-zA-Z0-9_]+$/,
   name: /^[a-zA-ZÀ-ỹ\s]+$/,
-  // Mật khẩu phải có: ít nhất 1 chữ hoa, 1 chữ thường, 1 số, 1 ký tự đặc biệt
   password: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/,
   alphanumeric: /^[a-zA-Z0-9]+$/,
 };
-
-// ==================== VALIDATION MESSAGES ====================
 
 export const MESSAGES = {
   required: (fieldName) => `Vui lòng nhập ${fieldName}`,
@@ -24,7 +14,6 @@ export const MESSAGES = {
   max: (fieldName, max) => `${fieldName} không được quá ${max} ký tự`,
   minMax: (fieldName, min, max) => `${fieldName} phải từ ${min} đến ${max} ký tự`,
 
-  // Specific messages
   emailInvalid: 'Email không đúng định dạng',
   emailRequired: 'Vui lòng nhập email',
   passwordRequired: 'Vui lòng nhập mật khẩu',
@@ -44,14 +33,6 @@ export const MESSAGES = {
   usernameRequired: 'Vui lòng nhập tên đăng nhập',
 };
 
-// ==================== COMMON VALIDATION RULES ====================
-
-/**
- * Email validation rules
- * @param {Object} options - Customization options
- * @param {boolean} options.required - Is field required (default: true)
- * @returns {Array} Array of validation rules
- */
 export const emailRules = ({ required = true } = {}) => {
   const rules = [];
 
@@ -62,8 +43,6 @@ export const emailRules = ({ required = true } = {}) => {
     });
   }
 
-  // Chỉ sử dụng pattern validation thay vì cả type và pattern
-  // để tránh hiện 2 lỗi cùng lúc
   rules.push({
     pattern: PATTERNS.email,
     message: MESSAGES.emailInvalid,
@@ -72,15 +51,6 @@ export const emailRules = ({ required = true } = {}) => {
   return rules;
 };
 
-/**
- * Password validation rules
- * @param {Object} options - Customization options
- * @param {boolean} options.required - Is field required (default: true)
- * @param {number} options.min - Minimum length (default: 6)
- * @param {number} options.max - Maximum length (default: 20)
- * @param {boolean} options.requirePattern - Require alphanumeric pattern (default: false)
- * @returns {Array} Array of validation rules
- */
 export const passwordRules = ({
   required = true,
   min = 6,
@@ -96,7 +66,6 @@ export const passwordRules = ({
     });
   }
 
-  // Gộp validation min, max, pattern vào 1 rule để tránh hiện nhiều lỗi cùng lúc
   rules.push({
     validator: (_, value) => {
       if (!value) return Promise.resolve();
@@ -117,11 +86,6 @@ export const passwordRules = ({
   return rules;
 };
 
-/**
- * Password confirmation validation rules
- * @param {string} passwordFieldName - Name of the password field to match against (default: 'password')
- * @returns {Array} Array of validation rules
- */
 export const confirmPasswordRules = (passwordFieldName = 'password') => [
   {
     required: true,
@@ -137,12 +101,6 @@ export const confirmPasswordRules = (passwordFieldName = 'password') => [
   }),
 ];
 
-/**
- * Phone number validation rules
- * @param {Object} options - Customization options
- * @param {boolean} options.required - Is field required (default: true)
- * @returns {Array} Array of validation rules
- */
 export const phoneRules = ({ required = true } = {}) => {
   const rules = [];
 
@@ -161,14 +119,6 @@ export const phoneRules = ({ required = true } = {}) => {
   return rules;
 };
 
-/**
- * Name validation rules
- * @param {Object} options - Customization options
- * @param {boolean} options.required - Is field required (default: true)
- * @param {number} options.min - Minimum length (default: 2)
- * @param {number} options.max - Maximum length (default: 100)
- * @returns {Array} Array of validation rules
- */
 export const nameRules = ({ required = true, min = 2, max = 100 } = {}) => {
   const rules = [];
 
@@ -179,7 +129,6 @@ export const nameRules = ({ required = true, min = 2, max = 100 } = {}) => {
     });
   }
 
-  // Gộp validation min, max, pattern vào 1 rule để tránh hiện nhiều lỗi cùng lúc
   rules.push({
     validator: (_, value) => {
       if (!value) return Promise.resolve();
@@ -200,14 +149,6 @@ export const nameRules = ({ required = true, min = 2, max = 100 } = {}) => {
   return rules;
 };
 
-/**
- * Username validation rules
- * @param {Object} options - Customization options
- * @param {boolean} options.required - Is field required (default: true)
- * @param {number} options.min - Minimum length (default: 3)
- * @param {number} options.max - Maximum length (default: 50)
- * @returns {Array} Array of validation rules
- */
 export const usernameRules = ({ required = true, min = 3, max = 50 } = {}) => {
   const rules = [];
 
@@ -218,7 +159,6 @@ export const usernameRules = ({ required = true, min = 3, max = 50 } = {}) => {
     });
   }
 
-  // Gộp validation min, max, pattern vào 1 rule để tránh hiện nhiều lỗi cùng lúc
   rules.push({
     validator: (_, value) => {
       if (!value) return Promise.resolve();
@@ -239,11 +179,6 @@ export const usernameRules = ({ required = true, min = 3, max = 50 } = {}) => {
   return rules;
 };
 
-/**
- * Generic required field validation
- * @param {string} fieldName - Display name of the field
- * @returns {Array} Array of validation rules
- */
 export const requiredRule = (fieldName) => [
   {
     required: true,
@@ -251,13 +186,6 @@ export const requiredRule = (fieldName) => [
   },
 ];
 
-/**
- * Generic min-max length validation
- * @param {string} fieldName - Display name of the field
- * @param {number} min - Minimum length
- * @param {number} max - Maximum length
- * @returns {Array} Array of validation rules
- */
 export const lengthRules = (fieldName, min, max) => {
   const rules = [];
 
@@ -278,25 +206,11 @@ export const lengthRules = (fieldName, min, max) => {
   return rules;
 };
 
-/**
- * Generic pattern validation
- * @param {RegExp} pattern - Regex pattern
- * @param {string} message - Error message
- * @returns {Object} Validation rule
- */
 export const patternRule = (pattern, message) => ({
   pattern,
   message,
 });
 
-// ==================== CUSTOM VALIDATORS ====================
-
-/**
- * Custom async validator for unique values (e.g., email, username)
- * @param {Function} checkFunction - Async function to check uniqueness
- * @param {string} errorMessage - Error message to show
- * @returns {Object} Validator rule
- */
 export const uniqueValidator = (checkFunction, errorMessage = 'Giá trị đã tồn tại') => ({
   validator: async (_, value) => {
     if (!value) return Promise.resolve();
@@ -309,12 +223,6 @@ export const uniqueValidator = (checkFunction, errorMessage = 'Giá trị đã t
   },
 });
 
-/**
- * Validator for matching two fields
- * @param {string} fieldName - Name of the field to match against
- * @param {string} errorMessage - Error message to show
- * @returns {Function} Validator function
- */
 export const matchFieldValidator = (fieldName, errorMessage = 'Giá trị không khớp') => {
   return ({ getFieldValue }) => ({
     validator(_, value) {
@@ -326,13 +234,6 @@ export const matchFieldValidator = (fieldName, errorMessage = 'Giá trị không
   });
 };
 
-/**
- * Validator for numeric values
- * @param {Object} options - Options
- * @param {number} options.min - Minimum value
- * @param {number} options.max - Maximum value
- * @returns {Object} Validator rule
- */
 export const numericValidator = ({ min, max } = {}) => ({
   validator: (_, value) => {
     if (!value) return Promise.resolve();
@@ -353,8 +254,6 @@ export const numericValidator = ({ min, max } = {}) => ({
     return Promise.resolve();
   },
 });
-
-// ==================== EXPORT DEFAULT ====================
 
 export default {
   PATTERNS,

@@ -24,10 +24,8 @@ import formatDate from '@shared/utils/formatDate';
 
 const { Text, Link } = Typography;
 
-// Storage key for column settings
 const STORAGE_KEY = 'orderList_columnSettings';
 
-// Sortable item component for drag-drop
 const SortableItem = ({ id, children, disabled }) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
@@ -66,7 +64,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
   const [isProfit, setIsProfit] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  // Define all available columns with keys
   const allColumnsConfig = useMemo(() => {
     const baseColumns = [
       {
@@ -80,7 +77,7 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
           return (currentPage - 1) * currentPageSize + record.key;
         },
         width: '4%',
-        fixed: true, // STT is always fixed
+        fixed: true,
       },
       {
         key: 'id',
@@ -177,7 +174,7 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
             )}
           </Text>
         ),
-        profitOnly: true, // Only show in profit view
+        profitOnly: true,
       },
       {
         key: 'create_at',
@@ -210,14 +207,12 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
     return baseColumns;
   }, [navigate, page, pageSize]);
 
-  // Get column keys excluding fixed and profit-only columns for settings
   const configurableColumnKeys = useMemo(() => {
     return allColumnsConfig
       .filter((col) => !col.fixed && (!col.profitOnly || isProfit))
       .map((col) => col.key);
   }, [allColumnsConfig, isProfit]);
 
-  // Initialize column settings from localStorage
   const [columnSettings, setColumnSettings] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -225,33 +220,27 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
         return JSON.parse(saved);
       }
     } catch {
-      // Ignore parse errors
     }
-    // Default: all columns visible, in original order
     return {
       visibleColumns: configurableColumnKeys,
       columnOrder: configurableColumnKeys,
     };
   });
 
-  // Update column settings when isProfit changes
   useEffect(() => {
     const pathname = window.location.pathname;
     setIsProfit(pathname.endsWith('/profit'));
   }, []);
 
-  // Sync column order with available columns
   useEffect(() => {
     setColumnSettings((prev) => {
       const availableKeys = configurableColumnKeys;
-      // Add new columns that aren't in order
       const newOrder = [...prev.columnOrder.filter((key) => availableKeys.includes(key))];
       availableKeys.forEach((key) => {
         if (!newOrder.includes(key)) {
           newOrder.push(key);
         }
       });
-      // Filter visible columns to only include available ones
       const newVisible = prev.visibleColumns.filter((key) => availableKeys.includes(key));
 
       return {
@@ -261,12 +250,10 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
     });
   }, [configurableColumnKeys]);
 
-  // Save settings to localStorage
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(columnSettings));
   }, [columnSettings]);
 
-  // Build final columns array
   const columns = useMemo(() => {
     const sttColumn = allColumnsConfig.find((col) => col.fixed);
     const orderedColumns = columnSettings.columnOrder
@@ -284,7 +271,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
     setOrders(data.map((order, index) => ({ ...order, key: index + 1 })));
   }, [data]);
 
-  // DnD sensors
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -292,7 +278,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
     })
   );
 
-  // Handle drag end
   const handleDragEnd = useCallback((event) => {
     const { active, over } = event;
 
@@ -309,7 +294,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
     }
   }, []);
 
-  // Toggle column visibility
   const toggleColumnVisibility = useCallback((columnKey) => {
     setColumnSettings((prev) => {
       const isVisible = prev.visibleColumns.includes(columnKey);
@@ -322,7 +306,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
     });
   }, []);
 
-  // Reset to default
   const resetToDefault = useCallback(() => {
     setColumnSettings({
       visibleColumns: configurableColumnKeys,
@@ -330,7 +313,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
     });
   }, [configurableColumnKeys]);
 
-  // Get column title by key
   const getColumnTitle = useCallback(
     (key) => {
       const col = allColumnsConfig.find((c) => c.key === key);
@@ -339,7 +321,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
     [allColumnsConfig]
   );
 
-  // Settings button component
   const settingsButton = (
     <Tooltip title="Cài đặt cột hiển thị">
       <Button
@@ -353,7 +334,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
 
   return (
     <>
-      {/* Header with extra content and settings button */}
       {headerExtra && (
         <Flex justify="space-between" align="center" style={{ marginBottom: 'var(--spacing-md)' }}>
           {headerExtra}
@@ -361,7 +341,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
         </Flex>
       )}
 
-      {/* Show settings button alone if no headerExtra */}
       {!headerExtra && (
         <Flex justify="flex-end" style={{ marginBottom: 'var(--spacing-sm)' }}>
           {settingsButton}
