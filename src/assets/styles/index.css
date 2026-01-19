@@ -368,21 +368,25 @@ table {
   background: var(--customer-gradient) !important;
   border: none !important;
   box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3) !important;
+  color: white !important;
 }
 
 .ant-btn-primary:hover {
   background: var(--customer-gradient-hover) !important;
   box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4) !important;
+  color: white !important;
 }
 
 .ant-btn-primary:active {
   background: var(--customer-gradient) !important;
   box-shadow: 0 1px 4px rgba(102, 126, 234, 0.3) !important;
+  color: white !important;
 }
 
 .ant-btn-primary:disabled {
   background: var(--color-gray-200) !important;
   box-shadow: none !important;
+  color: var(--color-gray-400) !important;
 }
 
 /* Gradient Text Utility */
@@ -500,16 +504,19 @@ a.gradient-link:hover {
   background: var(--admin-gradient) !important;
   border: none !important;
   box-shadow: 0 2px 8px rgba(240, 147, 251, 0.3) !important;
+  color: white !important;
 }
 
 .adminLayout .ant-btn-primary:hover {
   background: var(--admin-gradient-hover) !important;
   box-shadow: 0 4px 12px rgba(240, 147, 251, 0.4) !important;
+  color: white !important;
 }
 
 .adminLayout .ant-btn-primary:active {
   background: var(--admin-gradient) !important;
   box-shadow: 0 1px 4px rgba(240, 147, 251, 0.3) !important;
+  color: white !important;
 }
 
 /* Admin Modal Confirm Buttons */
@@ -517,14 +524,17 @@ a.gradient-link:hover {
   background: var(--admin-gradient) !important;
   border: none !important;
   box-shadow: 0 2px 8px rgba(240, 147, 251, 0.3) !important;
+  color: white !important;
 }
 
 .admin-modal-confirm .ant-btn-primary:hover {
   background: var(--admin-gradient-hover) !important;
   box-shadow: 0 4px 12px rgba(240, 147, 251, 0.4) !important;
+  color: white !important;
 }
 
 .admin-modal-confirm .ant-btn-primary:active {
   background: var(--admin-gradient) !important;
   box-shadow: 0 1px 4px rgba(240, 147, 251, 0.3) !important;
+  color: white !important;
 }

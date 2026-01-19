@@ -1,4 +1,4 @@
-import { transactionApi } from '@customer/api/transactionApi';
+import { transactionApi } from '@admin/api/transactionApi';
 import statusTagMapping from '@shared/components/ui/Tag';
 import formatDate from '@shared/utils/formatDate';
 import { formatUnit } from '@shared/utils/formatUnit';
@@ -46,37 +46,44 @@ function TransactionsAll({ data, total, loading, page, pageSize, onPageChange })
       render: (text, record) => {
         return (page - 1) * pageSize + record.key;
       },
-      width: '4%',
+      width: 60,
+      fixed: 'left',
     },
     {
-      title: 'Mã giao dịch',
+      title: 'Mã GD',
       dataIndex: 'id',
+      width: 80,
     },
     {
       title: 'Ngày tạo',
       dataIndex: 'create_at',
       render: (create_at) => formatDate(create_at),
+      width: 100,
     },
     {
       title: 'Khách hàng',
       dataIndex: 'customer',
-      render: (customer) => {
-        return (
-          <p>
-            {customer.id} - {customer.name}
-          </p>
-        );
-      },
+      render: (customer) => (
+        <span style={{ whiteSpace: 'nowrap' }}>
+          {customer?.id} - {customer?.name}
+        </span>
+      ),
+      width: 180,
+      ellipsis: true,
     },
     {
       title: 'Số tiền',
       dataIndex: 'value',
       render: (value) => formatUnit.moneyVN(value),
+      width: 120,
+      align: 'right',
     },
     {
-      title: 'Số dư sau giao dịch',
+      title: 'Số dư sau GD',
       dataIndex: 'balance_after',
       render: (balance_after) => formatUnit.moneyVN(balance_after),
+      width: 120,
+      align: 'right',
     },
     {
       title: 'Trạng thái',
@@ -85,75 +92,83 @@ function TransactionsAll({ data, total, loading, page, pageSize, onPageChange })
         const StatusTag = statusTagMapping[status];
         return StatusTag ? <StatusTag /> : null;
       },
+      width: 110,
     },
     {
-      title: 'Loại giao dịch',
-      dataIndex: 'type',
-      render: (type) => {
-        const typeMapping = {
+      title: 'Loại GD',
+      dataIndex: 'category',
+      render: (category) => {
+        const categoryMapping = {
           deposit: 'Nạp tiền',
           withdraw: 'Rút tiền',
           refund: 'Hoàn tiền',
           payment: 'Thanh toán',
+          compensation: 'Bồi thường',
+          other_income: 'Thu khác',
         };
-        return typeMapping[type];
+        return categoryMapping[category] || category;
       },
+      width: 100,
     },
     {
       title: 'Phương thức',
       dataIndex: 'payment_method',
       render: (method) => {
-        if (method === 'momo') {
-          return (
-            <Tag color="magenta" icon={<CreditCardOutlined />}>
-              Momo
-            </Tag>
-          );
-        }
+        const methodMapping = {
+          balance: { label: 'Ví', color: 'blue', icon: <WalletOutlined /> },
+          bank_transfer: { label: 'CK', color: 'cyan', icon: <CreditCardOutlined /> },
+          e_wallet: { label: 'VĐT', color: 'magenta', icon: <WalletOutlined /> },
+          credit_card: { label: 'Thẻ', color: 'purple', icon: <CreditCardOutlined /> },
+          other: { label: 'Khác', color: 'default', icon: null },
+        };
+        const info = methodMapping[method] || { label: method || '-', color: 'default', icon: null };
         return (
-          <Tag color="blue" icon={<WalletOutlined />}>
-            Ví
+          <Tag color={info.color} icon={info.icon}>
+            {info.label}
           </Tag>
         );
       },
+      width: 90,
     },
     {
       title: 'Nội dung',
       dataIndex: 'content',
+      width: 200,
+      ellipsis: true,
     },
     {
-      title: 'Nhân viên xử lý',
+      title: 'NV xử lý',
       dataIndex: 'employee',
-      render: (employee) => employee?.username,
+      render: (employee) => employee?.username || '-',
+      width: 100,
+      ellipsis: true,
     },
     {
       title: 'Thao tác',
-      width: '100px',
+      width: 80,
       key: 'action',
+      fixed: 'right',
       render: (_, record) => {
         const visibleStatus = ['processing'];
         const isVisible = visibleStatus.includes(record.status);
-        return (
-          <div>
-            {isVisible && (
-              <Button
-                type="primary"
-                onClick={() => {
-                  Modal.confirm({
-                    title: `Xác nhận duyệt lệnh rút tiền ${record.id}`,
-                    content: 'Thao tác này không thể hoàn tác.',
-                    okText: 'Xác nhận',
-                    cancelText: 'Đóng',
-                    rootClassName: 'admin-modal-confirm',
-                    onOk: () => approveTransaction(record),
-                  });
-                }}
-              >
-                Duyệt
-              </Button>
-            )}
-          </div>
-        );
+        return isVisible ? (
+          <Button
+            type="primary"
+            size="small"
+            onClick={() => {
+              Modal.confirm({
+                title: `Xác nhận duyệt lệnh rút tiền ${record.id}`,
+                content: 'Thao tác này không thể hoàn tác.',
+                okText: 'Xác nhận',
+                cancelText: 'Đóng',
+                rootClassName: 'admin-modal-confirm',
+                onOk: () => approveTransaction(record),
+              });
+            }}
+          >
+            Duyệt
+          </Button>
+        ) : null;
       },
     },
   ];
@@ -163,6 +178,8 @@ function TransactionsAll({ data, total, loading, page, pageSize, onPageChange })
       columns={columns}
       dataSource={transations}
       bordered
+      size="small"
+      scroll={{ x: 1300 }}
       pagination={{
         current: page,
         pageSize: pageSize || 50,

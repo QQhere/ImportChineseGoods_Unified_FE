@@ -88,20 +88,21 @@ const TransactionHistory = ({ data, total, loading, page, pageSize, onPageChange
       title: 'Phương thức',
       dataIndex: 'payment_method',
       render: (method) => {
-        if (method === 'momo') {
-          return (
-            <Tag color="magenta" icon={<CreditCardOutlined />}>
-              Momo
-            </Tag>
-          );
-        }
+        const methodMapping = {
+          balance: { label: 'Số dư ví', color: 'blue', icon: <WalletOutlined /> },
+          bank_transfer: { label: 'Chuyển khoản', color: 'cyan', icon: <CreditCardOutlined /> },
+          e_wallet: { label: 'Ví điện tử', color: 'magenta', icon: <WalletOutlined /> },
+          credit_card: { label: 'Thẻ tín dụng', color: 'purple', icon: <CreditCardOutlined /> },
+          other: { label: 'Khác', color: 'default', icon: null },
+        };
+        const info = methodMapping[method] || { label: method || '-', color: 'default', icon: null };
         return (
-          <Tag color="blue" icon={<WalletOutlined />}>
-            Ví
+          <Tag color={info.color} icon={info.icon}>
+            {info.label}
           </Tag>
         );
       },
-      width: 100,
+      width: 110,
       align: 'center',
     },
     {

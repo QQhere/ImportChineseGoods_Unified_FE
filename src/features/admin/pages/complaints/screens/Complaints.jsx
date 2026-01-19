@@ -16,7 +16,7 @@ import {
   Typography,
 } from 'antd';
 import { SearchOutlined, FilterOutlined, EyeOutlined } from '@ant-design/icons';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import usePagination from '@shared/hooks/usePagination';
@@ -30,6 +30,8 @@ const { Title, Text } = Typography;
 
 function Complaints() {
   const navigate = useNavigate();
+  const [form] = Form.useForm();
+  const isInitialized = useRef(false);
   const [complaints, setComplaints] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -38,10 +40,20 @@ function Complaints() {
     filter,
     query,
     handleFilter: handleFilterChange,
+    updateUrl,
   } = useFilterQuery({
     status: 'all',
+    dateRange: [dayjs().add(-30, 'd'), dayjs()],
     search: '',
   });
+
+  // Set form values from URL on mount
+  useEffect(() => {
+    if (!isInitialized.current) {
+      form.setFieldsValue(filter);
+      isInitialized.current = true;
+    }
+  }, [filter, form]);
 
   const options = [
     { label: 'Chờ xử lý', value: 'pending' },
@@ -59,8 +71,20 @@ function Complaints() {
   ];
 
   const handleFilter = (values) => {
-    handleFilterChange(values);
+    handleFilterChange(values, 1, pagination.pageSize);
     pagination.resetToFirstPage();
+  };
+
+  const handlePageChange = (newPage, newPageSize) => {
+    pagination.handlePageChange(newPage, newPageSize);
+    updateUrl(filter, newPage, newPageSize || pagination.pageSize);
+  };
+
+  const handlePageSizeChange = (value) => {
+    const newPageSize = parseInt(value);
+    pagination.setPageSize(newPageSize);
+    pagination.resetToFirstPage();
+    updateUrl(filter, 1, newPageSize);
   };
 
   const fetchComplaints = useCallback(async () => {
@@ -189,7 +213,7 @@ function Complaints() {
         }}
         styles={{ body: { padding: 'var(--spacing-lg)' } }}
       >
-        <Form layout="vertical" onFinish={handleFilter} initialValues={filter}>
+        <Form form={form} layout="vertical" onFinish={handleFilter}>
           <Flex gap="middle" wrap="wrap" align="flex-end">
             <Form.Item
               label="Trạng thái"
@@ -240,10 +264,7 @@ function Complaints() {
             <Select
               value={pagination.pageSize.toString()}
               style={{ width: 120 }}
-              onChange={(value) => {
-                pagination.setPageSize(parseInt(value));
-                pagination.resetToFirstPage();
-              }}
+              onChange={handlePageSizeChange}
               options={BUSINESS_RULES.PAGINATION.PAGE_SIZE_OPTIONS.map((size) => ({
                 value: size.toString(),
                 label: `${size} / trang`,
@@ -261,7 +282,7 @@ function Complaints() {
             current: pagination.page,
             pageSize: pagination.pageSize,
             total: pagination.total,
-            onChange: pagination.handlePageChange,
+            onChange: handlePageChange,
           }}
           loading={loading}
         />

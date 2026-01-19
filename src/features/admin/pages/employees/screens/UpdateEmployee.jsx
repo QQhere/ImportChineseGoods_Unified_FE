@@ -87,7 +87,7 @@ function UpdateEmployee() {
           data={employee}
           handleSubmit={updateEmployee}
           loading={loading}
-          setLoading={setEmployee}
+          isEditMode={true}
         />
       </Card>
     </div>

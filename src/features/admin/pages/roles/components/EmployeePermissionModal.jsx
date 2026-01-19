@@ -149,6 +149,7 @@ const EmployeePermissionModal = ({ open, employeeId, employeeName, onClose }) =>
       open={open}
       onCancel={onClose}
       width={900}
+      rootClassName="admin-modal-confirm"
       footer={
         <Space>
           <Button onClick={onClose}>Đóng</Button>

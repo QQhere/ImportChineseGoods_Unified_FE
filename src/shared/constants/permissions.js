@@ -207,7 +207,7 @@ export const ACTION_LABELS = {
 export const ROLE_LABELS = {
   admin: 'Quản trị viên',
   accountant: 'Kế toán',
-  sales: 'Nhân viên kinh doanh',
+  sales: 'Cộng tác viên',
   order: 'Nhân viên đặt hàng',
   warehouse: 'Nhân viên kho',
 };

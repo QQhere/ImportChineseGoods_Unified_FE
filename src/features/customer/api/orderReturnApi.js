@@ -7,7 +7,7 @@ export const orderReturnApi = {
   },
 
   getOrderReturnById: (id) => {
-    const apiUrl = `/order-returns/${id}`;
+    const apiUrl = `/order-returns/customer/${id}`;
     return axios.get(apiUrl);
   },
 

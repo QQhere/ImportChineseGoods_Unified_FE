@@ -1,6 +1,6 @@
 import { Breadcrumb, Flex, Form, Card, DatePicker, Select, Button, Typography, Table } from 'antd';
 import { FilterOutlined } from '@ant-design/icons';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { statisticsApi } from '@admin/api/statisticApi';
@@ -33,6 +33,8 @@ const categoryMapping = {
 };
 
 function CashbookStatistics() {
+  const [form] = Form.useForm();
+  const isInitialized = useRef(false);
   const [transactions, setTransactions] = useState([]);
   const [statisticsLoading, setStatisticsLoading] = useState(true);
   const [transactionsLoading, setTransactionsLoading] = useState(true);
@@ -43,11 +45,20 @@ function CashbookStatistics() {
     filter,
     query,
     handleFilter: handleFilterChange,
+    updateUrl,
   } = useFilterQuery({
     type: 'all',
     dateRange: [dayjs().add(-30, 'd'), dayjs()],
     status: 'all',
   });
+
+  // Set form values from URL on mount
+  useEffect(() => {
+    if (!isInitialized.current) {
+      form.setFieldsValue(filter);
+      isInitialized.current = true;
+    }
+  }, [filter, form]);
 
   const optionOrders = [
     {
@@ -84,8 +95,20 @@ function CashbookStatistics() {
   ];
 
   const handleFilter = (values) => {
-    handleFilterChange(values);
+    handleFilterChange(values, 1, pagination.pageSize);
     pagination.resetToFirstPage();
+  };
+
+  const handlePageChange = (newPage, newPageSize) => {
+    pagination.handlePageChange(newPage, newPageSize);
+    updateUrl(filter, newPage, newPageSize || pagination.pageSize);
+  };
+
+  const handlePageSizeChange = (value) => {
+    const newPageSize = parseInt(value);
+    pagination.setPageSize(newPageSize);
+    pagination.resetToFirstPage();
+    updateUrl(filter, 1, newPageSize);
   };
 
   const fetchStatistics = useCallback(async () => {
@@ -165,7 +188,7 @@ function CashbookStatistics() {
           },
         }}
       >
-        <Form layout="vertical" onFinish={handleFilter} initialValues={filter}>
+        <Form form={form} layout="vertical" onFinish={handleFilter}>
           <Form.Item name="status" hidden>
             <input type="hidden" />
           </Form.Item>
@@ -292,10 +315,7 @@ function CashbookStatistics() {
             <Select
               value={pagination.pageSize.toString()}
               style={{ width: 120 }}
-              onChange={(value) => {
-                pagination.setPageSize(parseInt(value));
-                pagination.resetToFirstPage();
-              }}
+              onChange={handlePageSizeChange}
               options={BUSINESS_RULES.PAGINATION.PAGE_SIZE_OPTIONS.map((size) => ({
                 value: size.toString(),
                 label: `${size} / trang`,
@@ -380,7 +400,7 @@ function CashbookStatistics() {
             current: pagination.page,
             pageSize: pagination.pageSize,
             total: pagination.total,
-            onChange: pagination.handlePageChange,
+            onChange: handlePageChange,
             showSizeChanger: false,
           }}
           loading={transactionsLoading}

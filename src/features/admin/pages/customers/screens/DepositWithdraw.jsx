@@ -1,5 +1,5 @@
 import { adminData } from '@admin/api/adminDataApi';
-import { transactionApi } from '@customer/api/transactionApi';
+import { transactionApi } from '@admin/api/transactionApi';
 import { Breadcrumb, Button, Card, Typography, Flex, Form, Input, InputNumber, Select } from 'antd';
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';

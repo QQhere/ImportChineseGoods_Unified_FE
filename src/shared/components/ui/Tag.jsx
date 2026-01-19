@@ -5,10 +5,10 @@ const WaitingDeposit = () => <Tag color="processing">Chờ đặt cọc</Tag>;
 const Deposited = () => <Tag color="success">Đã đặt cọc</Tag>;
 const Ordering = () => <Tag color="warning">Đang đặt hàng</Tag>;
 const Ordered = () => <Tag color="geekblue">Đã đặt hàng</Tag>;
-const ShopShipping = () => <Tag color="magenta">Shop xưởng giao</Tag>;
-const SourceWarehouseReceived = () => <Tag color="orange">Kho TQ nhận</Tag>;
+const ShopShipping = () => <Tag color="magenta">Đang vận chuyển</Tag>;
+const SourceWarehouseReceived = () => <Tag color="orange">Kho nguồn nhận</Tag>;
 const InTransit = () => <Tag color="lime">Đang trung chuyển</Tag>;
-const DestinationWarehouseReceived = () => <Tag color="blue">Kho VN nhận</Tag>;
+const DestinationWarehouseReceived = () => <Tag color="blue">Kho đích nhận</Tag>;
 const WaitingExport = () => <Tag color="purple">Chờ xuất kho</Tag>;
 const Exported = () => <Tag color="cyan">Đã xuất kho</Tag>;
 
@@ -36,6 +36,8 @@ const InspectionNotRequired = () => <Tag color="default">Không cần kiểm tra
 
 const RefundOnly = () => <Tag color="gold">Chỉ hoàn tiền</Tag>;
 const ReturnRefund = () => <Tag color="volcano">Trả hàng + Hoàn tiền</Tag>;
+
+const ReturnShippingBOL = () => <Tag color="magenta">Đang gửi hàng</Tag>;
 
 const Unpaid = () => <Tag color="error">Chưa thanh toán</Tag>;
 const PartialPaid = () => <Tag color="warning">Thanh toán một phần</Tag>;
@@ -90,6 +92,7 @@ const statusTagMapping = {
 
   refund_only: RefundOnly,
   return_refund: ReturnRefund,
+  return_shipping_bol: ReturnShippingBOL,
 
   unpaid: Unpaid,
   partial_paid: PartialPaid,

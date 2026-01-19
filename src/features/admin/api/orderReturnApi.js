@@ -46,6 +46,11 @@ export const orderReturnApi = {
     return axios.put(apiUrl, data);
   },
 
+  updateOrderReturnInfo: (id, data) => {
+    const apiUrl = `/order-returns/${id}/info`;
+    return axios.put(apiUrl, data);
+  },
+
   getRefundableAmount: (entityType, entityId) => {
     const apiUrl = `/order-returns/refundable-amount?entity_type=${entityType}&entity_id=${entityId}`;
     return axios.get(apiUrl);

@@ -1,6 +1,7 @@
 import { orderReturnApi } from '@admin/api/orderReturnApi';
 import { orderApi } from '@admin/api/orderApi';
 import { consignmentApi } from '@admin/api/consignmentApi';
+import { warehouseApi } from '@shared/api/warehouseApi';
 import {
   APP_RESOURCE,
   RETURN_TYPE_OPTIONS,
@@ -20,8 +21,9 @@ import {
   Descriptions,
   Alert,
   Spin,
+  Table,
 } from 'antd';
-import { ArrowLeftOutlined, SaveOutlined, SearchOutlined } from '@ant-design/icons';
+import { SaveOutlined, SearchOutlined } from '@ant-design/icons';
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { handleApiError, handleApiSuccess, isSuccessResponse } from '@shared/utils/errorHandler';
@@ -42,6 +44,25 @@ function CreateReturn() {
   const [searchId, setSearchId] = useState('');
   const [fromUrlParam, setFromUrlParam] = useState(false);
   const [refundableInfo, setRefundableInfo] = useState(null);
+  const [searchResults, setSearchResults] = useState([]);
+  const [warehouses, setWarehouses] = useState([]);
+  const [returnType, setReturnType] = useState('refund_only');
+
+  // Load warehouses for return_refund type
+  useEffect(() => {
+    const loadWarehouses = async () => {
+      try {
+        const response = await warehouseApi.getDestinationWarehouses();
+        if (isSuccessResponse(response)) {
+          const data = getData(response);
+          setWarehouses(data.warehouses || []);
+        }
+      } catch (error) {
+        console.error('Error loading warehouses:', error);
+      }
+    };
+    loadWarehouses();
+  }, []);
 
   // Auto-load entity from URL params
   useEffect(() => {
@@ -66,6 +87,7 @@ function CreateReturn() {
     setSearching(true);
     setEntityData(null);
     setRefundableInfo(null);
+    setSearchResults([]);
 
     try {
       let response;
@@ -80,31 +102,7 @@ function CreateReturn() {
         const entity = type === 'order' ? data.order : data.consignment;
 
         if (entity) {
-          setEntityData(entity);
-
-          // Lấy thông tin số tiền có thể hoàn
-          const refundableResponse = await orderReturnApi.getRefundableAmount(type, id);
-          if (isSuccessResponse(refundableResponse)) {
-            const refundableData = getData(refundableResponse);
-            setRefundableInfo(refundableData);
-
-            // Auto-fill form với số tiền còn có thể hoàn
-            form.setFieldsValue({
-              [type === 'order' ? 'order_id' : 'consignment_id']: entity.id,
-              refund_amount: refundableData.available_refund || 0,
-            });
-          } else {
-            // Fallback nếu không lấy được thông tin
-            form.setFieldsValue({
-              [type === 'order' ? 'order_id' : 'consignment_id']: entity.id,
-              refund_amount: entity.amount_paid || 0,
-            });
-          }
-
-          // For consignment, always refund_only
-          if (type === 'consignment') {
-            form.setFieldsValue({ type: 'refund_only' });
-          }
+          await selectEntity(entity, type);
         } else {
           handleApiError(null, 'Không tìm thấy đơn hàng');
         }
@@ -124,50 +122,28 @@ function CreateReturn() {
     setSearching(true);
     setEntityData(null);
     setRefundableInfo(null);
+    setSearchResults([]);
 
     try {
       let response;
       if (entityType === 'order') {
-        response = await orderApi.getOrderById(searchId);
+        response = await orderApi.queryOrder({ search: searchId }, 1, 10);
       } else {
-        response = await consignmentApi.getConsignmentById(searchId);
+        response = await consignmentApi.queryConsignment({ search: searchId }, 1, 10);
       }
 
       if (isSuccessResponse(response)) {
         const data = getData(response);
-        const entity = entityType === 'order' ? data.order : data.consignment;
+        const results = entityType === 'order' ? data.orders?.rows || [] : data.consignments?.rows || [];
 
-        if (entity) {
-          setEntityData(entity);
-
-          // Lấy thông tin số tiền có thể hoàn
-          const refundableResponse = await orderReturnApi.getRefundableAmount(
-            entityType,
-            entity.id
-          );
-          if (isSuccessResponse(refundableResponse)) {
-            const refundableData = getData(refundableResponse);
-            setRefundableInfo(refundableData);
-
-            // Auto-fill form với số tiền còn có thể hoàn
-            form.setFieldsValue({
-              [entityType === 'order' ? 'order_id' : 'consignment_id']: entity.id,
-              refund_amount: refundableData.available_refund || 0,
-            });
-          } else {
-            // Fallback nếu không lấy được thông tin
-            form.setFieldsValue({
-              [entityType === 'order' ? 'order_id' : 'consignment_id']: entity.id,
-              refund_amount: entity.amount_paid || 0,
-            });
-          }
-
-          // For consignment, always refund_only
-          if (entityType === 'consignment') {
-            form.setFieldsValue({ type: 'refund_only' });
-          }
+        if (results.length === 0) {
+          handleApiError(null, 'Không tìm thấy đơn hàng nào');
+        } else if (results.length === 1) {
+          // Nếu chỉ có 1 kết quả, tự động chọn
+          await selectEntity(results[0], entityType);
         } else {
-          handleApiError(null, 'Không tìm thấy đơn hàng');
+          // Nhiều kết quả, hiển thị danh sách
+          setSearchResults(results);
         }
       } else {
         handleApiError(response, 'Không tìm thấy đơn hàng');
@@ -176,6 +152,35 @@ function CreateReturn() {
       handleApiError(error, 'Lỗi kết nối');
     } finally {
       setSearching(false);
+    }
+  };
+
+  const selectEntity = async (entity, type) => {
+    setEntityData(entity);
+    setSearchResults([]);
+
+    // Lấy thông tin số tiền có thể hoàn
+    const refundableResponse = await orderReturnApi.getRefundableAmount(type, entity.id);
+    if (isSuccessResponse(refundableResponse)) {
+      const refundableData = getData(refundableResponse);
+      setRefundableInfo(refundableData);
+
+      // Auto-fill form với số tiền còn có thể hoàn
+      form.setFieldsValue({
+        [type === 'order' ? 'order_id' : 'consignment_id']: entity.id,
+        refund_amount: refundableData.available_refund || 0,
+      });
+    } else {
+      // Fallback nếu không lấy được thông tin
+      form.setFieldsValue({
+        [type === 'order' ? 'order_id' : 'consignment_id']: entity.id,
+        refund_amount: entity.amount_paid || 0,
+      });
+    }
+
+    // For consignment, always refund_only
+    if (type === 'consignment') {
+      form.setFieldsValue({ type: 'refund_only' });
     }
   };
 
@@ -215,6 +220,52 @@ function CreateReturn() {
     }
   };
 
+  const searchResultColumns = [
+    {
+      title: 'Mã đơn',
+      dataIndex: 'id',
+      key: 'id',
+      width: 120,
+    },
+    {
+      title: 'Khách hàng',
+      dataIndex: ['customer', 'name'],
+      key: 'customer',
+      width: 150,
+    },
+    {
+      title: 'Trạng thái',
+      dataIndex: 'status',
+      key: 'status',
+      width: 150,
+      render: (status) => APP_RESOURCE.orderStatus[status] || status,
+    },
+    {
+      title: 'Tổng tiền',
+      dataIndex: 'total_amount',
+      key: 'total_amount',
+      width: 120,
+      render: (value) => formatUnit.moneyVN(value),
+    },
+    {
+      title: 'Đã thanh toán',
+      dataIndex: 'amount_paid',
+      key: 'amount_paid',
+      width: 120,
+      render: (value) => formatUnit.moneyVN(value),
+    },
+    {
+      title: 'Thao tác',
+      key: 'action',
+      width: 100,
+      render: (_, record) => (
+        <Button type="primary" size="small" onClick={() => selectEntity(record, entityType)}>
+          Chọn
+        </Button>
+      ),
+    },
+  ];
+
   const renderEntityInfo = () => {
     if (!entityData) return null;
 
@@ -225,6 +276,20 @@ function CreateReturn() {
       <Card
         title={isOrder ? 'Thông tin đơn hàng' : 'Thông tin đơn ký gửi'}
         style={{ marginBottom: 'var(--spacing-lg)' }}
+        extra={
+          !fromUrlParam && (
+            <Button
+              size="small"
+              onClick={() => {
+                setEntityData(null);
+                setRefundableInfo(null);
+                form.resetFields();
+              }}
+            >
+              Chọn đơn khác
+            </Button>
+          )
+        }
       >
         <Descriptions column={2} bordered size="small">
           <Descriptions.Item label="Mã đơn">{entityData.id}</Descriptions.Item>
@@ -302,9 +367,9 @@ function CreateReturn() {
       </Title>
 
       {/* Search Section - only show when not from URL param */}
-      {!fromUrlParam && (
+      {!fromUrlParam && !entityData && (
         <Card title="Tìm kiếm đơn hàng / Ký gửi" style={{ marginBottom: 'var(--spacing-lg)' }}>
-          <Space size="middle" wrap>
+          <Space size="middle" wrap style={{ marginBottom: 'var(--spacing-md)' }}>
             <Select
               value={entityType}
               onChange={(val) => {
@@ -312,6 +377,7 @@ function CreateReturn() {
                 setEntityData(null);
                 setRefundableInfo(null);
                 setSearchId('');
+                setSearchResults([]);
                 form.resetFields();
               }}
               style={{ width: 150 }}
@@ -323,8 +389,8 @@ function CreateReturn() {
             <Input
               placeholder={
                 entityType === 'order'
-                  ? 'Nhập mã đơn hàng (VD: DH00001)'
-                  : 'Nhập mã ký gửi (VD: KG00001)'
+                  ? 'Nhập mã đơn hàng (VD: DH hoặc DH00001)'
+                  : 'Nhập mã ký gửi (VD: KG hoặc KG00001)'
               }
               value={searchId}
               onChange={(e) => setSearchId(e.target.value)}
@@ -340,17 +406,30 @@ function CreateReturn() {
               Tìm kiếm
             </Button>
           </Space>
+
+          {/* Search Results Table */}
+          {searchResults.length > 0 && (
+            <Table
+              dataSource={searchResults}
+              columns={searchResultColumns}
+              rowKey="id"
+              size="small"
+              pagination={false}
+              style={{ marginTop: 'var(--spacing-md)' }}
+            />
+          )}
+        </Card>
+      )}
+
+      {/* Loading */}
+      {searching && (
+        <Card style={{ marginBottom: 'var(--spacing-lg)', textAlign: 'center' }}>
+          <Spin />
         </Card>
       )}
 
       {/* Entity Info */}
-      {searching ? (
-        <Card style={{ marginBottom: 'var(--spacing-lg)', textAlign: 'center' }}>
-          <Spin />
-        </Card>
-      ) : (
-        renderEntityInfo()
-      )}
+      {!searching && renderEntityInfo()}
 
       {/* Form */}
       {entityData && (
@@ -375,8 +454,28 @@ function CreateReturn() {
                     : RETURN_TYPE_OPTIONS
                 }
                 disabled={entityType === 'consignment'}
+                onChange={(value) => setReturnType(value)}
               />
             </Form.Item>
+
+            {returnType === 'return_refund' && (
+              <Form.Item
+                label="Kho nhận hàng trả về"
+                name="warehouse_id"
+                rules={[{ required: true, message: 'Vui lòng chọn kho nhận hàng' }]}
+                extra="Thông tin liên hệ của kho sẽ được gán làm địa chỉ nhận hàng trả về"
+              >
+                <Select
+                  placeholder="Chọn kho nhận hàng trả về"
+                  options={warehouses.map((w) => ({
+                    label: `${w.name} - ${w.address || 'Chưa có địa chỉ'}`,
+                    value: w.id,
+                  }))}
+                  showSearch
+                  optionFilterProp="label"
+                />
+              </Form.Item>
+            )}
 
             <Form.Item
               label={

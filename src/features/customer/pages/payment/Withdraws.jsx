@@ -51,7 +51,7 @@ function Withdraws() {
     const fetchTransactions = async () => {
       setLoading(true);
       const query = {
-        type: ['withdraw'],
+        category: ['withdraw'],
       };
       const res = await transactionApi.queryTransaction(query, page, pageSize);
       if (isSuccess(res)) {

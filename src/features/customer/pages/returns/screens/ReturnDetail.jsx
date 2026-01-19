@@ -221,8 +221,12 @@ function ReturnDetail() {
 
           {/* Return Info */}
           <Card title="Thông tin chi tiết" style={{ marginBottom: 'var(--spacing-lg)' }}>
-            <Descriptions column={{ xs: 1, sm: 2 }} bordered size="small">
-              <Descriptions.Item label="Mã đơn hoàn">{returnData.return_code}</Descriptions.Item>
+            <Descriptions column={2} bordered size="small">
+              <Descriptions.Item label="Mã đơn trả hàng">
+                <Text strong style={{ color: 'var(--color-primary)' }}>
+                  {returnData.id}
+                </Text>
+              </Descriptions.Item>
               <Descriptions.Item label="Loại">
                 {APP_RESOURCE.returnType[returnData.type]}
               </Descriptions.Item>
@@ -240,22 +244,33 @@ function ReturnDetail() {
               <Descriptions.Item label="Ngày tạo">
                 {dayjs(returnData.create_at).format('DD/MM/YYYY HH:mm')}
               </Descriptions.Item>
-              <Descriptions.Item label="Lý do" span={2}>
+              <Descriptions.Item label="Mã vận đơn">
+                {returnData.bols && returnData.bols.length > 0 ? (
+                  <Space wrap>
+                    {returnData.bols.map((bol) => (
+                      <Text key={bol.bol_code} copyable strong style={{ color: 'var(--color-primary)' }}>
+                        {bol.bol_code}
+                      </Text>
+                    ))}
+                  </Space>
+                ) : (
+                  '-'
+                )}
+              </Descriptions.Item>
+              <Descriptions.Item label="Lý do">
                 {APP_RESOURCE.returnReason[returnData.reason] || returnData.reason || '-'}
               </Descriptions.Item>
-              {returnData.customer_note && (
-                <Descriptions.Item label="Ghi chú của bạn" span={2}>
-                  {returnData.customer_note}
-                </Descriptions.Item>
-              )}
+              <Descriptions.Item label="Ghi chú của bạn" span={2}>
+                {returnData.customer_note || '-'}
+              </Descriptions.Item>
             </Descriptions>
           </Card>
 
           {/* Return Status (for return_refund type) */}
           {!isRefundOnly && (
             <Card title="Trạng thái trả hàng" style={{ marginBottom: 'var(--spacing-lg)' }}>
-              <Descriptions column={{ xs: 1, sm: 2 }} bordered size="small">
-                <Descriptions.Item label="Trạng thái">
+              <Descriptions column={2} bordered size="small">
+                <Descriptions.Item label="Trạng thái trả hàng">
                   {(() => {
                     const StatusTag = statusTagMapping[returnData.return_status];
                     return StatusTag ? <StatusTag /> : returnData.return_status;
@@ -264,18 +279,38 @@ function ReturnDetail() {
                 <Descriptions.Item label="Đơn vị vận chuyển">
                   {APP_RESOURCE.shippingCarrier[returnData.shipping_carrier] || '-'}
                 </Descriptions.Item>
-                {returnData.pickup_address && (
-                  <Descriptions.Item label="Địa chỉ lấy hàng" span={2}>
-                    {returnData.pickup_address}
-                  </Descriptions.Item>
-                )}
+                <Descriptions.Item label="Trạng thái vận đơn">
+                  {returnData.bols && returnData.bols.length > 0 ? (
+                    <Space wrap>
+                      {returnData.bols.map((bol) => (
+                        <Space key={bol.bol_code}>
+                          {(() => {
+                            const StatusTag = statusTagMapping[bol.status];
+                            return StatusTag ? <StatusTag /> : bol.status;
+                          })()}
+                        </Space>
+                      ))}
+                    </Space>
+                  ) : (
+                    '-'
+                  )}
+                </Descriptions.Item>
                 <Descriptions.Item label="Kho nhận">
                   {returnData.warehouse?.name || '-'}
+                </Descriptions.Item>
+                <Descriptions.Item label="Địa chỉ lấy hàng">
+                  {returnData.pickup_address || '-'}
                 </Descriptions.Item>
                 <Descriptions.Item label="Ngày nhận">
                   {returnData.received_at
                     ? dayjs(returnData.received_at).format('DD/MM/YYYY')
                     : '-'}
+                </Descriptions.Item>
+                <Descriptions.Item label="Người liên hệ">
+                  {returnData.pickup_contact_name || '-'}
+                </Descriptions.Item>
+                <Descriptions.Item label="SĐT liên hệ">
+                  {returnData.pickup_contact_phone || '-'}
                 </Descriptions.Item>
               </Descriptions>
 
@@ -418,31 +453,18 @@ function ReturnDetail() {
           {/* Timeline */}
           <Card title="Lịch sử">
             <Timeline
-              items={[
-                {
-                  color: 'green',
-                  children: (
-                    <>
-                      <Text strong>Tạo đơn hoàn tiền</Text>
-                      <br />
-                      <Text type="secondary" style={{ fontSize: 12 }}>
-                        {dayjs(returnData.create_at).format('DD/MM/YYYY HH:mm')}
-                      </Text>
-                    </>
-                  ),
-                },
-                ...(returnData.histories || []).map((h) => ({
-                  children: (
-                    <>
-                      <Text strong>{h.note}</Text>
-                      <br />
-                      <Text type="secondary" style={{ fontSize: 12 }}>
-                        {dayjs(h.action_time).format('DD/MM/YYYY HH:mm')}
-                      </Text>
-                    </>
-                  ),
-                })),
-              ]}
+              items={(returnData.histories || []).map((h, index) => ({
+                color: index === 0 ? 'green' : 'gray',
+                children: (
+                  <>
+                    <Text strong>{h.note}</Text>
+                    <br />
+                    <Text type="secondary" style={{ fontSize: 12 }}>
+                      {dayjs(h.action_time).format('DD/MM/YYYY HH:mm')}
+                    </Text>
+                  </>
+                ),
+              }))}
             />
           </Card>
 

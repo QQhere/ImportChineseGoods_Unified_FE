@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { lazy, Suspense, useContext } from 'react';
 import { AuthContext } from '@shared/contexts/authcontext';
+import { PERMISSIONS } from '@shared/constants/permissions';
 import { Spin } from 'antd';
 
 // Loading fallback component
@@ -289,7 +290,7 @@ const router = createBrowserRouter([
       {
         path: 'customers/*',
         element: (
-          <RoleBasedRoute allowedRoles={['quan_ly', 'admin']}>
+          <RoleBasedRoute requiredPermissions={[PERMISSIONS.CUSTOMERS.VIEW]}>
             <Suspense fallback={<LoadingFallback />}>
               <CustomersPage />
             </Suspense>
@@ -299,7 +300,7 @@ const router = createBrowserRouter([
       {
         path: 'transactions',
         element: (
-          <RoleBasedRoute allowedRoles={['quan_ly', 'admin', 'ke_toan']}>
+          <RoleBasedRoute requiredPermissions={[PERMISSIONS.TRANSACTIONS.VIEW]}>
             <Suspense fallback={<LoadingFallback />}>
               <AllTransactions />
             </Suspense>
@@ -309,7 +310,7 @@ const router = createBrowserRouter([
       {
         path: 'deposit-withdraw',
         element: (
-          <RoleBasedRoute allowedRoles={['quan_ly', 'admin', 'ke_toan']}>
+          <RoleBasedRoute requiredPermissions={[PERMISSIONS.TRANSACTIONS.CREATE]}>
             <Suspense fallback={<LoadingFallback />}>
               <DepositWithdraw />
             </Suspense>
@@ -327,7 +328,7 @@ const router = createBrowserRouter([
       {
         path: 'returns',
         element: (
-          <RoleBasedRoute allowedRoles={['quan_ly', 'admin', 'ke_toan', 'quan_ly_don']}>
+          <RoleBasedRoute requiredPermissions={[PERMISSIONS.RETURNS.VIEW]}>
             <Suspense fallback={<LoadingFallback />}>
               <AdminReturnsPage />
             </Suspense>
@@ -337,7 +338,7 @@ const router = createBrowserRouter([
       {
         path: 'returns/create',
         element: (
-          <RoleBasedRoute allowedRoles={['quan_ly', 'admin', 'ke_toan', 'quan_ly_don']}>
+          <RoleBasedRoute requiredPermissions={[PERMISSIONS.RETURNS.CREATE]}>
             <Suspense fallback={<LoadingFallback />}>
               <AdminCreateReturnPage />
             </Suspense>
@@ -347,7 +348,7 @@ const router = createBrowserRouter([
       {
         path: 'returns/:id',
         element: (
-          <RoleBasedRoute allowedRoles={['quan_ly', 'admin', 'ke_toan', 'quan_ly_don']}>
+          <RoleBasedRoute requiredPermissions={[PERMISSIONS.RETURNS.VIEW]}>
             <Suspense fallback={<LoadingFallback />}>
               <AdminReturnDetailPage />
             </Suspense>
@@ -365,7 +366,7 @@ const router = createBrowserRouter([
       {
         path: 'parameters',
         element: (
-          <RoleBasedRoute allowedRoles={['quan_ly', 'admin']}>
+          <RoleBasedRoute requiredPermissions={[PERMISSIONS.PARAMETERS.VIEW]}>
             <Suspense fallback={<LoadingFallback />}>
               <Parameters />
             </Suspense>
@@ -375,7 +376,7 @@ const router = createBrowserRouter([
       {
         path: 'employees/*',
         element: (
-          <RoleBasedRoute allowedRoles={['quan_ly', 'admin']}>
+          <RoleBasedRoute requiredPermissions={[PERMISSIONS.EMPLOYEES.VIEW]}>
             <Suspense fallback={<LoadingFallback />}>
               <EmployeePage />
             </Suspense>
@@ -385,7 +386,7 @@ const router = createBrowserRouter([
       {
         path: 'employees/create',
         element: (
-          <RoleBasedRoute allowedRoles={['quan_ly', 'admin']}>
+          <RoleBasedRoute requiredPermissions={[PERMISSIONS.EMPLOYEES.CREATE]}>
             <Suspense fallback={<LoadingFallback />}>
               <CreateEmployee />
             </Suspense>
@@ -395,7 +396,7 @@ const router = createBrowserRouter([
       {
         path: 'create-employee',
         element: (
-          <RoleBasedRoute allowedRoles={['quan_ly', 'admin']}>
+          <RoleBasedRoute requiredPermissions={[PERMISSIONS.EMPLOYEES.CREATE]}>
             <Suspense fallback={<LoadingFallback />}>
               <CreateEmployee />
             </Suspense>
@@ -421,7 +422,7 @@ const router = createBrowserRouter([
       {
         path: 'warehouses/*',
         element: (
-          <RoleBasedRoute allowedRoles={['quan_ly', 'admin']}>
+          <RoleBasedRoute requiredPermissions={[PERMISSIONS.WAREHOUSES.VIEW]}>
             <Suspense fallback={<LoadingFallback />}>
               <WarehousePage />
             </Suspense>
@@ -431,7 +432,7 @@ const router = createBrowserRouter([
       {
         path: 'statistics/*',
         element: (
-          <RoleBasedRoute allowedRoles={['quan_ly', 'admin']}>
+          <RoleBasedRoute requiredPermissions={[PERMISSIONS.STATISTICS.VIEW]}>
             <Suspense fallback={<LoadingFallback />}>
               <StatisticsPage />
             </Suspense>
@@ -441,7 +442,7 @@ const router = createBrowserRouter([
       {
         path: 'cashbook',
         element: (
-          <RoleBasedRoute allowedRoles={['quan_ly', 'admin']}>
+          <RoleBasedRoute requiredPermissions={[PERMISSIONS.TRANSACTIONS.APPROVE]}>
             <Suspense fallback={<LoadingFallback />}>
               <CashbookStatistics />
             </Suspense>
@@ -451,7 +452,7 @@ const router = createBrowserRouter([
       {
         path: 'roles',
         element: (
-          <RoleBasedRoute allowedRoles={['admin']}>
+          <RoleBasedRoute requiredPermissions={[PERMISSIONS.EMPLOYEES.EDIT]}>
             <Suspense fallback={<LoadingFallback />}>
               <RolePermissions />
             </Suspense>

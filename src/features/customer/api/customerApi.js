@@ -57,13 +57,13 @@ export const customerApi = {
   },
 
   search: (query, page, pageSize) => {
-    const apiUrl = `/customer/search?page=${page}&pageSize=${pageSize}`;
+    const apiUrl = `/customer/search`;
 
     return axios.get(apiUrl, {
       params: {
         ...query,
-        page: page,
-        pageSize: pageSize,
+        page,
+        pageSize,
       },
     });
   },

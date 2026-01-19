@@ -1,4 +1,5 @@
-import { Button, Divider, Flex, Modal, Timeline, Typography } from 'antd';
+import { Button, Divider, Flex, Modal, Timeline, Typography, Radio, Space } from 'antd';
+import { WalletOutlined } from '@ant-design/icons';
 import React, { useEffect, useState } from 'react';
 const { Text } = Typography;
 
@@ -19,6 +20,8 @@ function BonusOrder({ data }) {
   const [histories, setHistories] = useState([]);
   const [user, setUser] = useState({});
   const [isDeposited, setIsDeposited] = useState(data?.status === 'waiting_deposit');
+  const [paymentMethod, setPaymentMethod] = useState('balance');
+  const [loading, setLoading] = useState(false);
   const { order_id } = useParams();
 
   const isVisible = !location.pathname.endsWith('/deposit');
@@ -54,19 +57,37 @@ function BonusOrder({ data }) {
   }, [data, data.histories]);
 
   const handleDeposit = async () => {
-    const response = await transactionApi.depositOrder(value, order_id);
-    if (isSuccess(response)) {
-      notification.success({
-        message: 'Đặt cọc thành công',
-        description: 'Đơn hàng của bạn đã được đặt cọc.',
-      });
-      setIsDeposited(false);
-      setTimeout(() => navigate(`/customer/orders/${order_id}`), 1000);
-    } else {
-      notification.error({
-        message: 'Lỗi khi đặt cọc',
-        description: response?.message || 'Vui lòng thử lại.',
-      });
+    setLoading(true);
+    try {
+      const response = await transactionApi.depositOrder(value, order_id, paymentMethod);
+      if (isSuccess(response)) {
+        const responseData = getDataFromResponse(response);
+
+        // Nếu thanh toán qua Momo, redirect đến trang thanh toán
+        if (responseData?.paymentMethod === 'e_wallet' && responseData?.payUrl) {
+          notification.info({
+            message: 'Chuyển hướng thanh toán',
+            description: 'Đang chuyển đến trang thanh toán MoMo...',
+          });
+          window.location.href = responseData.payUrl;
+          return;
+        }
+
+        // Thanh toán qua số dư ví thành công
+        notification.success({
+          message: 'Đặt cọc thành công',
+          description: 'Đơn hàng của bạn đã được đặt cọc.',
+        });
+        setIsDeposited(false);
+        setTimeout(() => navigate(`/customer/orders/${order_id}`), 1000);
+      } else {
+        notification.error({
+          message: 'Lỗi khi đặt cọc',
+          description: response?.message || 'Vui lòng thử lại.',
+        });
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -122,31 +143,82 @@ function BonusOrder({ data }) {
           <Text strong>Số tiền đặt cọc: ({formatUnit.percent(user.deposit_rate)}) </Text>
           <Text type="danger">{formatUnit.moneyVN(value)}</Text>
         </h3>
-        {isBalance ? (
-          <Button
-            color="primary"
-            variant="solid"
-            onClick={() => {
-              Modal.confirm({
-                title: `Xác nhân đặt cọc đơn hàng ${data.id}`,
-                content: `Thao tác này không thể hoàn tác. Bạn có chắc chắn muốn đặt cọc đơn hàng này với số tiền ${formatUnit.moneyVN(value)}`,
-                okText: 'Xác nhận',
-                cancelText: 'Đóng',
-                footer: (_, { OkBtn, CancelBtn }) => (
-                  <>
-                    <CancelBtn />
-                    <OkBtn />
-                  </>
-                ),
-                onOk: () => handleDeposit(),
-              });
-            }}
+
+        <div style={{ marginBottom: 16 }}>
+          <Text strong style={{ display: 'block', marginBottom: 8 }}>
+            Phương thức thanh toán:
+          </Text>
+          <Radio.Group
+            value={paymentMethod}
+            onChange={(e) => setPaymentMethod(e.target.value)}
+            style={{ width: '100%' }}
           >
-            Đặt cọc
-          </Button>
-        ) : (
-          <Text type="danger">Số dư của bạn không đủ, nạp thêm để đặt cọc!</Text>
-        )}
+            <Space direction="vertical" style={{ width: '100%' }}>
+              <Radio value="balance" disabled={!isBalance}>
+                <Space>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: 22,
+                      height: 22,
+                      backgroundColor: '#fff',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: 4,
+                      color: '#1890ff',
+                      fontSize: 14,
+                    }}
+                  >
+                    <WalletOutlined />
+                  </span>
+                  <span>Số dư ví ({formatUnit.moneyVN(user.balance || 0)})</span>
+                  {!isBalance && <Text type="danger">(Không đủ số dư)</Text>}
+                </Space>
+              </Radio>
+              <Radio value="e_wallet">
+                <Space>
+                  <img
+                    src="https://developers.momo.vn/v3/assets/images/square-8c08a00f550e40a2efafea4a005b1232.png"
+                    alt="MoMo"
+                    style={{
+                      width: 24,
+                      height: 24,
+                      objectFit: 'contain',
+                      borderRadius: 4,
+                    }}
+                  />
+                  <span>Thanh toán bằng MoMo</span>
+                </Space>
+              </Radio>
+            </Space>
+          </Radio.Group>
+        </div>
+
+        <Button
+          type="primary"
+          block
+          loading={loading}
+          disabled={paymentMethod === 'balance' && !isBalance}
+          onClick={() => {
+            Modal.confirm({
+              title: `Xác nhận đặt cọc đơn hàng ${data.id}`,
+              content: (
+                <div>
+                  <p>Số tiền: {formatUnit.moneyVN(value)}</p>
+                  <p>
+                    Phương thức: {paymentMethod === 'balance' ? 'Số dư ví' : 'MoMo'}
+                  </p>
+                </div>
+              ),
+              okText: 'Xác nhận',
+              cancelText: 'Đóng',
+              onOk: () => handleDeposit(),
+            });
+          }}
+        >
+          {paymentMethod === 'e_wallet' ? 'Thanh toán qua MoMo' : 'Đặt cọc'}
+        </Button>
       </Flex>
     </div>
   );

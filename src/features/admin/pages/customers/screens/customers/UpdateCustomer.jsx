@@ -57,7 +57,7 @@ function UpdateCustomer() {
 
   const setFormValues = () => {
     form.setFieldsValue({
-      sales_id: customer.sales_id,
+      employee_id: customer.employee_id,
       purchase_discount: customer.purchase_discount,
       shipping_discount: customer.shipping_discount,
       deposit_rate: customer.deposit_rate,
@@ -196,7 +196,7 @@ function UpdateCustomer() {
           >
             <Form.Item
               label="Nhân viên phụ trách"
-              name="sales_id"
+              name="employee_id"
               style={{ marginBottom: 'var(--spacing-md)' }}
             >
               <Select

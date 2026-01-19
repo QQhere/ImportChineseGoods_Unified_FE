@@ -1,6 +1,6 @@
 import { Breadcrumb, Button, Card, DatePicker, Flex, Form, Input, Select, Typography } from 'antd';
 import { SearchOutlined, FilterOutlined } from '@ant-design/icons';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { consignmentApi } from '@admin/api/consignmentApi';
@@ -15,6 +15,8 @@ const { RangePicker } = DatePicker;
 const { Title, Text } = Typography;
 
 function Consignments() {
+  const [form] = Form.useForm();
+  const isInitialized = useRef(false);
   const [consignments, setConsignments] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -23,10 +25,20 @@ function Consignments() {
     filter,
     query,
     handleFilter: handleFilterChange,
+    updateUrl,
   } = useFilterQuery({
     status: 'all',
+    dateRange: [dayjs().add(-30, 'd'), dayjs()],
     search: '',
   });
+
+  // Set form values from URL on mount
+  useEffect(() => {
+    if (!isInitialized.current) {
+      form.setFieldsValue(filter);
+      isInitialized.current = true;
+    }
+  }, [filter, form]);
 
   const options = [
     {
@@ -81,8 +93,20 @@ function Consignments() {
     },
   ];
   const handleFilter = (values) => {
-    handleFilterChange(values);
+    handleFilterChange(values, 1, pagination.pageSize);
     pagination.resetToFirstPage();
+  };
+
+  const handlePageChange = (newPage, newPageSize) => {
+    pagination.handlePageChange(newPage, newPageSize);
+    updateUrl(filter, newPage, newPageSize || pagination.pageSize);
+  };
+
+  const handlePageSizeChange = (value) => {
+    const newPageSize = parseInt(value);
+    pagination.setPageSize(newPageSize);
+    pagination.resetToFirstPage();
+    updateUrl(filter, 1, newPageSize);
   };
 
   const fetchConsignments = useCallback(async () => {
@@ -143,7 +167,7 @@ function Consignments() {
           },
         }}
       >
-        <Form layout="vertical" onFinish={handleFilter} initialValues={filter}>
+        <Form form={form} layout="vertical" onFinish={handleFilter}>
           <Flex gap="middle" wrap="wrap" align="flex-end">
             <Form.Item
               label="Trạng thái"
@@ -193,7 +217,7 @@ function Consignments() {
           loading={loading}
           page={pagination.page}
           pageSize={pagination.pageSize}
-          onPageChange={pagination.handlePageChange}
+          onPageChange={handlePageChange}
           consignmentApi={consignmentApi}
           headerExtra={
             <Flex justify="space-between" align="center" style={{ flex: 1 }}>
@@ -207,10 +231,7 @@ function Consignments() {
                 <Select
                   value={pagination.pageSize.toString()}
                   style={{ width: 120 }}
-                  onChange={(value) => {
-                    pagination.setPageSize(parseInt(value));
-                    pagination.resetToFirstPage();
-                  }}
+                  onChange={handlePageSizeChange}
                   options={BUSINESS_RULES.PAGINATION.PAGE_SIZE_OPTIONS.map((size) => ({
                     value: size.toString(),
                     label: `${size} / trang`,

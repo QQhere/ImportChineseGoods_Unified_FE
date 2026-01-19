@@ -1,4 +1,4 @@
-import React, { useEffect, useCallback } from 'react';
+import React, { useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Breadcrumb, Card, Flex, Form, Input, DatePicker, Select, Button, Typography } from 'antd';
 import { SearchOutlined, FilterOutlined } from '@ant-design/icons';
@@ -16,18 +16,32 @@ const { RangePicker } = DatePicker;
 const { Title, Text } = Typography;
 
 function Orders() {
+  const [form] = Form.useForm();
+  const isInitialized = useRef(false);
+
   // Use custom hooks for pagination and filtering
   const pagination = usePagination(BUSINESS_RULES.PAGINATION.DEFAULT_PAGE_SIZE);
   const {
     filter,
     query,
     handleFilter: handleFilterChange,
+    updateUrl,
   } = useFilterQuery({
     status: 'all',
+    dateRange: [dayjs().add(-30, 'd'), dayjs()],
+    search: '',
   });
 
   const [orders, setOrders] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
+
+  // Set form values from URL on mount
+  useEffect(() => {
+    if (!isInitialized.current) {
+      form.setFieldsValue(filter);
+      isInitialized.current = true;
+    }
+  }, [filter, form]);
 
   const options = [
     { label: 'Chờ cọc', value: 'waiting_deposit' },
@@ -76,8 +90,21 @@ function Orders() {
   }, [fetchOrders]);
 
   const handleFilter = (values) => {
-    handleFilterChange(values);
+    handleFilterChange(values, 1, pagination.pageSize);
     pagination.resetToFirstPage();
+  };
+
+  // Handle pagination changes and update URL
+  const handlePageChange = (newPage, newPageSize) => {
+    pagination.handlePageChange(newPage, newPageSize);
+    updateUrl(filter, newPage, newPageSize || pagination.pageSize);
+  };
+
+  const handlePageSizeChange = (value) => {
+    const newPageSize = parseInt(value);
+    pagination.setPageSize(newPageSize);
+    pagination.resetToFirstPage();
+    updateUrl(filter, 1, newPageSize);
   };
 
   return (
@@ -104,7 +131,7 @@ function Orders() {
           },
         }}
       >
-        <Form layout="vertical" onFinish={handleFilter} initialValues={filter}>
+        <Form form={form} layout="vertical" onFinish={handleFilter}>
           <Flex gap="middle" wrap="wrap" align="flex-end">
             <Form.Item
               label="Trạng thái"
@@ -154,7 +181,7 @@ function Orders() {
           loading={loading}
           page={pagination.page}
           pageSize={pagination.pageSize}
-          onPageChange={pagination.handlePageChange}
+          onPageChange={handlePageChange}
           headerExtra={
             <Flex justify="space-between" align="center" style={{ flex: 1 }}>
               <Text type="secondary">
@@ -167,10 +194,7 @@ function Orders() {
                 <Select
                   value={pagination.pageSize.toString()}
                   style={{ width: 120 }}
-                  onChange={(value) => {
-                    pagination.setPageSize(parseInt(value));
-                    pagination.resetToFirstPage();
-                  }}
+                  onChange={handlePageSizeChange}
                   options={BUSINESS_RULES.PAGINATION.PAGE_SIZE_OPTIONS.map((size) => ({
                     value: size.toString(),
                     label: `${size} / trang`,

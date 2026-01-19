@@ -184,41 +184,53 @@ function PaymentResult() {
     );
   }
 
+  const getFailedTitle = () => {
+    if (isOrderDeposit) return 'Đặt cọc đơn hàng thất bại';
+    if (isOrderPayment) return 'Thanh toán đơn hàng thất bại';
+    return 'Thanh toán thất bại';
+  };
+
+  const getFailedButtons = () => {
+    if (isOrderRelated && orderCode) {
+      return [
+        <Button
+          type="primary"
+          key="retry"
+          onClick={() => navigate(`/customer/orders/${orderCode}/deposit`)}
+        >
+          Thử lại
+        </Button>,
+        <Button key="order" onClick={() => navigate(`/customer/orders/${orderCode}`)}>
+          Xem đơn hàng
+        </Button>,
+        <Button key="orders" onClick={() => navigate('/customer/orders')}>
+          Danh sách đơn hàng
+        </Button>,
+      ];
+    }
+    return [
+      <Button type="primary" key="retry" onClick={() => navigate('/customer/deposits')}>
+        Thử lại
+      </Button>,
+      <Button key="home" onClick={() => navigate('/customer/overview')}>
+        Về trang chủ
+      </Button>,
+    ];
+  };
+
   return (
     <div style={{ padding: '24px 0' }}>
       <Result
         status="error"
         icon={<CloseCircleOutlined style={{ color: '#ff4d4f' }} />}
-        title={isOrderPayment ? 'Thanh toán đơn hàng thất bại' : 'Thanh toán thất bại'}
+        title={getFailedTitle()}
         subTitle={paymentData?.message || message || 'Giao dịch không thành công. Vui lòng thử lại.'}
-        extra={
-          isOrderPayment
-            ? [
-                <Button
-                  type="primary"
-                  key="retry"
-                  onClick={() => navigate(`/customer/orders/${orderCode}`)}
-                >
-                  Quay lại đơn hàng
-                </Button>,
-                <Button key="orders" onClick={() => navigate('/customer/orders')}>
-                  Danh sách đơn hàng
-                </Button>,
-              ]
-            : [
-                <Button type="primary" key="retry" onClick={() => navigate('/customer/deposits')}>
-                  Thử lại
-                </Button>,
-                <Button key="home" onClick={() => navigate('/customer/overview')}>
-                  Về trang chủ
-                </Button>,
-              ]
-        }
+        extra={getFailedButtons()}
       >
         {paymentData?.orderId && (
           <Card style={{ maxWidth: 500, margin: '0 auto' }}>
             <Descriptions column={1} size="small">
-              {isOrderPayment && orderCode && (
+              {isOrderRelated && orderCode && (
                 <Descriptions.Item label="Mã đơn hàng">{orderCode}</Descriptions.Item>
               )}
               <Descriptions.Item label="Mã giao dịch">{paymentData?.orderId || orderId}</Descriptions.Item>

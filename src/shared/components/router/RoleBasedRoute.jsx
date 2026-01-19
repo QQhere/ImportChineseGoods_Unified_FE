@@ -3,7 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { Spin } from 'antd';
 import { AuthContext } from '@shared/contexts/authcontext';
 
-const RoleBasedRoute = ({ children, allowedRoles = [] }) => {
+const RoleBasedRoute = ({ children, requiredPermissions = [], requireAll = false }) => {
   const { auth, appLoading } = useContext(AuthContext);
 
   if (appLoading) {
@@ -30,8 +30,19 @@ const RoleBasedRoute = ({ children, allowedRoles = [] }) => {
     return <Navigate to="/unauthorized" replace />;
   }
 
-  if (allowedRoles.length > 0 && !allowedRoles.includes(auth.user.role)) {
-    return <Navigate to="/admin/overview" replace />;
+  if (requiredPermissions.length > 0) {
+    const permissions = auth.permissions || {};
+    const isAdmin = auth.user?.role === 'admin';
+
+    if (!isAdmin) {
+      const hasAccess = requireAll
+        ? requiredPermissions.every((p) => permissions[p] === true)
+        : requiredPermissions.some((p) => permissions[p] === true);
+
+      if (!hasAccess) {
+        return <Navigate to="/admin/overview" replace />;
+      }
+    }
   }
 
   return children;

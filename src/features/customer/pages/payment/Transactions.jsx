@@ -2,18 +2,16 @@ import { transactionApi } from '@customer/api/transactionApi';
 import statusTagMapping from '@shared/components/ui/Tag';
 import formatDate from '@shared/utils/formatDate';
 import { formatUnit } from '@shared/utils/formatUnit';
-import { Breadcrumb, Button, Flex, Select, Table, Typography, Card, Space, Statistic, Tag } from 'antd';
+import { Breadcrumb, Button, Table, Typography, Card, Tag } from 'antd';
 import { HistoryOutlined, WalletOutlined, CreditCardOutlined } from '@ant-design/icons';
-import React, { useEffect, useState, useContext } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
-import { AuthContext } from '@shared/contexts/authcontext';
 import { useNotification } from '@shared/hooks/useNotification';
 
 const { Title, Text } = Typography;
 
 function Transactions() {
-  const { auth } = useContext(AuthContext);
   const { notification } = useNotification();
   const [transations, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -70,57 +68,71 @@ function Transactions() {
     }
   };
 
-  const handlePageSizeChange = (value) => {
-    setPageSize(Number(value));
-    setPage(1);
-  };
 
-  const startResult = (page - 1) * pageSize + 1;
-  const endResult = Math.min(page * pageSize, total);
+  // Categories cộng tiền vào ví khách hàng
+  const incomeCategories = ['deposit', 'refund', 'compensation', 'other_income'];
 
   const columns = [
     {
-      title: 'Mã giao dịch',
+      title: 'Mã GD',
       dataIndex: 'id',
       align: 'center',
-      width: 100,
+      width: 80,
     },
     {
       title: 'Ngày tạo',
       dataIndex: 'create_at',
       render: (create_at) => formatDate(create_at),
-      width: 150,
+      width: 140,
+    },
+    {
+      title: 'Loại GD',
+      dataIndex: 'category',
+      render: (category) => {
+        const categoryMapping = {
+          deposit: { label: 'Nạp tiền', color: 'var(--color-success)' },
+          payment: { label: 'Thanh toán', color: 'var(--color-error)' },
+          withdraw: { label: 'Rút tiền', color: 'var(--color-error)' },
+          refund: { label: 'Hoàn tiền', color: 'var(--color-success)' },
+          compensation: { label: 'Bồi thường', color: 'var(--color-success)' },
+          other_income: { label: 'Thu khác', color: 'var(--color-success)' },
+        };
+        const info = categoryMapping[category] || {
+          label: category,
+          color: 'var(--color-text-secondary)',
+        };
+        return <Text style={{ color: info.color }}>{info.label}</Text>;
+      },
+      width: 100,
     },
     {
       title: 'Số tiền',
       dataIndex: 'value',
-      render: (value, record) => (
-        <Text
-          strong
-          style={{
-            color:
-              record.type === 'deposit' || record.type === 'refund'
-                ? 'var(--color-success)'
-                : 'var(--color-error)',
-          }}
-        >
-          {record.type === 'deposit' || record.type === 'refund' ? '+' : '-'}
-          {formatUnit.moneyVN(Math.abs(value))}
-        </Text>
-      ),
-      width: 150,
+      render: (value, record) => {
+        const isIncome = incomeCategories.includes(record.category);
+        return (
+          <Text
+            strong
+            style={{
+              color: isIncome ? 'var(--color-success)' : 'var(--color-error)',
+            }}
+          >
+            {isIncome ? '+' : '-'}
+            {formatUnit.moneyVN(Math.abs(value))}
+          </Text>
+        );
+      },
+      width: 120,
     },
     {
       title: 'Số dư sau GD',
       dataIndex: 'balance_after',
       render: (balance_after) => (
-        <Text
-          style={{ color: 'var(--color-text-primary)', fontWeight: 'var(--font-weight-medium)' }}
-        >
+        <Text style={{ fontWeight: 'var(--font-weight-medium)' }}>
           {formatUnit.moneyVN(balance_after)}
         </Text>
       ),
-      width: 150,
+      width: 120,
     },
     {
       title: 'Trạng thái',
@@ -129,38 +141,26 @@ function Transactions() {
         const StatusTag = statusTagMapping[status];
         return StatusTag ? <StatusTag /> : null;
       },
-      width: 120,
-    },
-    {
-      title: 'Loại GD',
-      dataIndex: 'type',
-      render: (type) => {
-        const typeMapping = {
-          deposit: { label: 'Nạp tiền', color: 'var(--color-success)' },
-          payment: { label: 'Thanh toán', color: 'var(--color-info)' },
-          withdraw: { label: 'Rút tiền', color: 'var(--color-warning)' },
-          refund: { label: 'Hoàn tiền', color: 'var(--color-success)' },
-        };
-        const typeInfo = typeMapping[type];
-        return <Text style={{ color: typeInfo?.color }}>{typeInfo?.label}</Text>;
-      },
-      width: 120,
+      width: 100,
     },
     {
       title: 'Phương thức',
       dataIndex: 'payment_method',
       render: (method) => {
-        if (method === 'momo') {
-          return (
-            <Tag color="magenta" icon={<CreditCardOutlined />}>
-              Momo
-            </Tag>
-          );
-        }
-        return (
-          <Tag color="blue" icon={<WalletOutlined />}>
-            Ví
+        const methodMapping = {
+          balance: { label: 'Số dư ví', color: 'blue', icon: <WalletOutlined /> },
+          bank_transfer: { label: 'Chuyển khoản', color: 'cyan', icon: <CreditCardOutlined /> },
+          e_wallet: { label: 'Ví điện tử', color: 'magenta', icon: <WalletOutlined /> },
+          credit_card: { label: 'Thẻ tín dụng', color: 'purple', icon: <CreditCardOutlined /> },
+          other: { label: 'Khác', color: 'default', icon: null },
+        };
+        const info = methodMapping[method] || { label: method || '-', color: 'default', icon: null };
+        return info.label !== '-' ? (
+          <Tag color={info.color} icon={info.icon}>
+            {info.label}
           </Tag>
+        ) : (
+          '-'
         );
       },
       width: 110,
@@ -168,37 +168,20 @@ function Transactions() {
     {
       title: 'Nội dung',
       dataIndex: 'content',
-    },
-    {
-      title: 'NV xử lý',
-      dataIndex: 'employee',
-      render: (employee) => employee?.username || '-',
-      width: 120,
+      ellipsis: true,
     },
     {
       title: 'Thao tác',
-      width: 100,
+      width: 70,
       key: 'action',
-      fixed: 'right',
+      align: 'center',
       render: (_, record) => {
-        const visibleStatus = ['processing'];
-        const isVisible = visibleStatus.includes(record.status);
-        return (
-          <div>
-            {isVisible && (
-              <Button
-                danger
-                size="small"
-                onClick={() => handleCancel(record)}
-                style={{
-                  borderRadius: 'var(--radius-sm)',
-                }}
-              >
-                Hủy
-              </Button>
-            )}
-          </div>
-        );
+        const isVisible = record.status === 'processing' && record.category === 'withdraw';
+        return isVisible ? (
+          <Button danger size="small" onClick={() => handleCancel(record)}>
+            Hủy
+          </Button>
+        ) : null;
       },
     },
   ];
@@ -229,54 +212,6 @@ function Transactions() {
           borderRadius: 'var(--radius-lg)',
           boxShadow: 'var(--shadow-card)',
           border: 'none',
-          marginBottom: 'var(--spacing-lg)',
-        }}
-        styles={{
-          body: {
-            padding: 'var(--spacing-lg)',
-          },
-        }}
-      >
-        <Flex justify="space-between" align="center" wrap="wrap" gap="middle">
-          <Space size="large">
-            <Statistic
-              title="Tổng giao dịch"
-              value={total}
-              suffix="giao dịch"
-              valueStyle={{
-                fontSize: 'var(--font-size-xl)',
-                color: 'var(--customer-primary)',
-                fontWeight: 'var(--font-weight-semibold)',
-              }}
-            />
-          </Space>
-
-          <Space>
-            <Text type="secondary" style={{ fontSize: 'var(--font-size-sm)' }}>
-              Hiển thị:
-            </Text>
-            <Select
-              value={pageSize.toString()}
-              style={{
-                width: 140,
-                borderRadius: 'var(--radius-md)',
-              }}
-              onChange={handlePageSizeChange}
-              options={[
-                { value: '10', label: '10 / trang' },
-                { value: '20', label: '20 / trang' },
-                { value: '50', label: '50 / trang' },
-              ]}
-            />
-          </Space>
-        </Flex>
-      </Card>
-
-      <Card
-        style={{
-          borderRadius: 'var(--radius-lg)',
-          boxShadow: 'var(--shadow-card)',
-          border: 'none',
         }}
         styles={{
           body: {
@@ -288,7 +223,8 @@ function Transactions() {
           columns={columns}
           dataSource={transations}
           loading={loading}
-          scroll={{ x: 1200 }}
+          scroll={{ x: 900 }}
+          size="middle"
           pagination={{
             current: page,
             pageSize: pageSize,

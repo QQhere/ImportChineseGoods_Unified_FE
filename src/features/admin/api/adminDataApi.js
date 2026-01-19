@@ -11,6 +11,11 @@ export const adminData = {
     return axios.get(apiUrl);
   },
 
+  getAllEmployee: () => {
+    const apiUrl = '/admin/employees';
+    return axios.get(apiUrl);
+  },
+
   getCustomer: (search) => {
     const apiUrl = '/admin/getCustomer';
     return axios.get(apiUrl, {

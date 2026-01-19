@@ -2,12 +2,12 @@ import { APP_RESOURCE } from '@shared/constants/AppResource';
 import axios from '@/shared/api/axiosCustomize';
 
 export const transactionApi = {
-  depositOrder: (value, order_id) => {
+  depositOrder: (value, order_id, payment_method = 'balance') => {
     const apiUrl = `/transaction/deposit/${order_id}`;
     if (value < 0) {
       return APP_RESOURCE.invalidMessage;
     }
-    return axios.post(apiUrl, { value, order_id });
+    return axios.post(apiUrl, { value, order_id, payment_method });
   },
 
   withdraw: (data) => {
@@ -38,11 +38,6 @@ export const transactionApi = {
   approveTransaction: (id) => {
     const apiUrl = `/transaction/approve/${id}`;
     return axios.post(apiUrl);
-  },
-
-  getRevenueReport: (query) => {
-    const apiUrl = '/transaction/revenue-report';
-    return axios.get(apiUrl, { params: query });
   },
 
   updateRecordDate: (id, recordDate) => {

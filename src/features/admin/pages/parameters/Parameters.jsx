@@ -17,6 +17,9 @@ function Parameters() {
 
   const params = ['applicable_rate', 'original_rate', 'weight_fee', 'original_weight_fee'];
 
+  // Các parameter không hiển thị
+  const hiddenParams = ['storage_warning_days', 'warehouse_china', 'office_vietnam'];
+
   const fetchParameters = async () => {
     const response = await parametersApi.getAll();
     if (isSuccess(response)) {
@@ -113,7 +116,7 @@ function Parameters() {
         }}
       >
         <Flex vertical gap="var(--spacing-md)">
-          {parameters.map((item, index) => (
+          {parameters.filter(item => !hiddenParams.includes(item.type)).map((item, index) => (
             <Flex
               key={index}
               justify="space-between"

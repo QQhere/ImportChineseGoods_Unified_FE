@@ -1,20 +1,27 @@
 import { Button, Flex, Form, Input, Select } from 'antd';
 import React, { useEffect, useState } from 'react';
 
-const FormEmployee = ({ data, handleSubmit, loading }) => {
+const FormEmployee = ({ data, handleSubmit, loading, isEditMode = false }) => {
   const [form] = Form.useForm();
   const [isLocked, setIsLocked] = useState(true);
 
   useEffect(() => {
-    setIsLocked(true);
-    if (data) form.setFieldsValue(data);
-    setIsLocked(loading);
-  }, [data, form, loading]);
+    if (data && Object.keys(data).length > 0) {
+      form.setFieldsValue(data);
+      setIsLocked(false);
+    }
+  }, [data, form]);
+
+  useEffect(() => {
+    if (!isEditMode) {
+      setIsLocked(loading);
+    }
+  }, [loading, isEditMode]);
 
   const options = [
     { label: 'Quản lý', value: 'admin' },
     { label: 'Kế toán', value: 'accountant' },
-    { label: 'Nhân viên bán hàng', value: 'sales' },
+    { label: 'Cộng tác viên', value: 'sales' },
     { label: 'Nhân viên đặt hàng', value: 'order' },
     { label: 'Nhân viên kho', value: 'warehouse' },
   ];
@@ -64,7 +71,15 @@ const FormEmployee = ({ data, handleSubmit, loading }) => {
         <Input type="tel" placeholder="Nhập số điện thoại" />
       </Form.Item>
 
-      {!data && (
+      {isEditMode ? (
+        <Form.Item
+          label="Tên đăng nhập"
+          name="username"
+          style={{ marginBottom: 'var(--spacing-md)' }}
+        >
+          <Input disabled />
+        </Form.Item>
+      ) : (
         <>
           <Form.Item
             label="Tên đăng nhập"

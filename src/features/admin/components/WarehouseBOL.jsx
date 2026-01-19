@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Table, Button, Space, Flex, Typography, Popover, Popconfirm, Modal, Select } from 'antd';
+import { Table, Button, Space, Flex, Typography, Popover, Popconfirm, Modal, Select, Tag } from 'antd';
 const { Text } = Typography;
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import statusTagMapping from '@shared/components/ui/Tag';
 import Histories from './Histories';
 import formatDate from '@shared/utils/formatDate';
@@ -10,6 +10,7 @@ import { formatUnit } from '@shared/utils/formatUnit';
 import { adminData } from '@admin/api/adminDataApi';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
 import { useNotification } from '@shared/hooks/useNotification';
+import { EyeOutlined } from '@ant-design/icons';
 
 const WarehouseBOL = ({ data, total, loading, page, pageSize, onPageChange }) => {
   const navigate = useNavigate();
@@ -117,25 +118,36 @@ const WarehouseBOL = ({ data, total, loading, page, pageSize, onPageChange }) =>
     },
     {
       title: 'Mã khách hàng',
-      render: (_, record) => record?.order?.customer_id || record?.consignment?.customer_id || '_',
+      render: (_, record) => {
+        if (record.return_id) {
+          return record?.orderReturn?.order?.customer_id || record?.orderReturn?.consignment?.customer_id || '_';
+        }
+        return record?.order?.customer_id || record?.consignment?.customer_id || '_';
+      },
     },
     {
       title: 'Mã đơn hàng',
-      render: (_, record) => record.order_id || record.consignment_id || record.anonymous_id,
+      render: (_, record) => record.order_id || record.consignment_id || record.anonymous_id || record.return_id,
     },
     {
       title: 'Loại đơn',
       render: (_, record) => {
-        if (record.order_id) return 'Đơn đặt hàng hộ';
-        if (record.consignment_id) return 'Đơn ký gửi';
-        if (record.anonymous_id) return 'Đơn vô danh';
+        if (record.return_id) return <Tag color="orange">Đơn trả hàng</Tag>;
+        if (record.order_id) return <Tag color="blue">Đơn đặt hàng hộ</Tag>;
+        if (record.consignment_id) return <Tag color="cyan">Đơn ký gửi</Tag>;
+        if (record.anonymous_id) return <Tag color="default">Đơn vô danh</Tag>;
+        return '-';
       },
     },
     {
       title: 'Trạng thái',
       dataIndex: 'status',
       render: (_, record) => {
-        const StatusTag = statusTagMapping[record.status];
+        // Đơn trả hàng với status shop_shipping hiển thị "Đang gửi hàng"
+        const statusKey = record.return_id && record.status === 'shop_shipping'
+          ? 'return_shipping_bol'
+          : record.status;
+        const StatusTag = statusTagMapping[statusKey];
         return (
           <Flex vertical>
             {StatusTag ? (
@@ -145,7 +157,8 @@ const WarehouseBOL = ({ data, total, loading, page, pageSize, onPageChange }) =>
                     data={
                       record?.order?.histories ||
                       record?.consignment?.histories ||
-                      record?.anonymous?.histories
+                      record?.anonymous?.histories ||
+                      record?.orderReturn?.histories
                     }
                   />
                 }
@@ -173,17 +186,32 @@ const WarehouseBOL = ({ data, total, loading, page, pageSize, onPageChange }) =>
       title: 'Thao tác',
       key: 'action',
       render: (_, record) => {
-        const isVisible = record.status === 'shop_shipping';
+        // Xác định link chi tiết dựa vào loại đơn
+        const getDetailLink = () => {
+          if (record.return_id) return `/admin/returns/${record.return_id}`;
+          if (record.order_id) return `/admin/orders/${record.order_id}`;
+          if (record.consignment_id) return `/admin/consignments/${record.consignment_id}`;
+          return null;
+        };
+        const detailLink = getDetailLink();
+
         return (
           <Space size="middle">
+            {detailLink && (
+              <Link to={detailLink}>
+                <Button type="primary" icon={<EyeOutlined />}>
+                  Xem
+                </Button>
+              </Link>
+            )}
             <Button
               color="danger"
               variant="filled"
               onClick={() => {
                 Modal.confirm({
-                  title: `Xác nhận hủy đơn hàng ${record.id}`,
+                  title: `Xác nhận hủy nhập kho ${record.bol_code}`,
                   content:
-                    'Thao tác này không thể hoàn tác. Bạn có chắc chắn muốn hủy đơn hàng này?',
+                    'Thao tác này không thể hoàn tác. Bạn có chắc chắn muốn hủy nhập kho mã vận đơn này?',
                   okText: 'Xác nhận',
                   cancelText: 'Đóng',
                   rootClassName: 'admin-modal-confirm',
@@ -205,7 +233,7 @@ const WarehouseBOL = ({ data, total, loading, page, pageSize, onPageChange }) =>
       setSelectedRows(selectedRows);
     },
     getCheckboxProps: (record) => ({
-      disabled: record.order_id || record.consignment_id,
+      disabled: record.order_id || record.consignment_id || record.return_id,
       name: record.name,
     }),
   };

@@ -3,9 +3,13 @@ import { employeeApi } from '@admin/api/employeeApi';
 import { AuthContext } from '@shared/contexts/authcontext';
 import uploadImageToCloudinary from '@shared/utils/uploadImage';
 import { Form, Input, Button, Upload, Flex, Card } from 'antd';
-import React, { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
 import { useNotification } from '@shared/hooks/useNotification';
+
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+const MAX_FILE_SIZE_MB = 5;
+const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
 function Information() {
   const { auth } = useContext(AuthContext);
@@ -46,7 +50,8 @@ function Information() {
 
     if (fileList.length > 0) {
       try {
-        const image = await uploadImageToCloudinary(fileList[0]);
+        const fileToUpload = fileList[0].originFileObj || fileList[0];
+        const image = await uploadImageToCloudinary(fileToUpload);
         if (image.url) {
           formData.append('image_url', image.url);
         }
@@ -125,19 +130,51 @@ function Information() {
           valuePropName="fileList"
           getValueFromEvent={normFile}
           style={{ marginBottom: 'var(--spacing-md)' }}
+          extra={`Chỉ hỗ trợ ảnh JPG, PNG, GIF, WEBP. Dung lượng tối đa ${MAX_FILE_SIZE_MB}MB.`}
         >
           <Upload
             listType="picture-card"
+            maxCount={1}
+            accept="image/jpeg,image/png,image/gif,image/webp"
+            fileList={fileList}
             beforeUpload={(file) => {
-              setFileList([file]);
+              // Kiểm tra định dạng file
+              if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+                notification.error({
+                  message: 'Định dạng không hợp lệ',
+                  description: 'Chỉ hỗ trợ ảnh JPG, PNG, GIF, WEBP.',
+                });
+                return Upload.LIST_IGNORE;
+              }
+              // Kiểm tra dung lượng file
+              if (file.size > MAX_FILE_SIZE_BYTES) {
+                notification.error({
+                  message: 'Dung lượng quá lớn',
+                  description: `Ảnh phải nhỏ hơn ${MAX_FILE_SIZE_MB}MB.`,
+                });
+                return Upload.LIST_IGNORE;
+              }
+              // Tạo preview URL cho file
+              const previewUrl = URL.createObjectURL(file);
+              setFileList([
+                {
+                  uid: file.uid || '-1',
+                  name: file.name,
+                  status: 'done',
+                  url: previewUrl,
+                  originFileObj: file,
+                },
+              ]);
               return false;
             }}
             onRemove={() => setFileList([])}
           >
-            <button style={{ border: 0, background: 'none' }} type="button">
-              <PlusOutlined />
-              <div style={{ marginTop: 8 }}>Upload</div>
-            </button>
+            {fileList.length === 0 && (
+              <button style={{ border: 0, background: 'none' }} type="button">
+                <PlusOutlined />
+                <div style={{ marginTop: 8 }}>Upload</div>
+              </button>
+            )}
           </Upload>
         </Form.Item>
 

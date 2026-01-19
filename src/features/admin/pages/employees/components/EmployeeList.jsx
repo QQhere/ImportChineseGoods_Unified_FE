@@ -1,9 +1,13 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { Table, Button, Typography, Space, Flex, Modal, Tag } from 'antd';
-import { SafetyCertificateOutlined } from '@ant-design/icons';
+import { useEffect, useState } from 'react';
+import { Table, Button, Typography, Flex, Modal, Tag, Tooltip } from 'antd';
+import {
+  SafetyCertificateOutlined,
+  EditOutlined,
+  LockOutlined,
+  UnlockOutlined,
+} from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import formatDate from '@shared/utils/formatDate';
-import { AuthContext } from '@shared/contexts/authcontext';
 import { employeeApi } from '@admin/api/employeeApi';
 import { useNotification } from '@shared/hooks/useNotification';
 import EmployeePermissionModal from '@admin/pages/roles/components/EmployeePermissionModal';
@@ -11,7 +15,6 @@ const { Text } = Typography;
 
 const EmployeeList = ({ data, total, loading, page, pageSize, onPageChange }) => {
   const navigate = useNavigate();
-  const { auth } = useContext(AuthContext);
   const { notification } = useNotification();
   const [employees, setEmployees] = useState(
     data.map((employee, index) => ({ ...employee, key: index + 1 }))
@@ -22,10 +25,6 @@ const EmployeeList = ({ data, total, loading, page, pageSize, onPageChange }) =>
   useEffect(() => {
     setEmployees(data.map((employee, index) => ({ ...employee, key: index + 1 })));
   }, [data]);
-
-  const isAdmin = auth?.user?.role === 'admin';
-  const isAccountant = auth?.user?.role === 'accountant';
-  const canManage = isAdmin || isAccountant;
 
   const openPermissionModal = (employee) => {
     setSelectedEmployee(employee);
@@ -95,69 +94,68 @@ const EmployeeList = ({ data, total, loading, page, pageSize, onPageChange }) =>
           : role === 'accountant'
             ? 'Kế toán'
             : role === 'sales'
-              ? 'Nhân viên bán hàng'
+              ? 'Cộng tác viên'
               : role === 'order'
                 ? 'Nhân viên đặt hàng'
                 : 'Nhân viên kho';
       },
     },
-    canManage && {
+    {
       title: 'Thao tác',
       width: '150px',
       key: 'action',
+      align: 'center',
       render: (_, record) => {
         const isLocked = record.is_active === true;
         const isAdminUser = record.role === 'admin';
+
         return (
-          <Space size="small" direction="vertical" align="center">
-            {canManage && (
+          <Flex gap="small" justify="center">
+            <Tooltip title="Cập nhật">
               <Button
-                color="primary"
-                variant="filled"
+                type="text"
+                icon={<EditOutlined />}
                 onClick={() => navigate(`update/${record.id}`)}
-                style={{ width: '100%' }}
-              >
-                Cập nhật
-              </Button>
-            )}
-            {isAdmin && !isAdminUser && (
-              <Button
-                icon={<SafetyCertificateOutlined />}
-                onClick={() => openPermissionModal(record)}
-                style={{ width: '100%' }}
-              >
-                Phân quyền
-              </Button>
+              />
+            </Tooltip>
+            {!isAdminUser && (
+              <Tooltip title="Phân quyền">
+                <Button
+                  type="text"
+                  icon={<SafetyCertificateOutlined />}
+                  onClick={() => openPermissionModal(record)}
+                />
+              </Tooltip>
             )}
             {isLocked ? (
-              <Button
-                color="danger"
-                variant="filled"
-                style={{ width: '100%' }}
-                onClick={() =>
-                  Modal.confirm({
-                    title: 'Xác nhận',
-                    content: 'Bạn có chắc chắn muốn khóa tài khoản này?',
-                    okText: 'Khóa',
-                    cancelText: 'Hủy',
-                    rootClassName: 'admin-modal-confirm',
-                    onOk: () => handleLock(record.id),
-                  })
-                }
-              >
-                Khóa
-              </Button>
+              <Tooltip title="Khóa tài khoản">
+                <Button
+                  type="text"
+                  danger
+                  icon={<LockOutlined />}
+                  onClick={() =>
+                    Modal.confirm({
+                      title: 'Xác nhận khóa tài khoản',
+                      content: `Bạn có chắc chắn muốn khóa tài khoản "${record.name}"?`,
+                      okText: 'Khóa',
+                      cancelText: 'Hủy',
+                      rootClassName: 'admin-modal-confirm',
+                      onOk: () => handleLock(record.id),
+                    })
+                  }
+                />
+              </Tooltip>
             ) : (
-              <Button
-                color="danger"
-                variant="filled"
-                style={{ width: '100%' }}
-                onClick={() => handleLock(record.id)}
-              >
-                Mở khóa
-              </Button>
+              <Tooltip title="Mở khóa">
+                <Button
+                  type="text"
+                  icon={<UnlockOutlined />}
+                  style={{ color: 'var(--success-color)' }}
+                  onClick={() => handleLock(record.id)}
+                />
+              </Tooltip>
             )}
-          </Space>
+          </Flex>
         );
       },
     },

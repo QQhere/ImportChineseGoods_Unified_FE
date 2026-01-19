@@ -45,10 +45,23 @@ export default function OrderManagement({ data, locked, canEdit = true }) {
   const chinaFee = Form.useWatch('china_shipping_fee', form);
 
   const [showAdditionalFields, setShowAdditionalFields] = useState(false);
+
+  // Các trạng thái để xác định khả năng chỉnh sửa
   const statusList = ['waiting_deposit', 'deposited', 'ordering'];
   const isOrdered = !statusList.includes(data.status);
   const isDeposited = data.status !== 'waiting_deposit';
   const canUpdateWarehouse = statusList.includes(data.status);
+
+  // Đơn đã xuất kho hoặc đã hủy - không thể chỉnh sửa gì
+  const isFinalStatus = ['cancelled', 'exported'].includes(data.status);
+  // Đơn đang vận chuyển hoặc đã về kho VN - chỉ có thể sửa một số trường
+  const isInTransit = ['shop_shipping', 'source_warehouse_received', 'in_transit', 'destination_warehouse_received', 'waiting_export'].includes(data.status);
+  // Có thể sửa chiết khấu và phí khi chưa xuất kho
+  const canEditFees = !isFinalStatus;
+  // Có thể sửa mã hợp đồng khi đã đặt cọc và chưa có mã hoặc chưa đặt hàng
+  const canEditContractCode = isDeposited && !isOrdered;
+  // Có thể sửa mã vận đơn khi đã đặt hàng và chưa xuất kho
+  const canEditBOL = isOrdered && !isFinalStatus;
 
   useEffect(() => {
     setShowAdditionalFields(!!contractCode);
@@ -205,7 +218,17 @@ export default function OrderManagement({ data, locked, canEdit = true }) {
       onFinish={handleUpdate}
       disabled={isLocked}
     >
-      {!canEdit && !locked && (
+      {isFinalStatus && (
+        <Alert
+          message={data.status === 'cancelled' ? 'Đơn hàng đã bị hủy' : 'Đơn hàng đã xuất kho'}
+          description="Không thể chỉnh sửa thông tin đơn hàng ở trạng thái này"
+          type={data.status === 'cancelled' ? 'error' : 'success'}
+          showIcon
+          icon={<LockOutlined />}
+          style={{ marginBottom: 'var(--spacing-md)' }}
+        />
+      )}
+      {!canEdit && !locked && !isFinalStatus && (
         <Alert
           message="Bạn không có quyền chỉnh sửa đơn hàng"
           type="warning"
@@ -401,7 +424,16 @@ export default function OrderManagement({ data, locked, canEdit = true }) {
 
       {isDeposited && (
         <Form.Item
-          label="Mã hợp đồng"
+          label={
+            <Space>
+              <span>Mã hợp đồng</span>
+              {isOrdered && data.contract_code && (
+                <Tooltip title="Đã đặt hàng, không thể thay đổi mã hợp đồng">
+                  <LockOutlined style={{ color: '#faad14' }} />
+                </Tooltip>
+              )}
+            </Space>
+          }
           name="contract_code"
           rules={[
             {
@@ -412,7 +444,11 @@ export default function OrderManagement({ data, locked, canEdit = true }) {
           ]}
           style={{ marginBottom: 'var(--spacing-md)' }}
         >
-          <Input style={{ width: '100%' }} placeholder="Nhập mã hợp đồng" />
+          <Input
+            style={{ width: '100%' }}
+            placeholder="Nhập mã hợp đồng"
+            disabled={isOrdered && data.contract_code}
+          />
         </Form.Item>
       )}
 
@@ -426,21 +462,39 @@ export default function OrderManagement({ data, locked, canEdit = true }) {
             <InputNumber style={{ width: '100%' }} disabled />
           </Form.Item>
           <Form.Item
-            label="Phí ship nội địa (¥)"
+            label={
+              <Space>
+                <span>Phí ship nội địa (¥)</span>
+                {isOrdered && (
+                  <Tooltip title="Đã đặt hàng, không thể thay đổi phí ship nội địa">
+                    <LockOutlined style={{ color: '#faad14' }} />
+                  </Tooltip>
+                )}
+              </Space>
+            }
             name="china_shipping_fee"
             rules={[{ required: true, message: 'Hãy nhập phí ship nội địa!' }]}
             style={{ marginBottom: 'var(--spacing-md)' }}
           >
-            <InputNumber style={{ width: '100%' }} min={0} />
+            <InputNumber style={{ width: '100%' }} min={0} disabled={isOrdered} />
           </Form.Item>
 
           <Form.Item
-            label="Thanh toán thực (¥)"
+            label={
+              <Space>
+                <span>Thanh toán thực (¥)</span>
+                {isOrdered && (
+                  <Tooltip title="Đã đặt hàng, không thể thay đổi">
+                    <LockOutlined style={{ color: '#faad14' }} />
+                  </Tooltip>
+                )}
+              </Space>
+            }
             name="actual_payment_amount"
             rules={[{ required: true, message: 'Hãy nhập số tiền thanh toán thực!' }]}
             style={{ marginBottom: 'var(--spacing-md)' }}
           >
-            <InputNumber style={{ width: '100%' }} min={0} />
+            <InputNumber style={{ width: '100%' }} min={0} disabled={isOrdered} />
           </Form.Item>
 
           <Form.Item
@@ -454,8 +508,25 @@ export default function OrderManagement({ data, locked, canEdit = true }) {
       )}
 
       {isOrdered && (
-        <Form.Item label="Mã vận đơn" name="bol_code" style={{ marginBottom: 'var(--spacing-md)' }}>
-          <Input style={{ width: '100%' }} placeholder="Nhập mã vận đơn" />
+        <Form.Item
+          label={
+            <Space>
+              <span>Mã vận đơn</span>
+              {isFinalStatus && (
+                <Tooltip title="Đơn đã hoàn tất, không thể thay đổi mã vận đơn">
+                  <LockOutlined style={{ color: '#faad14' }} />
+                </Tooltip>
+              )}
+            </Space>
+          }
+          name="bol_code"
+          style={{ marginBottom: 'var(--spacing-md)' }}
+        >
+          <Input
+            style={{ width: '100%' }}
+            placeholder="Nhập mã vận đơn"
+            disabled={isFinalStatus}
+          />
         </Form.Item>
       )}
 
@@ -463,12 +534,14 @@ export default function OrderManagement({ data, locked, canEdit = true }) {
         <Input.TextArea style={{ width: '100%' }} placeholder="Nhập ghi chú" />
       </Form.Item>
 
-      <Flex justify="flex-end" gap="var(--spacing-sm)" style={{ marginTop: 'var(--spacing-sm)' }}>
-        <Button type="primary" htmlType="submit">
-          Cập nhật
-        </Button>
-        <Button onClick={handleReset}>Hủy thay đổi</Button>
-      </Flex>
+      {!isFinalStatus && (
+        <Flex justify="flex-end" gap="var(--spacing-sm)" style={{ marginTop: 'var(--spacing-sm)' }}>
+          <Button type="primary" htmlType="submit" loading={loading}>
+            Cập nhật
+          </Button>
+          <Button onClick={handleReset}>Hủy thay đổi</Button>
+        </Flex>
+      )}
     </Form>
   );
 }

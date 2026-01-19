@@ -1,8 +1,8 @@
-import { transactionApi } from '@customer/api/transactionApi';
+import { transactionApi } from '@admin/api/transactionApi';
 import TransactionsAll from '../components/TransactionsAll';
 import { Breadcrumb, Button, Card, DatePicker, Flex, Form, Input, Select, Typography } from 'antd';
 import { SearchOutlined, FilterOutlined } from '@ant-design/icons';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import dayjs from 'dayjs';
 import usePagination from '@shared/hooks/usePagination';
@@ -15,19 +15,31 @@ const { RangePicker } = DatePicker;
 const { Title, Text } = Typography;
 
 function AllTransactions() {
+  const [form] = Form.useForm();
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const isInitialized = useRef(false);
 
   const pagination = usePagination(BUSINESS_RULES.PAGINATION.DEFAULT_PAGE_SIZE);
   const {
     filter,
     query,
     handleFilter: handleFilterChange,
+    updateUrl,
   } = useFilterQuery({
     type: 'all',
     status: 'all',
+    dateRange: [dayjs().add(-30, 'd'), dayjs()],
     search: '',
   });
+
+  // Set form values from URL on mount
+  useEffect(() => {
+    if (!isInitialized.current) {
+      form.setFieldsValue(filter);
+      isInitialized.current = true;
+    }
+  }, [filter, form]);
 
   const statusOptions = [
     { label: 'Đang xử lý', value: 'processing' },
@@ -52,8 +64,21 @@ function AllTransactions() {
   ];
 
   const handleFilter = (values) => {
-    handleFilterChange(values);
+    handleFilterChange(values, 1, pagination.pageSize);
     pagination.resetToFirstPage();
+  };
+
+  // Handle pagination changes and update URL
+  const handlePageChange = (newPage, newPageSize) => {
+    pagination.handlePageChange(newPage, newPageSize);
+    updateUrl(filter, newPage, newPageSize || pagination.pageSize);
+  };
+
+  const handlePageSizeChange = (value) => {
+    const newPageSize = parseInt(value);
+    pagination.setPageSize(newPageSize);
+    pagination.resetToFirstPage();
+    updateUrl(filter, 1, newPageSize);
   };
 
   const fetchTransactions = useCallback(async () => {
@@ -119,7 +144,7 @@ function AllTransactions() {
           },
         }}
       >
-        <Form layout="vertical" onFinish={handleFilter} initialValues={filter}>
+        <Form form={form} layout="vertical" onFinish={handleFilter}>
           <Flex gap="middle" wrap="wrap" align="flex-end">
             <Form.Item
               label="Loại giao dịch"
@@ -184,10 +209,7 @@ function AllTransactions() {
             <Select
               value={pagination.pageSize.toString()}
               style={{ width: 120 }}
-              onChange={(value) => {
-                pagination.setPageSize(parseInt(value));
-                pagination.resetToFirstPage();
-              }}
+              onChange={handlePageSizeChange}
               options={BUSINESS_RULES.PAGINATION.PAGE_SIZE_OPTIONS.map((size) => ({
                 value: size.toString(),
                 label: `${size} / trang`,
@@ -202,7 +224,7 @@ function AllTransactions() {
           page={pagination.page}
           pageSize={pagination.pageSize}
           total={pagination.total}
-          onPageChange={pagination.handlePageChange}
+          onPageChange={handlePageChange}
         />
       </Card>
     </div>

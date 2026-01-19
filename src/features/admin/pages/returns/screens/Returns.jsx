@@ -13,21 +13,9 @@ import {
   Input,
   Space,
   Typography,
-  Statistic,
-  Row,
-  Col,
 } from 'antd';
-import {
-  SearchOutlined,
-  FilterOutlined,
-  PlusOutlined,
-  ReloadOutlined,
-  DollarOutlined,
-  ClockCircleOutlined,
-  CheckCircleOutlined,
-  CloseCircleOutlined,
-} from '@ant-design/icons';
-import React, { useEffect, useState, useCallback } from 'react';
+import { SearchOutlined, FilterOutlined, PlusOutlined } from '@ant-design/icons';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import usePagination from '@shared/hooks/usePagination';
@@ -42,21 +30,32 @@ const { Title, Text } = Typography;
 
 function Returns() {
   const navigate = useNavigate();
+  const [form] = Form.useForm();
   const [returns, setReturns] = useState([]);
-  const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(false);
+  const isInitialized = useRef(false);
 
   const pagination = usePagination(BUSINESS_RULES.PAGINATION.DEFAULT_PAGE_SIZE);
   const {
     filter,
     query,
     handleFilter: handleFilterChange,
+    updateUrl,
   } = useFilterQuery({
     status: 'all',
     type: 'all',
     refund_status: 'all',
+    dateRange: [dayjs().add(-30, 'd'), dayjs()],
     search: '',
   });
+
+  // Set form values from URL on mount
+  useEffect(() => {
+    if (!isInitialized.current) {
+      form.setFieldsValue(filter);
+      isInitialized.current = true;
+    }
+  }, [filter, form]);
 
   const statusOptions = [
     { label: 'Tất cả trạng thái', value: 'all' },
@@ -87,33 +86,21 @@ function Returns() {
   ];
 
   const handleFilter = (values) => {
-    handleFilterChange(values);
+    handleFilterChange(values, 1, pagination.pageSize);
     pagination.resetToFirstPage();
   };
 
-  const fetchStats = useCallback(async () => {
-    try {
-      const response = await orderReturnApi.getOrderReturnStats();
-      if (isSuccessResponse(response)) {
-        const data = getData(response);
-        // Transform byStatus array to object for easier access
-        const statusCounts = {};
-        (data?.byStatus || []).forEach((item) => {
-          statusCounts[item.status] = parseInt(item.count, 10);
-        });
-        setStats({
-          pending: statusCounts.pending || 0,
-          processing: statusCounts.processing || 0,
-          completed: statusCounts.completed || 0,
-          cancelled: statusCounts.cancelled || 0,
-          totalRefunded: data?.totalRefunded || 0,
-          pendingRefund: data?.pendingRefund || 0,
-        });
-      }
-    } catch (error) {
-      console.error('Error fetching stats:', error);
-    }
-  }, []);
+  const handlePageChange = (newPage, newPageSize) => {
+    pagination.handlePageChange(newPage, newPageSize);
+    updateUrl(filter, newPage, newPageSize || pagination.pageSize);
+  };
+
+  const handlePageSizeChange = (value) => {
+    const newPageSize = parseInt(value);
+    pagination.setPageSize(newPageSize);
+    pagination.resetToFirstPage();
+    updateUrl(filter, 1, newPageSize);
+  };
 
   const fetchReturns = useCallback(async () => {
     setLoading(true);
@@ -142,10 +129,6 @@ function Returns() {
       setLoading(false);
     }
   }, [query, pagination.page, pagination.pageSize]);
-
-  useEffect(() => {
-    fetchStats();
-  }, [fetchStats]);
 
   useEffect(() => {
     fetchReturns();
@@ -299,49 +282,6 @@ function Returns() {
         </Button>
       </Flex>
 
-      {/* Stats Cards */}
-      {stats && (
-        <Row gutter={16} style={{ marginBottom: 'var(--spacing-lg)' }}>
-          <Col span={6}>
-            <Card>
-              <Statistic
-                title="Chờ xử lý"
-                value={stats.pending || 0}
-                prefix={<ClockCircleOutlined style={{ color: '#faad14' }} />}
-              />
-            </Card>
-          </Col>
-          <Col span={6}>
-            <Card>
-              <Statistic
-                title="Đang xử lý"
-                value={stats.processing || 0}
-                prefix={<ReloadOutlined style={{ color: '#1890ff' }} />}
-              />
-            </Card>
-          </Col>
-          <Col span={6}>
-            <Card>
-              <Statistic
-                title="Hoàn tất"
-                value={stats.completed || 0}
-                prefix={<CheckCircleOutlined style={{ color: '#52c41a' }} />}
-              />
-            </Card>
-          </Col>
-          <Col span={6}>
-            <Card>
-              <Statistic
-                title="Tổng hoàn tiền"
-                value={stats.totalRefunded || 0}
-                prefix={<DollarOutlined style={{ color: '#52c41a' }} />}
-                formatter={(value) => formatUnit.moneyVN(value)}
-              />
-            </Card>
-          </Col>
-        </Row>
-      )}
-
       {/* Filter Card */}
       <Card
         style={{
@@ -351,7 +291,7 @@ function Returns() {
           border: 'none',
         }}
       >
-        <Form layout="vertical" onFinish={handleFilter} initialValues={filter}>
+        <Form form={form} layout="vertical" onFinish={handleFilter}>
           <Flex gap="middle" wrap="wrap" align="flex-end">
             <Form.Item label="Trạng thái" name="status" style={{ marginBottom: 0, minWidth: 160 }}>
               <Select options={statusOptions} />
@@ -407,10 +347,7 @@ function Returns() {
             <Select
               value={pagination.pageSize.toString()}
               style={{ width: 120 }}
-              onChange={(value) => {
-                pagination.setPageSize(parseInt(value));
-                pagination.resetToFirstPage();
-              }}
+              onChange={handlePageSizeChange}
               options={BUSINESS_RULES.PAGINATION.PAGE_SIZE_OPTIONS.map((size) => ({
                 value: size.toString(),
                 label: `${size} / trang`,
@@ -428,7 +365,7 @@ function Returns() {
             current: pagination.page,
             pageSize: pagination.pageSize,
             total: pagination.total,
-            onChange: pagination.handlePageChange,
+            onChange: handlePageChange,
           }}
           loading={loading}
         />

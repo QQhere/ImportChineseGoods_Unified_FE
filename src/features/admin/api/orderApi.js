@@ -7,12 +7,12 @@ export const orderApi = {
   },
 
   queryOrder: (query, page, pageSize) => {
-    const apiUrl = `/order/query?page=${page}&pageSize=${pageSize}`;
+    const apiUrl = `/order/query`;
     return axios.get(apiUrl, {
       params: {
         ...query,
-        page: page,
-        pageSize: pageSize,
+        page,
+        pageSize,
       },
     });
   },

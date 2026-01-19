@@ -49,21 +49,27 @@ const AddBOList = ({ data }) => {
     },
     {
       title: 'Mã đơn hàng',
-      render: (_, record) => record.order_id || record.consignment_id || record.anonymous_id,
+      render: (_, record) => record.order_id || record.consignment_id || record.anonymous_id || record.return_id,
     },
     {
       title: 'Loại đơn',
       render: (_, record) => {
-        if (record.order_id) return 'Đơn đặt hàng hộ';
-        if (record.consignment_id) return 'Đơn ký gửi';
-        if (record.anonymous_id) return 'Đơn vô danh';
+        if (record.return_id) return <Tag color="orange">Đơn trả hàng</Tag>;
+        if (record.order_id) return <Tag color="blue">Đơn đặt hàng hộ</Tag>;
+        if (record.consignment_id) return <Tag color="cyan">Đơn ký gửi</Tag>;
+        if (record.anonymous_id) return <Tag color="default">Đơn vô danh</Tag>;
+        return '-';
       },
     },
     {
       title: 'Trạng thái',
       dataIndex: 'status',
       render: (_, record) => {
-        const StatusTag = statusTagMapping[record.status];
+        // Đơn trả hàng với status shop_shipping hiển thị "Đang gửi hàng"
+        const statusKey = record.return_id && record.status === 'shop_shipping'
+          ? 'return_shipping_bol'
+          : record.status;
+        const StatusTag = statusTagMapping[statusKey];
         return (
           <Flex vertical>
             {StatusTag ? (

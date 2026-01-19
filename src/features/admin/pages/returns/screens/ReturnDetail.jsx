@@ -1,6 +1,6 @@
 import { orderReturnApi } from '@admin/api/orderReturnApi';
 import statusTagMapping from '@shared/components/ui/Tag';
-import { APP_RESOURCE, SHIPPING_CARRIER_OPTIONS } from '@shared/constants/AppResource';
+import { APP_RESOURCE, SHIPPING_CARRIER_OPTIONS, RETURN_REASON_OPTIONS } from '@shared/constants/AppResource';
 import formatDate from '@shared/utils/formatDate';
 import {
   Breadcrumb,
@@ -18,12 +18,16 @@ import {
   Flex,
   Alert,
   Steps,
+  Upload,
+  Image,
 } from 'antd';
 import {
   CloseCircleOutlined,
   DollarOutlined,
+  EditOutlined,
   InboxOutlined,
   SearchOutlined,
+  PlusOutlined,
 } from '@ant-design/icons';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -31,6 +35,7 @@ import { handleApiError, handleApiSuccess, isSuccessResponse } from '@shared/uti
 import { getData } from '@shared/utils/responseHelper';
 import { formatUnit } from '@shared/utils/formatUnit';
 import dayjs from 'dayjs';
+import uploadImageToCloudinary from '@shared/utils/uploadImage';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -63,11 +68,15 @@ function ReturnDetail() {
   const [inspectModal, setInspectModal] = useState(false);
   const [refundModal, setRefundModal] = useState(false);
   const [cancelModal, setCancelModal] = useState(false);
+  const [editInfoModal, setEditInfoModal] = useState(false);
 
   const [returnStatusForm] = Form.useForm();
   const [inspectForm] = Form.useForm();
   const [refundForm] = Form.useForm();
   const [cancelForm] = Form.useForm();
+  const [editInfoForm] = Form.useForm();
+  const [inspectFileList, setInspectFileList] = useState([]);
+  const [uploadLoading, setUploadLoading] = useState(false);
 
   const fetchReturnDetail = useCallback(async () => {
     setLoading(true);
@@ -112,11 +121,34 @@ function ReturnDetail() {
   const handleInspect = async (values) => {
     setActionLoading(true);
     try {
-      const response = await orderReturnApi.inspectReturn(id, values);
+      // Upload images if any
+      let inspection_images = [];
+      if (inspectFileList.length > 0) {
+        setUploadLoading(true);
+        try {
+          const uploadPromises = inspectFileList.map((file) =>
+            uploadImageToCloudinary(file.originFileObj || file)
+          );
+          const uploadResults = await Promise.all(uploadPromises);
+          inspection_images = uploadResults.map((result) => result.url);
+        } catch (uploadError) {
+          handleApiError(uploadError, 'Lỗi khi upload ảnh');
+          setActionLoading(false);
+          setUploadLoading(false);
+          return;
+        }
+        setUploadLoading(false);
+      }
+
+      const response = await orderReturnApi.inspectReturn(id, {
+        ...values,
+        inspection_images,
+      });
       if (isSuccessResponse(response)) {
         handleApiSuccess('Kiểm tra hàng thành công');
         setInspectModal(false);
         inspectForm.resetFields();
+        setInspectFileList([]);
         fetchReturnDetail();
       } else {
         handleApiError(response, 'Kiểm tra thất bại');
@@ -166,6 +198,37 @@ function ReturnDetail() {
     }
   };
 
+  const handleEditInfo = async (values) => {
+    setActionLoading(true);
+    try {
+      const response = await orderReturnApi.updateOrderReturnInfo(id, values);
+      if (isSuccessResponse(response)) {
+        handleApiSuccess('Cập nhật thông tin thành công');
+        setEditInfoModal(false);
+        editInfoForm.resetFields();
+        fetchReturnDetail();
+      } else {
+        handleApiError(response, 'Cập nhật thất bại');
+      }
+    } catch (error) {
+      handleApiError(error, 'Lỗi kết nối');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const openEditInfoModal = () => {
+    editInfoForm.setFieldsValue({
+      pickup_address: returnData.pickup_address,
+      pickup_contact_name: returnData.pickup_contact_name,
+      pickup_contact_phone: returnData.pickup_contact_phone,
+      reason: returnData.reason,
+      staff_note: returnData.staff_note,
+      customer_note: returnData.customer_note,
+    });
+    setEditInfoModal(true);
+  };
+
   if (loading) {
     return (
       <div style={{ textAlign: 'center', padding: '100px 0' }}>
@@ -191,6 +254,7 @@ function ReturnDetail() {
     returnData.status !== 'cancelled' &&
     returnData.refund_status !== 'refunded';
   const canCancel = returnData.status === 'pending' || returnData.status === 'processing';
+  const canEditInfo = returnData.status !== 'completed' && returnData.status !== 'cancelled';
   const StatusTag = statusTagMapping[returnData.status];
 
   // Workflow steps
@@ -424,6 +488,20 @@ function ReturnDetail() {
                 {APP_RESOURCE.shippingCarrier?.[returnData.shipping_carrier] || '-'}
               </div>
               <div className="two-column">
+                <Text strong>Mã vận đơn: </Text>
+                {returnData.bols && returnData.bols.length > 0 ? (
+                  <Space wrap>
+                    {returnData.bols.map((bol) => (
+                      <Text key={bol.bol_code} copyable strong style={{ color: 'var(--admin-primary)' }}>
+                        {bol.bol_code}
+                      </Text>
+                    ))}
+                  </Space>
+                ) : (
+                  '-'
+                )}
+              </div>
+              <div className="two-column">
                 <Text strong>Địa chỉ lấy hàng: </Text>
                 {returnData.pickup_address || '-'}
               </div>
@@ -483,6 +561,26 @@ function ReturnDetail() {
                 <Text strong>Ghi chú kiểm tra: </Text>
                 {returnData.inspection_note || '-'}
               </div>
+              {returnData.inspection_images && returnData.inspection_images.length > 0 && (
+                <div style={{ marginTop: 'var(--spacing-md)' }}>
+                  <Text strong style={{ display: 'block', marginBottom: 'var(--spacing-sm)' }}>
+                    Ảnh kiểm tra:
+                  </Text>
+                  <Image.PreviewGroup>
+                    <Space wrap>
+                      {returnData.inspection_images.map((url, index) => (
+                        <Image
+                          key={index}
+                          src={url}
+                          width={80}
+                          height={80}
+                          style={{ objectFit: 'cover', borderRadius: 'var(--radius-sm)' }}
+                        />
+                      ))}
+                    </Space>
+                  </Image.PreviewGroup>
+                </div>
+              )}
             </Card>
           </Flex>
         )}
@@ -548,6 +646,12 @@ function ReturnDetail() {
           {/* Thao tác */}
           <Card title="Thao tác" style={{ ...cardStyle, flex: '0 0 300px' }} styles={cardStyles}>
             <Space direction="vertical" style={{ width: '100%' }} size="middle">
+              {canEditInfo && (
+                <Button icon={<EditOutlined />} block onClick={openEditInfoModal}>
+                  Sửa thông tin đơn
+                </Button>
+              )}
+
               {canUpdateReturnStatus && (
                 <Button
                   type="primary"
@@ -565,9 +669,8 @@ function ReturnDetail() {
                   icon={<SearchOutlined />}
                   block
                   onClick={() => {
-                    inspectForm.setFieldsValue({
-                      adjusted_refund_amount: returnData.refund_amount,
-                    });
+                    inspectForm.resetFields();
+                    setInspectFileList([]);
                     setInspectModal(true);
                   }}
                 >
@@ -603,7 +706,7 @@ function ReturnDetail() {
                 </Button>
               )}
 
-              {!canUpdateReturnStatus && !canInspect && !canRefund && !canCancel && (
+              {!canEditInfo && !canUpdateReturnStatus && !canInspect && !canRefund && !canCancel && (
                 <Alert
                   message={returnData.status === 'completed' ? 'Đơn đã hoàn tất' : 'Đơn đã bị hủy'}
                   type={returnData.status === 'completed' ? 'success' : 'warning'}
@@ -688,7 +791,13 @@ function ReturnDetail() {
         open={inspectModal}
         onCancel={() => setInspectModal(false)}
         footer={null}
+        width={600}
       >
+        <Alert
+          type="info"
+          message="Chỉ xác nhận kết quả kiểm tra. Số tiền hoàn sẽ được điều chỉnh ở bước hoàn tiền."
+          style={{ marginBottom: 'var(--spacing-md)' }}
+        />
         <Form form={inspectForm} layout="vertical" onFinish={handleInspect}>
           <Form.Item
             name="inspection_status"
@@ -697,28 +806,39 @@ function ReturnDetail() {
           >
             <Select
               options={[
-                { label: 'Chấp nhận toàn bộ', value: 'accepted' },
-                { label: 'Chấp nhận một phần', value: 'partial_accepted' },
-                { label: 'Từ chối', value: 'rejected' },
+                { label: 'Chấp nhận toàn bộ - Hàng đúng yêu cầu', value: 'accepted' },
+                { label: 'Chấp nhận một phần - Đúng một phần yêu cầu', value: 'partial_accepted' },
+                { label: 'Từ chối - Hoàn toàn sai yêu cầu', value: 'rejected' },
               ]}
             />
           </Form.Item>
-          <Form.Item name="adjusted_refund_amount" label="Số tiền hoàn điều chỉnh">
-            <InputNumber
-              style={{ width: '100%' }}
-              formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-              parser={(value) => value.replace(/\$\s?|(,*)/g, '')}
-              min={0}
-              addonAfter="VNĐ"
-            />
-          </Form.Item>
           <Form.Item name="inspection_note" label="Ghi chú kiểm tra">
-            <TextArea rows={3} />
+            <TextArea rows={3} placeholder="Mô tả chi tiết kết quả kiểm tra..." />
+          </Form.Item>
+          <Form.Item label="Hình ảnh kiểm tra">
+            <Upload
+              listType="picture-card"
+              fileList={inspectFileList}
+              onChange={({ fileList }) => setInspectFileList(fileList)}
+              beforeUpload={() => false}
+              maxCount={5}
+              multiple
+            >
+              {inspectFileList.length >= 5 ? null : (
+                <div>
+                  <PlusOutlined />
+                  <div style={{ marginTop: 8 }}>Upload</div>
+                </div>
+              )}
+            </Upload>
+            <Text type="secondary" style={{ fontSize: 'var(--font-size-xs)' }}>
+              Tối đa 5 ảnh minh họa kết quả kiểm tra
+            </Text>
           </Form.Item>
           <Form.Item>
             <Space>
-              <Button type="primary" htmlType="submit" loading={actionLoading}>
-                Xác nhận
+              <Button type="primary" htmlType="submit" loading={actionLoading || uploadLoading}>
+                {uploadLoading ? 'Đang upload ảnh...' : 'Xác nhận kiểm tra'}
               </Button>
               <Button onClick={() => setInspectModal(false)}>Hủy</Button>
             </Space>
@@ -732,16 +852,48 @@ function ReturnDetail() {
         open={refundModal}
         onCancel={() => setRefundModal(false)}
         footer={null}
+        width={500}
       >
         <Alert
           type="info"
           message={`Số tiền sẽ được cộng vào balance của khách hàng ${customer?.id}`}
           style={{ marginBottom: 'var(--spacing-md)' }}
         />
+
+        {/* Hiển thị thông tin hiện tại */}
+        <div style={{ marginBottom: 'var(--spacing-md)', padding: 'var(--spacing-sm)', backgroundColor: '#fafafa', borderRadius: 'var(--radius-sm)' }}>
+          <Flex justify="space-between" style={{ marginBottom: 4 }}>
+            <Text>Tổng số tiền hoàn (hiện tại):</Text>
+            <Text strong>{formatUnit.moneyVN(returnData.refund_amount)}</Text>
+          </Flex>
+          <Flex justify="space-between" style={{ marginBottom: 4 }}>
+            <Text>Đã hoàn:</Text>
+            <Text type="success">{formatUnit.moneyVN(returnData.refunded_amount)}</Text>
+          </Flex>
+          <Flex justify="space-between">
+            <Text>Còn lại cần hoàn:</Text>
+            <Text type="warning">{formatUnit.moneyVN(returnData.refund_amount - returnData.refunded_amount)}</Text>
+          </Flex>
+        </div>
+
         <Form form={refundForm} layout="vertical" onFinish={handleRefund}>
           <Form.Item
+            name="adjusted_refund_amount"
+            label="Điều chỉnh tổng số tiền hoàn"
+            tooltip="Thay đổi tổng số tiền cần hoàn cho đơn này (nếu cần điều chỉnh)"
+          >
+            <InputNumber
+              style={{ width: '100%' }}
+              formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+              parser={(value) => value.replace(/\$\s?|(,*)/g, '')}
+              min={returnData.refunded_amount}
+              placeholder={`Hiện tại: ${formatUnit.moneyVN(returnData.refund_amount)}`}
+              addonAfter="VNĐ"
+            />
+          </Form.Item>
+          <Form.Item
             name="refund_amount"
-            label="Số tiền hoàn"
+            label="Số tiền hoàn lần này"
             rules={[{ required: true, message: 'Vui lòng nhập số tiền' }]}
           >
             <InputNumber
@@ -749,12 +901,11 @@ function ReturnDetail() {
               formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
               parser={(value) => value.replace(/\$\s?|(,*)/g, '')}
               min={0}
-              max={returnData.refund_amount - returnData.refunded_amount}
               addonAfter="VNĐ"
             />
           </Form.Item>
           <Form.Item name="staff_note" label="Ghi chú">
-            <TextArea rows={2} />
+            <TextArea rows={2} placeholder="Ghi chú về việc hoàn tiền..." />
           </Form.Item>
           <Form.Item>
             <Space>
@@ -790,6 +941,58 @@ function ReturnDetail() {
               </Button>
               <Button onClick={() => setCancelModal(false)}>Đóng</Button>
             </Space>
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* Modal: Edit Info */}
+      <Modal
+        title="Sửa thông tin đơn hoàn trả"
+        open={editInfoModal}
+        onCancel={() => setEditInfoModal(false)}
+        footer={null}
+        width={600}
+      >
+        <Form form={editInfoForm} layout="vertical" onFinish={handleEditInfo}>
+          {!isRefundOnly && (
+            <>
+              <Form.Item name="pickup_address" label="Địa chỉ lấy hàng">
+                <TextArea rows={2} placeholder="Nhập địa chỉ lấy hàng" />
+              </Form.Item>
+              <Flex gap="var(--spacing-md)">
+                <Form.Item
+                  name="pickup_contact_name"
+                  label="Người liên hệ"
+                  style={{ flex: 1 }}
+                >
+                  <Input placeholder="Tên người liên hệ" />
+                </Form.Item>
+                <Form.Item
+                  name="pickup_contact_phone"
+                  label="SĐT liên hệ"
+                  style={{ flex: 1 }}
+                >
+                  <Input placeholder="Số điện thoại" />
+                </Form.Item>
+              </Flex>
+            </>
+          )}
+          <Form.Item name="reason" label="Lý do hoàn trả">
+            <Select options={RETURN_REASON_OPTIONS} allowClear placeholder="Chọn lý do" />
+          </Form.Item>
+          <Form.Item name="customer_note" label="Ghi chú cho khách hàng">
+            <TextArea rows={2} placeholder="Nhập ghi chú cho khách hàng" />
+          </Form.Item>
+          <Form.Item name="staff_note" label="Ghi chú nhân viên">
+            <TextArea rows={2} placeholder="Nhập ghi chú nội bộ" />
+          </Form.Item>
+          <Form.Item>
+            <Flex justify="end" gap="var(--spacing-sm)">
+              <Button onClick={() => setEditInfoModal(false)}>Hủy</Button>
+              <Button type="primary" htmlType="submit" loading={actionLoading}>
+                Cập nhật
+              </Button>
+            </Flex>
           </Form.Item>
         </Form>
       </Modal>

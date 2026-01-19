@@ -10,11 +10,12 @@ import {
   Statistic,
 } from 'antd';
 import { FilterOutlined } from '@ant-design/icons';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import dayjs from 'dayjs';
 import OrdersList from '../components/OrderList';
 import { statisticsApi } from '@admin/api/statisticApi';
+import { adminData } from '@admin/api/adminDataApi';
 import { formatUnit } from '@shared/utils/formatUnit';
 import usePagination from '@shared/hooks/usePagination';
 import useFilterQuery from '@shared/hooks/useFilterQuery';
@@ -26,20 +27,56 @@ const { RangePicker } = DatePicker;
 const { Title, Text } = Typography;
 
 function RevenueStatistics() {
+  const [form] = Form.useForm();
+  const isInitialized = useRef(false);
   const [orders, setOrders] = useState([]);
   const [statisticsLoading, setStatisticsLoading] = useState(true);
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [data, setData] = useState({});
+  const [customers, setCustomers] = useState([]);
+  const [employees, setEmployees] = useState([]);
 
   const pagination = usePagination(BUSINESS_RULES.PAGINATION.DEFAULT_PAGE_SIZE);
   const {
     filter,
     query,
     handleFilter: handleFilterChange,
+    updateUrl,
   } = useFilterQuery({
     type: 'all',
+    customer: 'all',
+    employee: 'all',
     dateRange: [dayjs().add(-30, 'd'), dayjs()],
   });
+
+  // Set form values from URL on mount
+  useEffect(() => {
+    if (!isInitialized.current) {
+      form.setFieldsValue(filter);
+      isInitialized.current = true;
+    }
+  }, [filter, form]);
+
+  // Fetch customers and employees for filter options
+  useEffect(() => {
+    const fetchFilterOptions = async () => {
+      try {
+        const [customersRes, employeesRes] = await Promise.all([
+          adminData.getAllCustomer(),
+          adminData.getAllEmployee(),
+        ]);
+        if (isSuccessResponse(customersRes)) {
+          setCustomers(getData(customersRes)?.customers || []);
+        }
+        if (isSuccessResponse(employeesRes)) {
+          setEmployees(getData(employeesRes)?.employees || []);
+        }
+      } catch (error) {
+        console.error('Error fetching filter options:', error);
+      }
+    };
+    fetchFilterOptions();
+  }, []);
 
   const optionOrders = [
     {
@@ -76,8 +113,20 @@ function RevenueStatistics() {
   ];
 
   const handleFilter = (values) => {
-    handleFilterChange(values);
+    handleFilterChange(values, 1, pagination.pageSize);
     pagination.resetToFirstPage();
+  };
+
+  const handlePageChange = (newPage, newPageSize) => {
+    pagination.handlePageChange(newPage, newPageSize);
+    updateUrl(filter, newPage, newPageSize || pagination.pageSize);
+  };
+
+  const handlePageSizeChange = (value) => {
+    const newPageSize = parseInt(value);
+    pagination.setPageSize(newPageSize);
+    pagination.resetToFirstPage();
+    updateUrl(filter, 1, newPageSize);
   };
 
   const fetchStatistics = useCallback(async () => {
@@ -157,20 +206,52 @@ function RevenueStatistics() {
           },
         }}
       >
-        <Form layout="vertical" onFinish={handleFilter} initialValues={filter}>
+        <Form form={form} layout="vertical" onFinish={handleFilter}>
           <Flex gap="middle" wrap="wrap" align="flex-end">
             <Form.Item
               label="Phân loại"
               name="type"
-              style={{ marginBottom: 0, flex: '1 1 200px', minWidth: '200px' }}
+              style={{ marginBottom: 0, flex: '1 1 150px', minWidth: '150px' }}
             >
               <Select options={optionOrders} placeholder="Chọn loại đơn hàng" />
             </Form.Item>
 
             <Form.Item
+              label="Khách hàng"
+              name="customer"
+              style={{ marginBottom: 0, flex: '1 1 200px', minWidth: '200px' }}
+            >
+              <Select
+                showSearch
+                optionFilterProp="label"
+                placeholder="Chọn khách hàng"
+                options={[
+                  { label: 'Tất cả khách hàng', value: 'all' },
+                  ...customers.map((c) => ({ label: `${c.name} (${c.id})`, value: c.id })),
+                ]}
+              />
+            </Form.Item>
+
+            <Form.Item
+              label="Nhân viên phụ trách"
+              name="employee"
+              style={{ marginBottom: 0, flex: '1 1 200px', minWidth: '200px' }}
+            >
+              <Select
+                showSearch
+                optionFilterProp="label"
+                placeholder="Chọn nhân viên"
+                options={[
+                  { label: 'Tất cả nhân viên', value: 'all' },
+                  ...employees.map((e) => ({ label: `${e.name}`, value: e.id })),
+                ]}
+              />
+            </Form.Item>
+
+            <Form.Item
               label="Thời gian"
               name="dateRange"
-              style={{ marginBottom: 0, flex: '1 1 300px', minWidth: '300px' }}
+              style={{ marginBottom: 0, flex: '1 1 280px', minWidth: '280px' }}
             >
               <RangePicker allowClear={false} presets={rangePresets} style={{ width: '100%' }} />
             </Form.Item>
@@ -282,7 +363,7 @@ function RevenueStatistics() {
           loading={ordersLoading}
           page={pagination.page}
           pageSize={pagination.pageSize}
-          onPageChange={pagination.handlePageChange}
+          onPageChange={handlePageChange}
           headerExtra={
             <Flex justify="space-between" align="center" style={{ flex: 1 }}>
               <Text type="secondary">
@@ -295,10 +376,7 @@ function RevenueStatistics() {
                 <Select
                   value={pagination.pageSize.toString()}
                   style={{ width: 120 }}
-                  onChange={(value) => {
-                    pagination.setPageSize(parseInt(value));
-                    pagination.resetToFirstPage();
-                  }}
+                  onChange={handlePageSizeChange}
                   options={BUSINESS_RULES.PAGINATION.PAGE_SIZE_OPTIONS.map((size) => ({
                     value: size.toString(),
                     label: `${size} / trang`,
