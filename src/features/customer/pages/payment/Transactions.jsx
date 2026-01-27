@@ -19,25 +19,26 @@ function Transactions() {
   const [pageSize, setPageSize] = useState(50);
   const [total, setTotal] = useState(0);
 
+  const fetchTransactions = async () => {
+    setLoading(true);
+    const query = {};
+    const res = await transactionApi.queryTransaction(query, page, pageSize);
+    if (isSuccess(res)) {
+      const data = getData(res);
+      setTransactions(
+        (data?.transactions?.rows || []).map((order, index) => ({ ...order, key: index + 1 }))
+      );
+      setTotal(data?.transactions?.count || 0);
+    } else {
+      notification.error({
+        message: 'Lỗi khi lấy dữ liệu',
+        description: res.message || 'Vui lòng thử lại.',
+      });
+    }
+    setLoading(false);
+  };
+
   useEffect(() => {
-    const fetchTransactions = async () => {
-      setLoading(true);
-      const query = {};
-      const res = await transactionApi.queryTransaction(query, page, pageSize);
-      if (isSuccess(res)) {
-        const data = getData(res);
-        setTransactions(
-          (data?.transactions?.rows || []).map((order, index) => ({ ...order, key: index + 1 }))
-        );
-        setTotal(data?.transactions?.count || 0);
-      } else {
-        notification.error({
-          message: 'Lỗi khi lấy dữ liệu',
-          description: res.message || 'Vui lòng thử lại.',
-        });
-      }
-      setLoading(false);
-    };
     fetchTransactions();
   }, [page, pageSize]);
 
@@ -45,17 +46,13 @@ function Transactions() {
     const response = await transactionApi.cancelTransaction(record.id);
     if (isSuccess(response)) {
       notification.success({
-        message: 'Hủy yêu cầu rút tiền thành công',
+        message: 'Hủy giao dịch thành công',
         description: response?.message || '',
       });
-      setTransactions((prevTransactions) =>
-        prevTransactions.map((transaction) =>
-          transaction.id === record.id ? { ...transaction, status: 'cancelled' } : transaction
-        )
-      );
+      await fetchTransactions();
     } else {
       notification.error({
-        message: 'Hủy yêu cầu rút tiền thất bại',
+        message: 'Hủy giao dịch thất bại',
         description: response?.message || '',
       });
     }
@@ -176,8 +173,10 @@ function Transactions() {
       key: 'action',
       align: 'center',
       render: (_, record) => {
-        const isVisible = record.status === 'processing' && record.category === 'withdraw';
-        return isVisible ? (
+        const canCancel =
+          (record.status === 'processing' && record.category === 'withdraw') ||
+          record.status === 'pending';
+        return canCancel ? (
           <Button danger size="small" onClick={() => handleCancel(record)}>
             Hủy
           </Button>

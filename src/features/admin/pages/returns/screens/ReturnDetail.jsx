@@ -1,6 +1,6 @@
 import { orderReturnApi } from '@admin/api/orderReturnApi';
 import statusTagMapping from '@shared/components/ui/Tag';
-import { APP_RESOURCE, SHIPPING_CARRIER_OPTIONS, RETURN_REASON_OPTIONS } from '@shared/constants/AppResource';
+import { APP_RESOURCE, RETURN_REASON_OPTIONS } from '@shared/constants/AppResource';
 import formatDate from '@shared/utils/formatDate';
 import {
   Breadcrumb,
@@ -25,15 +25,15 @@ import {
   CloseCircleOutlined,
   DollarOutlined,
   EditOutlined,
-  InboxOutlined,
   SearchOutlined,
   PlusOutlined,
 } from '@ant-design/icons';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { handleApiError, handleApiSuccess, isSuccessResponse } from '@shared/utils/errorHandler';
+import { handleApiError, isSuccessResponse } from '@shared/utils/errorHandler';
 import { getData } from '@shared/utils/responseHelper';
 import { formatUnit } from '@shared/utils/formatUnit';
+import { useNotification } from '@shared/hooks/useNotification';
 import dayjs from 'dayjs';
 import uploadImageToCloudinary from '@shared/utils/uploadImage';
 
@@ -58,19 +58,18 @@ const cardStyles = {
 
 function ReturnDetail() {
   const navigate = useNavigate();
+  const { notification } = useNotification();
   const { id } = useParams();
   const [loading, setLoading] = useState(true);
   const [returnData, setReturnData] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
 
   // Modal states
-  const [returnStatusModal, setReturnStatusModal] = useState(false);
   const [inspectModal, setInspectModal] = useState(false);
   const [refundModal, setRefundModal] = useState(false);
   const [cancelModal, setCancelModal] = useState(false);
   const [editInfoModal, setEditInfoModal] = useState(false);
 
-  const [returnStatusForm] = Form.useForm();
   const [inspectForm] = Form.useForm();
   const [refundForm] = Form.useForm();
   const [cancelForm] = Form.useForm();
@@ -99,25 +98,6 @@ function ReturnDetail() {
     fetchReturnDetail();
   }, [fetchReturnDetail]);
 
-  const handleUpdateReturnStatus = async (values) => {
-    setActionLoading(true);
-    try {
-      const response = await orderReturnApi.updateReturnStatus(id, values);
-      if (isSuccessResponse(response)) {
-        handleApiSuccess('Cập nhật trạng thái trả hàng thành công');
-        setReturnStatusModal(false);
-        returnStatusForm.resetFields();
-        fetchReturnDetail();
-      } else {
-        handleApiError(response, 'Cập nhật thất bại');
-      }
-    } catch (error) {
-      handleApiError(error, 'Lỗi kết nối');
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
   const handleInspect = async (values) => {
     setActionLoading(true);
     try {
@@ -126,9 +106,13 @@ function ReturnDetail() {
       if (inspectFileList.length > 0) {
         setUploadLoading(true);
         try {
-          const uploadPromises = inspectFileList.map((file) =>
-            uploadImageToCloudinary(file.originFileObj || file)
-          );
+          const uploadPromises = inspectFileList.map((file) => {
+            const fileToUpload = file.originFileObj;
+            if (!fileToUpload) {
+              throw new Error('Không tìm thấy file để upload');
+            }
+            return uploadImageToCloudinary(fileToUpload);
+          });
           const uploadResults = await Promise.all(uploadPromises);
           inspection_images = uploadResults.map((result) => result.url);
         } catch (uploadError) {
@@ -145,7 +129,7 @@ function ReturnDetail() {
         inspection_images,
       });
       if (isSuccessResponse(response)) {
-        handleApiSuccess('Kiểm tra hàng thành công');
+        notification.success({ message: 'Kiểm tra hàng thành công' });
         setInspectModal(false);
         inspectForm.resetFields();
         setInspectFileList([]);
@@ -165,7 +149,7 @@ function ReturnDetail() {
     try {
       const response = await orderReturnApi.processRefund(id, values);
       if (isSuccessResponse(response)) {
-        handleApiSuccess('Hoàn tiền thành công');
+        notification.success({ message: 'Hoàn tiền thành công' });
         setRefundModal(false);
         refundForm.resetFields();
         fetchReturnDetail();
@@ -184,7 +168,7 @@ function ReturnDetail() {
     try {
       const response = await orderReturnApi.cancelOrderReturn(id, values);
       if (isSuccessResponse(response)) {
-        handleApiSuccess('Hủy đơn thành công');
+        notification.success({ message: 'Hủy đơn thành công' });
         setCancelModal(false);
         cancelForm.resetFields();
         fetchReturnDetail();
@@ -203,7 +187,7 @@ function ReturnDetail() {
     try {
       const response = await orderReturnApi.updateOrderReturnInfo(id, values);
       if (isSuccessResponse(response)) {
-        handleApiSuccess('Cập nhật thông tin thành công');
+        notification.success({ message: 'Cập nhật thông tin thành công' });
         setEditInfoModal(false);
         editInfoForm.resetFields();
         fetchReturnDetail();
@@ -219,12 +203,8 @@ function ReturnDetail() {
 
   const openEditInfoModal = () => {
     editInfoForm.setFieldsValue({
-      pickup_address: returnData.pickup_address,
-      pickup_contact_name: returnData.pickup_contact_name,
-      pickup_contact_phone: returnData.pickup_contact_phone,
       reason: returnData.reason,
       staff_note: returnData.staff_note,
-      customer_note: returnData.customer_note,
     });
     setEditInfoModal(true);
   };
@@ -238,13 +218,11 @@ function ReturnDetail() {
   }
 
   if (!returnData) {
-    return <Alert type="error" message="Không tìm thấy đơn hoàn tiền/trả hàng" showIcon />;
+    return <Alert type="error" message="Không tìm thấy đơn hoàn trả" showIcon />;
   }
 
   const customer = returnData.order?.customer || returnData.consignment?.customer;
   const isRefundOnly = returnData.type === 'refund_only';
-  const canUpdateReturnStatus =
-    !isRefundOnly && returnData.status !== 'completed' && returnData.status !== 'cancelled';
   const canInspect =
     !isRefundOnly &&
     returnData.return_status === 'received' &&
@@ -252,7 +230,8 @@ function ReturnDetail() {
   const canRefund =
     returnData.status !== 'completed' &&
     returnData.status !== 'cancelled' &&
-    returnData.refund_status !== 'refunded';
+    returnData.refund_status !== 'refunded' &&
+    (isRefundOnly || returnData.return_status === 'inspection_done');
   const canCancel = returnData.status === 'pending' || returnData.status === 'processing';
   const canEditInfo = returnData.status !== 'completed' && returnData.status !== 'cancelled';
   const StatusTag = statusTagMapping[returnData.status];
@@ -460,78 +439,122 @@ function ReturnDetail() {
 
         {/* Return Status (for return_refund type) */}
         {!isRefundOnly && (
-          <Flex gap="var(--spacing-lg)" wrap="wrap">
-            <Card
-              title="Trạng thái trả hàng"
-              style={{
-                ...cardStyle,
-                flex: '1 1 calc(50% - var(--spacing-lg))',
-                minWidth: '400px',
-              }}
-              styles={{
-                header: {
-                  borderBottom: '2px solid rgba(24, 144, 255, 0.2)',
-                  fontWeight: 'var(--font-weight-semibold)',
-                },
-                body: { padding: 'var(--spacing-lg)' },
-              }}
-            >
-              <div className="two-column">
-                <Text strong>Trạng thái trả hàng: </Text>
-                {(() => {
-                  const Tag = statusTagMapping[returnData.return_status];
-                  return Tag ? <Tag /> : returnData.return_status;
-                })()}
-              </div>
-              <div className="two-column">
-                <Text strong>Đơn vị vận chuyển: </Text>
-                {APP_RESOURCE.shippingCarrier?.[returnData.shipping_carrier] || '-'}
-              </div>
-              <div className="two-column">
-                <Text strong>Mã vận đơn: </Text>
-                {returnData.bols && returnData.bols.length > 0 ? (
-                  <Space wrap>
-                    {returnData.bols.map((bol) => (
-                      <Text key={bol.bol_code} copyable strong style={{ color: 'var(--admin-primary)' }}>
-                        {bol.bol_code}
-                      </Text>
-                    ))}
-                  </Space>
-                ) : (
-                  '-'
-                )}
-              </div>
-              <div className="two-column">
-                <Text strong>Địa chỉ lấy hàng: </Text>
-                {returnData.pickup_address || '-'}
-              </div>
-              <div className="two-column">
-                <Text strong>Người liên hệ: </Text>
-                {returnData.pickup_contact_name || '-'}
-              </div>
-              <div className="two-column">
-                <Text strong>SĐT: </Text>
-                {returnData.pickup_contact_phone || '-'}
-              </div>
-              <div className="two-column">
-                <Text strong>Ngày nhận hàng: </Text>
-                {returnData.received_at
-                  ? dayjs(returnData.received_at).format('DD/MM/YYYY HH:mm')
-                  : '-'}
-              </div>
-              <div className="two-column">
-                <Text strong>Kho nhận: </Text>
-                {returnData.warehouse?.name || '-'}
-              </div>
-            </Card>
+          <>
+            {/* Thông tin vận chuyển */}
+            <Flex gap="var(--spacing-lg)" wrap="wrap">
+              <Card
+                title="Trạng thái trả hàng"
+                style={{
+                  ...cardStyle,
+                  flex: '1 1 calc(33% - var(--spacing-lg))',
+                  minWidth: '300px',
+                }}
+                styles={{
+                  header: {
+                    borderBottom: '2px solid rgba(24, 144, 255, 0.2)',
+                    fontWeight: 'var(--font-weight-semibold)',
+                  },
+                  body: { padding: 'var(--spacing-lg)' },
+                }}
+              >
+                <div className="two-column">
+                  <Text strong>Trạng thái: </Text>
+                  {(() => {
+                    const Tag = statusTagMapping[returnData.return_status];
+                    return Tag ? <Tag /> : returnData.return_status;
+                  })()}
+                </div>
+                <div className="two-column">
+                  <Text strong>Đơn vị vận chuyển: </Text>
+                  {APP_RESOURCE.shippingCarrier?.[returnData.shipping_carrier] || '-'}
+                </div>
+                <div className="two-column">
+                  <Text strong>Mã vận đơn: </Text>
+                  {returnData.bols && returnData.bols.length > 0 ? (
+                    <Space wrap>
+                      {returnData.bols.map((bol) => (
+                        <Text key={bol.bol_code} copyable strong style={{ color: 'var(--admin-primary)' }}>
+                          {bol.bol_code}
+                        </Text>
+                      ))}
+                    </Space>
+                  ) : (
+                    '-'
+                  )}
+                </div>
+                <div className="two-column">
+                  <Text strong>Ngày nhận hàng: </Text>
+                  {returnData.received_at
+                    ? dayjs(returnData.received_at).format('DD/MM/YYYY HH:mm')
+                    : '-'}
+                </div>
+              </Card>
 
+              {/* Card Người gửi (Pickup) */}
+              <Card
+                title="Người gửi"
+                style={{
+                  ...cardStyle,
+                  flex: '1 1 calc(33% - var(--spacing-lg))',
+                  minWidth: '300px',
+                }}
+                styles={{
+                  header: {
+                    borderBottom: '2px solid rgba(114, 46, 209, 0.2)',
+                    fontWeight: 'var(--font-weight-semibold)',
+                  },
+                  body: { padding: 'var(--spacing-lg)' },
+                }}
+              >
+                <div className="two-column">
+                  <Text strong>Tên liên hệ: </Text>
+                  {returnData.pickup_contact_name || '-'}
+                </div>
+                <div className="two-column">
+                  <Text strong>Số điện thoại: </Text>
+                  {returnData.pickup_contact_phone || '-'}
+                </div>
+                <div className="two-column">
+                  <Text strong>Địa chỉ: </Text>
+                  {returnData.pickup_address || '-'}
+                </div>
+              </Card>
+
+              {/* Card Người nhận (Kho hàng) */}
+              <Card
+                title="Người nhận (Kho)"
+                style={{
+                  ...cardStyle,
+                  flex: '1 1 calc(33% - var(--spacing-lg))',
+                  minWidth: '300px',
+                }}
+                styles={{
+                  header: {
+                    borderBottom: '2px solid rgba(82, 196, 26, 0.2)',
+                    fontWeight: 'var(--font-weight-semibold)',
+                  },
+                  body: { padding: 'var(--spacing-lg)' },
+                }}
+              >
+                <div className="two-column">
+                  <Text strong>Tên kho: </Text>
+                  {returnData.warehouse?.name || '-'}
+                </div>
+                <div className="two-column">
+                  <Text strong>Số điện thoại: </Text>
+                  {returnData.warehouse?.phone || '-'}
+                </div>
+                <div className="two-column">
+                  <Text strong>Địa chỉ: </Text>
+                  {returnData.warehouse?.address || '-'}
+                </div>
+              </Card>
+            </Flex>
+
+            {/* Kết quả kiểm tra */}
             <Card
               title="Kết quả kiểm tra"
-              style={{
-                ...cardStyle,
-                flex: '1 1 calc(50% - var(--spacing-lg))',
-                minWidth: '400px',
-              }}
+              style={cardStyle}
               styles={{
                 header: {
                   borderBottom: '2px solid rgba(250, 173, 20, 0.2)',
@@ -540,49 +563,53 @@ function ReturnDetail() {
                 body: { padding: 'var(--spacing-lg)' },
               }}
             >
-              <div className="two-column">
-                <Text strong>Trạng thái kiểm tra: </Text>
-                {(() => {
-                  const Tag = statusTagMapping[returnData.inspection_status];
-                  return Tag ? <Tag /> : returnData.inspection_status;
-                })()}
-              </div>
-              <div className="two-column">
-                <Text strong>Ngày kiểm tra: </Text>
-                {returnData.inspected_at
-                  ? dayjs(returnData.inspected_at).format('DD/MM/YYYY HH:mm')
-                  : '-'}
-              </div>
-              <div className="two-column">
-                <Text strong>Người kiểm tra: </Text>
-                {returnData.inspector?.name || '-'}
-              </div>
-              <div className="two-column">
-                <Text strong>Ghi chú kiểm tra: </Text>
-                {returnData.inspection_note || '-'}
-              </div>
-              {returnData.inspection_images && returnData.inspection_images.length > 0 && (
-                <div style={{ marginTop: 'var(--spacing-md)' }}>
-                  <Text strong style={{ display: 'block', marginBottom: 'var(--spacing-sm)' }}>
-                    Ảnh kiểm tra:
-                  </Text>
-                  <Image.PreviewGroup>
-                    <Space wrap>
-                      {returnData.inspection_images.map((url, index) => (
-                        <Image
-                          key={index}
-                          src={url}
-                          width={80}
-                          height={80}
-                          style={{ objectFit: 'cover', borderRadius: 'var(--radius-sm)' }}
-                        />
-                      ))}
-                    </Space>
-                  </Image.PreviewGroup>
+              <Flex gap="var(--spacing-xl)" wrap="wrap">
+                <div style={{ minWidth: '250px' }}>
+                  <div className="two-column">
+                    <Text strong>Trạng thái kiểm tra: </Text>
+                    {(() => {
+                      const Tag = statusTagMapping[returnData.inspection_status];
+                      return Tag ? <Tag /> : returnData.inspection_status;
+                    })()}
+                  </div>
+                  <div className="two-column">
+                    <Text strong>Ngày kiểm tra: </Text>
+                    {returnData.inspected_at
+                      ? dayjs(returnData.inspected_at).format('DD/MM/YYYY HH:mm')
+                      : '-'}
+                  </div>
+                  <div className="two-column">
+                    <Text strong>Người kiểm tra: </Text>
+                    {returnData.inspector?.name || '-'}
+                  </div>
+                  <div className="two-column">
+                    <Text strong>Ghi chú kiểm tra: </Text>
+                    {returnData.inspection_note || '-'}
+                  </div>
                 </div>
-              )}
+                {returnData.inspection_images && returnData.inspection_images.length > 0 && (
+                  <div>
+                    <Text strong style={{ display: 'block', marginBottom: 'var(--spacing-sm)' }}>
+                      Ảnh kiểm tra:
+                    </Text>
+                    <Image.PreviewGroup>
+                      <Space wrap>
+                        {returnData.inspection_images.map((url, index) => (
+                          <Image
+                            key={index}
+                            src={url}
+                            width={80}
+                            height={80}
+                            style={{ objectFit: 'cover', borderRadius: 'var(--radius-sm)' }}
+                          />
+                        ))}
+                      </Space>
+                    </Image.PreviewGroup>
+                  </div>
+                )}
+              </Flex>
             </Card>
-          </Flex>
+          </>
         )}
 
         {/* Refund Info + Actions + Timeline */}
@@ -648,18 +675,7 @@ function ReturnDetail() {
             <Space direction="vertical" style={{ width: '100%' }} size="middle">
               {canEditInfo && (
                 <Button icon={<EditOutlined />} block onClick={openEditInfoModal}>
-                  Sửa thông tin đơn
-                </Button>
-              )}
-
-              {canUpdateReturnStatus && (
-                <Button
-                  type="primary"
-                  icon={<InboxOutlined />}
-                  block
-                  onClick={() => setReturnStatusModal(true)}
-                >
-                  Cập nhật trạng thái trả hàng
+                  Cập nhật ghi chú
                 </Button>
               )}
 
@@ -706,7 +722,7 @@ function ReturnDetail() {
                 </Button>
               )}
 
-              {!canEditInfo && !canUpdateReturnStatus && !canInspect && !canRefund && !canCancel && (
+              {!canEditInfo && !canInspect && !canRefund && !canCancel && (
                 <Alert
                   message={returnData.status === 'completed' ? 'Đơn đã hoàn tất' : 'Đơn đã bị hủy'}
                   type={returnData.status === 'completed' ? 'success' : 'warning'}
@@ -747,44 +763,6 @@ function ReturnDetail() {
         </Flex>
       </Flex>
 
-      {/* Modal: Update Return Status */}
-      <Modal
-        title="Cập nhật trạng thái trả hàng"
-        open={returnStatusModal}
-        onCancel={() => setReturnStatusModal(false)}
-        footer={null}
-      >
-        <Form form={returnStatusForm} layout="vertical" onFinish={handleUpdateReturnStatus}>
-          <Form.Item
-            name="return_status"
-            label="Trạng thái mới"
-            rules={[{ required: true, message: 'Vui lòng chọn trạng thái' }]}
-          >
-            <Select
-              options={[
-                { label: 'Đang gửi trả', value: 'shipping' },
-                { label: 'Kho đã nhận', value: 'received' },
-                { label: 'Đang kiểm tra', value: 'inspecting' },
-              ]}
-            />
-          </Form.Item>
-          <Form.Item name="shipping_carrier" label="Đơn vị vận chuyển">
-            <Select options={SHIPPING_CARRIER_OPTIONS} allowClear />
-          </Form.Item>
-          <Form.Item name="pickup_address" label="Địa chỉ lấy hàng">
-            <TextArea rows={2} />
-          </Form.Item>
-          <Form.Item>
-            <Space>
-              <Button type="primary" htmlType="submit" loading={actionLoading}>
-                Cập nhật
-              </Button>
-              <Button onClick={() => setReturnStatusModal(false)}>Hủy</Button>
-            </Space>
-          </Form.Item>
-        </Form>
-      </Modal>
-
       {/* Modal: Inspect */}
       <Modal
         title="Kiểm tra hàng trả"
@@ -792,12 +770,8 @@ function ReturnDetail() {
         onCancel={() => setInspectModal(false)}
         footer={null}
         width={600}
+        className="admin-modal-confirm"
       >
-        <Alert
-          type="info"
-          message="Chỉ xác nhận kết quả kiểm tra. Số tiền hoàn sẽ được điều chỉnh ở bước hoàn tiền."
-          style={{ marginBottom: 'var(--spacing-md)' }}
-        />
         <Form form={inspectForm} layout="vertical" onFinish={handleInspect}>
           <Form.Item
             name="inspection_status"
@@ -819,10 +793,19 @@ function ReturnDetail() {
             <Upload
               listType="picture-card"
               fileList={inspectFileList}
-              onChange={({ fileList }) => setInspectFileList(fileList)}
+              onChange={({ fileList: newFileList }) => {
+                const updatedList = newFileList.map((file) => {
+                  if (!file.url && !file.preview && file.originFileObj) {
+                    file.preview = URL.createObjectURL(file.originFileObj);
+                  }
+                  return file;
+                });
+                setInspectFileList(updatedList);
+              }}
               beforeUpload={() => false}
               maxCount={5}
               multiple
+              accept="image/jpeg,image/png,image/gif,image/webp"
             >
               {inspectFileList.length >= 5 ? null : (
                 <div>
@@ -836,12 +819,16 @@ function ReturnDetail() {
             </Text>
           </Form.Item>
           <Form.Item>
-            <Space>
-              <Button type="primary" htmlType="submit" loading={actionLoading || uploadLoading}>
+            <Flex justify="end" gap="var(--spacing-sm)">
+              <Button onClick={() => setInspectModal(false)}>Hủy</Button>
+              <Button
+                type="primary"
+                htmlType="submit"
+                loading={actionLoading || uploadLoading}
+              >
                 {uploadLoading ? 'Đang upload ảnh...' : 'Xác nhận kiểm tra'}
               </Button>
-              <Button onClick={() => setInspectModal(false)}>Hủy</Button>
-            </Space>
+            </Flex>
           </Form.Item>
         </Form>
       </Modal>
@@ -853,6 +840,7 @@ function ReturnDetail() {
         onCancel={() => setRefundModal(false)}
         footer={null}
         width={500}
+        className="admin-modal-confirm"
       >
         <Alert
           type="info"
@@ -880,13 +868,14 @@ function ReturnDetail() {
           <Form.Item
             name="adjusted_refund_amount"
             label="Điều chỉnh tổng số tiền hoàn"
-            tooltip="Thay đổi tổng số tiền cần hoàn cho đơn này (nếu cần điều chỉnh)"
+            tooltip="Chỉ được giảm, không được tăng vượt quá số tiền hoàn ban đầu"
           >
             <InputNumber
               style={{ width: '100%' }}
               formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
               parser={(value) => value.replace(/\$\s?|(,*)/g, '')}
               min={returnData.refunded_amount}
+              max={returnData.refund_amount}
               placeholder={`Hiện tại: ${formatUnit.moneyVN(returnData.refund_amount)}`}
               addonAfter="VNĐ"
             />
@@ -900,7 +889,8 @@ function ReturnDetail() {
               style={{ width: '100%' }}
               formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
               parser={(value) => value.replace(/\$\s?|(,*)/g, '')}
-              min={0}
+              min={1}
+              max={returnData.refund_amount - returnData.refunded_amount}
               addonAfter="VNĐ"
             />
           </Form.Item>
@@ -908,83 +898,65 @@ function ReturnDetail() {
             <TextArea rows={2} placeholder="Ghi chú về việc hoàn tiền..." />
           </Form.Item>
           <Form.Item>
-            <Space>
+            <Flex justify="end" gap="var(--spacing-sm)">
+              <Button onClick={() => setRefundModal(false)}>Hủy</Button>
               <Button type="primary" htmlType="submit" loading={actionLoading}>
                 Xác nhận hoàn tiền
               </Button>
-              <Button onClick={() => setRefundModal(false)}>Hủy</Button>
-            </Space>
+            </Flex>
           </Form.Item>
         </Form>
       </Modal>
 
       {/* Modal: Cancel */}
       <Modal
-        title="Hủy đơn hoàn tiền/trả hàng"
+        title="Hủy đơn hoàn trả"
         open={cancelModal}
         onCancel={() => setCancelModal(false)}
         footer={null}
+        className="admin-modal-confirm"
       >
         <Alert
           type="warning"
           message="Thao tác này không thể hoàn tác"
           style={{ marginBottom: 'var(--spacing-md)' }}
         />
+        {returnData.refunded_amount > 0 && (
+          <Alert
+            type="error"
+            message={`Đơn này đã hoàn ${formatUnit.moneyVN(returnData.refunded_amount)} cho khách. Khi hủy đơn, số tiền này sẽ được trừ lại từ số dư của khách hàng.`}
+            style={{ marginBottom: 'var(--spacing-md)' }}
+          />
+        )}
         <Form form={cancelForm} layout="vertical" onFinish={handleCancel}>
           <Form.Item name="staff_note" label="Lý do hủy">
             <TextArea rows={3} placeholder="Nhập lý do hủy đơn" />
           </Form.Item>
           <Form.Item>
-            <Space>
+            <Flex justify="end" gap="var(--spacing-sm)">
+              <Button onClick={() => setCancelModal(false)}>Đóng</Button>
               <Button type="primary" danger htmlType="submit" loading={actionLoading}>
                 Xác nhận hủy
               </Button>
-              <Button onClick={() => setCancelModal(false)}>Đóng</Button>
-            </Space>
+            </Flex>
           </Form.Item>
         </Form>
       </Modal>
 
       {/* Modal: Edit Info */}
       <Modal
-        title="Sửa thông tin đơn hoàn trả"
+        title="Cập nhật ghi chú"
         open={editInfoModal}
         onCancel={() => setEditInfoModal(false)}
         footer={null}
-        width={600}
+        className="admin-modal-confirm"
       >
         <Form form={editInfoForm} layout="vertical" onFinish={handleEditInfo}>
-          {!isRefundOnly && (
-            <>
-              <Form.Item name="pickup_address" label="Địa chỉ lấy hàng">
-                <TextArea rows={2} placeholder="Nhập địa chỉ lấy hàng" />
-              </Form.Item>
-              <Flex gap="var(--spacing-md)">
-                <Form.Item
-                  name="pickup_contact_name"
-                  label="Người liên hệ"
-                  style={{ flex: 1 }}
-                >
-                  <Input placeholder="Tên người liên hệ" />
-                </Form.Item>
-                <Form.Item
-                  name="pickup_contact_phone"
-                  label="SĐT liên hệ"
-                  style={{ flex: 1 }}
-                >
-                  <Input placeholder="Số điện thoại" />
-                </Form.Item>
-              </Flex>
-            </>
-          )}
           <Form.Item name="reason" label="Lý do hoàn trả">
             <Select options={RETURN_REASON_OPTIONS} allowClear placeholder="Chọn lý do" />
           </Form.Item>
-          <Form.Item name="customer_note" label="Ghi chú cho khách hàng">
-            <TextArea rows={2} placeholder="Nhập ghi chú cho khách hàng" />
-          </Form.Item>
           <Form.Item name="staff_note" label="Ghi chú nhân viên">
-            <TextArea rows={2} placeholder="Nhập ghi chú nội bộ" />
+            <TextArea rows={3} placeholder="Nhập ghi chú nội bộ" />
           </Form.Item>
           <Form.Item>
             <Flex justify="end" gap="var(--spacing-sm)">

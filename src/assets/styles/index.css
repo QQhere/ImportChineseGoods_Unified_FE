@@ -520,20 +520,26 @@ a.gradient-link:hover {
 }
 
 /* Admin Modal Confirm Buttons */
-.admin-modal-confirm .ant-btn-primary {
+.admin-modal-confirm .ant-btn-primary,
+.ant-modal.admin-modal-confirm .ant-btn-primary,
+.admin-modal-confirm .ant-btn.ant-btn-primary {
   background: var(--admin-gradient) !important;
   border: none !important;
   box-shadow: 0 2px 8px rgba(240, 147, 251, 0.3) !important;
   color: white !important;
 }
 
-.admin-modal-confirm .ant-btn-primary:hover {
+.admin-modal-confirm .ant-btn-primary:hover,
+.ant-modal.admin-modal-confirm .ant-btn-primary:hover,
+.admin-modal-confirm .ant-btn.ant-btn-primary:hover {
   background: var(--admin-gradient-hover) !important;
   box-shadow: 0 4px 12px rgba(240, 147, 251, 0.4) !important;
   color: white !important;
 }
 
-.admin-modal-confirm .ant-btn-primary:active {
+.admin-modal-confirm .ant-btn-primary:active,
+.ant-modal.admin-modal-confirm .ant-btn-primary:active,
+.admin-modal-confirm .ant-btn.ant-btn-primary:active {
   background: var(--admin-gradient) !important;
   box-shadow: 0 1px 4px rgba(240, 147, 251, 0.3) !important;
   color: white !important;

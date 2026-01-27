@@ -20,7 +20,7 @@ const TransactionHistory = ({ data, total, loading, page, pageSize, onPageChange
     const response = await transactionApi.cancelTransaction(record.id);
     if (isSuccess(response)) {
       notification.success({
-        message: 'Hủy yêu cầu rút tiền thành công',
+        message: 'Hủy giao dịch thành công',
         description: response?.message || '',
       });
       setTransactions((prevTransactions) =>
@@ -30,7 +30,7 @@ const TransactionHistory = ({ data, total, loading, page, pageSize, onPageChange
       );
     } else {
       notification.error({
-        message: 'Hủy yêu cầu rút tiền thất bại',
+        message: 'Hủy giao dịch thất bại',
         description: response?.message || '',
       });
     }
@@ -76,7 +76,7 @@ const TransactionHistory = ({ data, total, loading, page, pageSize, onPageChange
       width: '100px',
       key: 'action',
       render: (_, record) => {
-        const visibleStatus = ['processing'];
+        const visibleStatus = ['processing', 'pending'];
         const isVisible = visibleStatus.includes(record.status);
         return (
           <div>

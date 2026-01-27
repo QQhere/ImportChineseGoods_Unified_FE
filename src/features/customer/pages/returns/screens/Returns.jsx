@@ -213,13 +213,13 @@ function Returns() {
       <Breadcrumb
         items={[
           { title: <Link to="/customer">Trang chủ</Link> },
-          { title: 'Hoàn tiền / Trả hàng' },
+          { title: 'Đơn hoàn trả' },
         ]}
         style={{ marginBottom: 'var(--spacing-base)' }}
       />
 
       <Title level={3} style={{ marginBottom: 'var(--spacing-lg)' }}>
-        Đơn hoàn tiền / Trả hàng
+        Đơn hoàn trả
       </Title>
 
       {/* Filter Card */}
@@ -301,7 +301,7 @@ function Returns() {
           locale={{
             emptyText: (
               <Empty
-                description="Chưa có đơn hoàn tiền/trả hàng nào"
+                description="Chưa có đơn hoàn trả nào"
                 image={Empty.PRESENTED_IMAGE_SIMPLE}
               />
             ),

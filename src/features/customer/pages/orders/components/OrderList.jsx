@@ -114,53 +114,41 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange }) => {
       render: (_, record) => {
         const visibleStatus = ['waiting_deposit', 'deposited'];
         const isVisible = visibleStatus.includes(record.status);
-        const isDeposited = record.status === 'waiting_deposit';
         return (
-          <Flex vertical gap="middle">
-            <Space size="middle">
-              <Button
-                color="primary"
-                variant="filled"
-                onClick={() => navigate(`/customer/orders/${record.id}`)}
-              >
-                Xem
-              </Button>
+          <Space size="middle">
+            <Button
+              color="primary"
+              variant="filled"
+              onClick={() => navigate(`/customer/orders/${record.id}`)}
+            >
+              Xem
+            </Button>
 
-              {isVisible && (
-                <Button
-                  color="danger"
-                  variant="filled"
-                  onClick={() => {
-                    Modal.confirm({
-                      title: `Xác nhân hủy đơn hàng ${record.id}`,
-                      content:
-                        'Thao tác này không thể hoàng tác. Bạn có chắc chắn muốn hủy đơn hàng này?',
-                      okText: 'Xác nhận',
-                      cancelText: 'Đóng',
-                      footer: (_, { OkBtn, CancelBtn }) => (
-                        <>
-                          <CancelBtn />
-                          <OkBtn />
-                        </>
-                      ),
-                      onOk: () => handleCancel(record),
-                    });
-                  }}
-                >
-                  Hủy
-                </Button>
-              )}
-            </Space>
-            {isDeposited && (
+            {isVisible && (
               <Button
-                color="primary"
-                variant="solid"
-                onClick={() => navigate(`/customer/orders/${record.id}/deposit`)}
+                color="danger"
+                variant="filled"
+                onClick={() => {
+                  Modal.confirm({
+                    title: `Xác nhân hủy đơn hàng ${record.id}`,
+                    content:
+                      'Thao tác này không thể hoàng tác. Bạn có chắc chắn muốn hủy đơn hàng này?',
+                    okText: 'Xác nhận',
+                    cancelText: 'Đóng',
+                    footer: (_, { OkBtn, CancelBtn }) => (
+                      <>
+                        <CancelBtn />
+                        <OkBtn />
+                      </>
+                    ),
+                    onOk: () => handleCancel(record),
+                  });
+                }}
               >
-                Đặt cọc
+                Hủy
               </Button>
             )}
-          </Flex>
+          </Space>
         );
       },
     },

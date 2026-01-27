@@ -26,15 +26,17 @@ import {
 import { SaveOutlined, SearchOutlined } from '@ant-design/icons';
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { handleApiError, handleApiSuccess, isSuccessResponse } from '@shared/utils/errorHandler';
+import { handleApiError, isSuccessResponse } from '@shared/utils/errorHandler';
 import { getData } from '@shared/utils/responseHelper';
 import { formatUnit } from '@shared/utils/formatUnit';
+import { useNotification } from '@shared/hooks/useNotification';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 
 function CreateReturn() {
   const navigate = useNavigate();
+  const { notification } = useNotification();
   const [searchParams] = useSearchParams();
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
@@ -207,7 +209,9 @@ function CreateReturn() {
       const response = await orderReturnApi.createOrderReturn(payload);
 
       if (isSuccessResponse(response)) {
-        handleApiSuccess('Tạo đơn hoàn tiền/trả hàng thành công');
+        notification.success({
+          message: 'Tạo đơn hoàn trả thành công',
+        });
         const data = getData(response);
         navigate(`/admin/returns/${data.orderReturn?.id || ''}`);
       } else {
@@ -252,7 +256,7 @@ function CreateReturn() {
       dataIndex: 'amount_paid',
       key: 'amount_paid',
       width: 120,
-      render: (value) => formatUnit.moneyVN(value),
+      render: (value) => formatUnit.moneyVN(value || 0),
     },
     {
       title: 'Thao tác',
@@ -302,7 +306,7 @@ function CreateReturn() {
             {formatUnit.moneyVN(entityData.total_amount)}
           </Descriptions.Item>
           <Descriptions.Item label="Đã thanh toán">
-            {formatUnit.moneyVN(entityData.amount_paid)}
+            {formatUnit.moneyVN(entityData.amount_paid || 0)}
           </Descriptions.Item>
           {isOrder && (
             <>
@@ -446,12 +450,23 @@ function CreateReturn() {
               label="Loại xử lý"
               name="type"
               rules={[{ required: true, message: 'Vui lòng chọn loại xử lý' }]}
+              extra={
+                entityType === 'order' && entityData?.status !== 'exported' ? (
+                  <Text type="warning">
+                    Chỉ có thể chọn "Trả hàng + Hoàn tiền" khi đơn hàng đã xuất kho
+                  </Text>
+                ) : null
+              }
             >
               <Select
                 options={
                   entityType === 'consignment'
                     ? [{ label: 'Chỉ hoàn tiền', value: 'refund_only' }]
-                    : RETURN_TYPE_OPTIONS
+                    : RETURN_TYPE_OPTIONS.map((opt) => ({
+                        ...opt,
+                        disabled:
+                          opt.value === 'return_refund' && entityData?.status !== 'exported',
+                      }))
                 }
                 disabled={entityType === 'consignment'}
                 onChange={(value) => setReturnType(value)}

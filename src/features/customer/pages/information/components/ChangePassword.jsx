@@ -38,7 +38,7 @@ function ChangePassword() {
     >
       <Alert
         message="Bảo mật tài khoản"
-        description="Để đảm bảo an toàn, vui lòng sử dụng mật khẩu mạnh bao gồm chữ hoa, chữ thường, số và ký tự đặc biệt."
+        description="Để đảm bảo an toàn, vui lòng sử dụng mật khẩu mạnh có ít nhất 8 ký tự, bao gồm cả chữ và số."
         type="info"
         showIcon
         style={{
@@ -74,7 +74,11 @@ function ChangePassword() {
           name="newPassword"
           rules={[
             { required: true, message: 'Vui lòng nhập mật khẩu mới!' },
-            { min: 6, max: 20, message: 'Mật khẩu phải có từ 6-20 ký tự!' },
+            { min: 8, message: 'Mật khẩu phải có ít nhất 8 ký tự!' },
+            {
+              pattern: /^(?=.*[a-zA-Z])(?=.*[0-9])/,
+              message: 'Mật khẩu phải chứa cả chữ và số!',
+            },
           ]}
           style={{ marginBottom: 'var(--spacing-base)' }}
         >

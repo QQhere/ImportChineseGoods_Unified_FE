@@ -51,7 +51,11 @@ function ChangePassword() {
           name="newPassword"
           rules={[
             { required: true, message: 'Vui lòng nhập mật khẩu mới!' },
-            { min: 6, max: 20, message: 'Mật khẩu phải có từ 6-20 ký tự!' },
+            { min: 8, message: 'Mật khẩu phải có ít nhất 8 ký tự!' },
+            {
+              pattern: /^(?=.*[a-zA-Z])(?=.*[0-9])/,
+              message: 'Mật khẩu phải chứa cả chữ và số!',
+            },
           ]}
           style={{ marginBottom: 'var(--spacing-md)' }}
         >

@@ -7,7 +7,6 @@ import {
   Space,
   Typography,
   Spin,
-  message,
   Descriptions,
   Alert,
 } from 'antd';
@@ -16,11 +15,13 @@ import { Link } from 'react-router-dom';
 import { permissionApi } from '@admin/api/permissionApi';
 import { isSuccess, getData, getMessage } from '@shared/utils/responseHelper';
 import { ROLE_LABELS } from '@shared/constants/permissions';
+import { useNotification } from '@shared/hooks/useNotification';
 import PermissionMatrix from '../components/PermissionMatrix';
 
 const { Title, Text } = Typography;
 
 function RolePermissions() {
+  const { notification } = useNotification();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [rolePermissions, setRolePermissions] = useState([]);
@@ -42,11 +43,17 @@ function RolePermissions() {
         });
         setHasChanges(changes);
       } else {
-        message.error(getMessage(res) || 'Lỗi khi tải dữ liệu');
+        notification.error({
+          message: 'Lỗi',
+          description: getMessage(res) || 'Lỗi khi tải dữ liệu',
+        });
       }
     } catch (error) {
       console.error('Error fetching role permissions:', error);
-      message.error('Lỗi kết nối');
+      notification.error({
+        message: 'Lỗi',
+        description: 'Lỗi kết nối',
+      });
     } finally {
       setLoading(false);
     }
@@ -73,14 +80,23 @@ function RolePermissions() {
     try {
       const res = await permissionApi.updateRolePermissions(role, roleData.permissions);
       if (isSuccess(res)) {
-        message.success(`Đã lưu quyền cho vai trò "${ROLE_LABELS[role]}"`);
+        notification.success({
+          message: 'Thành công',
+          description: `Đã lưu quyền cho vai trò "${ROLE_LABELS[role]}"`,
+        });
         setHasChanges((prev) => ({ ...prev, [role]: false }));
       } else {
-        message.error(getMessage(res) || 'Lỗi khi lưu');
+        notification.error({
+          message: 'Lỗi',
+          description: getMessage(res) || 'Lỗi khi lưu',
+        });
       }
     } catch (error) {
       console.error('Error saving permissions:', error);
-      message.error('Lỗi kết nối');
+      notification.error({
+        message: 'Lỗi',
+        description: 'Lỗi kết nối',
+      });
     } finally {
       setSaving(false);
     }
@@ -92,14 +108,23 @@ function RolePermissions() {
     try {
       const res = await permissionApi.seedPermissions();
       if (isSuccess(res)) {
-        message.success('Đã khởi tạo quyền mặc định');
+        notification.success({
+          message: 'Thành công',
+          description: 'Đã khởi tạo quyền mặc định',
+        });
         fetchRolePermissions();
       } else {
-        message.error(getMessage(res) || 'Lỗi khi khởi tạo');
+        notification.error({
+          message: 'Lỗi',
+          description: getMessage(res) || 'Lỗi khi khởi tạo',
+        });
       }
     } catch (error) {
       console.error('Error seeding permissions:', error);
-      message.error('Lỗi kết nối');
+      notification.error({
+        message: 'Lỗi',
+        description: 'Lỗi kết nối',
+      });
     } finally {
       setSaving(false);
     }

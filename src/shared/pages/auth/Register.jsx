@@ -189,7 +189,7 @@ const Register = () => {
             >
               <Input.Password
                 prefix={<LockOutlined style={{ color: 'var(--color-text-tertiary)' }} />}
-                placeholder="Nhập mật khẩu (6-20 ký tự)"
+                placeholder="Nhập mật khẩu (tối thiểu 8 ký tự, có chữ và số)"
                 autoComplete="new-password"
                 style={{ borderRadius: 'var(--radius-md)' }}
               />

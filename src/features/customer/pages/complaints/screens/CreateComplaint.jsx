@@ -226,6 +226,7 @@ const CreateComplaint = () => {
               >
                 <Upload
                   listType="picture-card"
+                  fileList={fileList}
                   beforeUpload={(file) => {
                     setFileList([file]);
                     return false;

@@ -57,6 +57,7 @@ export const AuthWrapper = (props) => {
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
+      localStorage.removeItem('userType');
       setAuth({
         isAuthenticated: false,
         userType: null,
@@ -118,55 +119,119 @@ export const AuthWrapper = (props) => {
         return;
       }
 
+      // Xác định loại user dựa trên localStorage hoặc route
+      const storedUserType = localStorage.getItem('userType');
+      const isAdminRoute = pathname.startsWith('/admin/');
+      const expectedUserType = storedUserType || (isAdminRoute ? 'employee' : 'customer');
+
       try {
-        const customerRes = await customerApi.getCustomerInfo();
-        if (isSuccess(customerRes)) {
-          const userData = getData(customerRes);
-          setAuth({
-            isAuthenticated: true,
-            userType: 'customer',
-            user: {
-              id: userData?.customer?.id,
-              name: userData?.customer?.name,
-              email: userData?.customer?.email,
-              avatar: userData?.customer?.avatar,
-            },
-          });
-          setAppLoading(false);
-          return;
-        }
+        // Gọi API phù hợp với loại user
+        if (expectedUserType === 'employee') {
+          const employeeRes = await employeeApi.getEmployee('me');
+          if (isSuccess(employeeRes)) {
+            const userData = getData(employeeRes);
 
-        const employeeRes = await employeeApi.getEmployee('me');
-        if (isSuccess(employeeRes)) {
-          const userData = getData(employeeRes);
-
-          let permissions = {};
-          try {
-            const permRes = await permissionApi.getMyPermissions();
-            if (isSuccess(permRes)) {
-              const permData = getData(permRes);
-              permissions = permData?.permissions || {};
+            let permissions = {};
+            try {
+              const permRes = await permissionApi.getMyPermissions();
+              if (isSuccess(permRes)) {
+                const permData = getData(permRes);
+                permissions = permData?.permissions || {};
+              }
+            } catch (permError) {
+              console.error('Error loading permissions:', permError);
             }
-          } catch (permError) {
-            console.error('Error loading permissions:', permError);
-          }
 
-          setAuth({
-            isAuthenticated: true,
-            userType: 'employee',
-            user: {
-              id: userData?.employee?.id,
-              name: userData?.employee?.name,
-              username: userData?.employee?.username,
-              avatar: userData?.employee?.avatar,
-              role: userData?.employee?.role,
-            },
-            permissions,
-          });
-          setAppLoading(false);
-          return;
+            localStorage.setItem('userType', 'employee');
+            setAuth({
+              isAuthenticated: true,
+              userType: 'employee',
+              user: {
+                id: userData?.employee?.id,
+                name: userData?.employee?.name,
+                username: userData?.employee?.username,
+                avatar: userData?.employee?.avatar,
+                role: userData?.employee?.role,
+              },
+              permissions,
+            });
+            setAppLoading(false);
+            return;
+          }
+        } else {
+          const customerRes = await customerApi.getCustomerInfo();
+          if (isSuccess(customerRes)) {
+            const userData = getData(customerRes);
+            localStorage.setItem('userType', 'customer');
+            setAuth({
+              isAuthenticated: true,
+              userType: 'customer',
+              user: {
+                id: userData?.customer?.id,
+                name: userData?.customer?.name,
+                email: userData?.customer?.email,
+                avatar: userData?.customer?.avatar,
+              },
+            });
+            setAppLoading(false);
+            return;
+          }
         }
 
+        // Nếu API đầu tiên thất bại, thử API còn lại (fallback)
+        if (expectedUserType === 'employee') {
+          const customerRes = await customerApi.getCustomerInfo();
+          if (isSuccess(customerRes)) {
+            const userData = getData(customerRes);
+            localStorage.setItem('userType', 'customer');
+            setAuth({
+              isAuthenticated: true,
+              userType: 'customer',
+              user: {
+                id: userData?.customer?.id,
+                name: userData?.customer?.name,
+                email: userData?.customer?.email,
+                avatar: userData?.customer?.avatar,
+              },
+            });
+            setAppLoading(false);
+            return;
+          }
+        } else {
+          const employeeRes = await employeeApi.getEmployee('me');
+          if (isSuccess(employeeRes)) {
+            const userData = getData(employeeRes);
+
+            let permissions = {};
+            try {
+              const permRes = await permissionApi.getMyPermissions();
+              if (isSuccess(permRes)) {
+                const permData = getData(permRes);
+                permissions = permData?.permissions || {};
+              }
+            } catch (permError) {
+              console.error('Error loading permissions:', permError);
+            }
+
+            localStorage.setItem('userType', 'employee');
+            setAuth({
+              isAuthenticated: true,
+              userType: 'employee',
+              user: {
+                id: userData?.employee?.id,
+                name: userData?.employee?.name,
+                username: userData?.employee?.username,
+                avatar: userData?.employee?.avatar,
+                role: userData?.employee?.role,
+              },
+              permissions,
+            });
+            setAppLoading(false);
+            return;
+          }
+        }
+
+        localStorage.removeItem('userType');
         setAuth({
           isAuthenticated: false,
           userType: null,
@@ -183,6 +248,7 @@ export const AuthWrapper = (props) => {
         setAppLoading(false);
       } catch (error) {
         console.error('Auth verification error:', error);
+        localStorage.removeItem('userType');
         setAuth({
           isAuthenticated: false,
           userType: null,

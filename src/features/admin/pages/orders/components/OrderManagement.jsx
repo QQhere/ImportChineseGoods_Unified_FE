@@ -164,8 +164,9 @@ export default function OrderManagement({ data, locked, canEdit = true }) {
       if (res.status !== 200) {
         notification.error({
           message: 'Lỗi khi gán mã hợp đồng',
-          description: res?.RM || 'Vui lòng thử lại.',
+          description: res?.message || 'Vui lòng thử lại.',
         });
+        setLoading(false);
         return;
       }
     }
@@ -175,8 +176,9 @@ export default function OrderManagement({ data, locked, canEdit = true }) {
       if (res.status !== 200) {
         notification.error({
           message: 'Lỗi khi gán mã vận đơn',
-          description: res?.RM || 'Vui lòng thử lại.',
+          description: res?.message || 'Vui lòng thử lại.',
         });
+        setLoading(false);
         return;
       }
     }
@@ -196,8 +198,9 @@ export default function OrderManagement({ data, locked, canEdit = true }) {
     if (res.status !== 200) {
       notification.error({
         message: 'Lỗi khi cập nhật đơn hàng',
-        description: res?.RM || 'Vui lòng thử lại.',
+        description: res?.message || 'Vui lòng thử lại.',
       });
+      setLoading(false);
       return;
     }
 

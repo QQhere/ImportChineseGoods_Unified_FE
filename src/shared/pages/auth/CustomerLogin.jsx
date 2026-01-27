@@ -27,6 +27,7 @@ const CustomerLogin = () => {
   useEffect(() => {
     const error = searchParams.get('error');
     const sessionExpired = searchParams.get('session_expired');
+    const securityLogout = searchParams.get('security_logout');
     const message = searchParams.get('message');
 
     if (error === 'oauth_failed') {
@@ -36,7 +37,13 @@ const CustomerLogin = () => {
       });
     }
 
-    if (sessionExpired === 'true') {
+    if (securityLogout === 'true') {
+      notification.error({
+        message: 'Cảnh báo bảo mật',
+        description: 'Phát hiện hoạt động đáng ngờ. Tất cả phiên đăng nhập đã bị đăng xuất để bảo vệ tài khoản của bạn.',
+        duration: 8,
+      });
+    } else if (sessionExpired === 'true') {
       notification.warning({
         message: 'Phiên đăng nhập hết hạn',
         description: 'Vui lòng đăng nhập lại để tiếp tục.',
@@ -59,6 +66,7 @@ const CustomerLogin = () => {
           description: getMessage(res) || 'Chào mừng bạn quay trở lại!',
         });
 
+        localStorage.setItem('userType', 'customer');
         setAuth({
           isAuthenticated: true,
           userType: 'customer',
@@ -177,7 +185,6 @@ const CustomerLogin = () => {
             <Form.Item
               label="Mật khẩu"
               name="password"
-              rules={passwordRules({ requirePattern: false })}
               style={{ marginBottom: 'var(--spacing-base)' }}
             >
               <Input.Password

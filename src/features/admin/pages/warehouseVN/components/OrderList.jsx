@@ -20,33 +20,35 @@ function OrderList({ data, setSelectedRowKeys, setSelectedRows }) {
       title: 'STT',
       dataIndex: 'key',
       rowScope: 'row',
-      width: '4%',
+      width: 50,
+      fixed: 'left',
     },
     {
       title: 'Mã đơn hàng',
       dataIndex: 'id',
-      width: '10%',
+      width: 110,
     },
     {
       title: 'Mã vận đơn',
-      render: (_, record) => record.bol.bol_code,
-      width: '10%',
+      render: (_, record) => record.bol?.bol_code || '-',
+      width: 120,
     },
     {
       title: 'Thông tin tài chính',
+      width: 220,
       render: (_, record) => {
         const amountPaid =
           record.amountPaid === null
             ? formatUnit.moneyVN(0)
             : formatUnit.moneyVN(record.amount_paid);
         return (
-          <Flex justify="space-between">
+          <Flex justify="space-between" gap={8}>
             <Flex vertical>
-              <p>Tổng đơn:</p>
-              <Text type="success">Đã thanh toán:</Text>
+              <Text>Tổng đơn:</Text>
+              <Text type="success">Đã TT:</Text>
               <Text type="danger">Còn nợ:</Text>
             </Flex>
-            <Flex vertical justify="flex-end" style={{ textAlign: 'end' }}>
+            <Flex vertical style={{ textAlign: 'end' }}>
               <Text>{formatUnit.moneyVN(record.total_amount)}</Text>
               <Text type="success">{amountPaid}</Text>
               <Text type="danger">{formatUnit.moneyVN(record.outstanding_amount)}</Text>
@@ -56,15 +58,15 @@ function OrderList({ data, setSelectedRowKeys, setSelectedRows }) {
       },
     },
     {
-      title: 'Cân nặng (kg)',
+      title: 'Cân nặng',
       dataIndex: 'weight',
       render: (weight) => formatUnit.weight(weight),
-      width: '10%',
+      width: 90,
     },
     {
       title: 'Trạng thái',
       dataIndex: 'status',
-      width: '10%',
+      width: 150,
       render: (_, record) => {
         const StatusTag = statusTagMapping[record.status];
         return (
@@ -82,7 +84,9 @@ function OrderList({ data, setSelectedRowKeys, setSelectedRows }) {
             ) : (
               <Tag color="default">Không xác định</Tag>
             )}
-            <Text>{formatDate(record.update_at)}</Text>
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              {formatDate(record.update_at)}
+            </Text>
           </Flex>
         );
       },
@@ -101,6 +105,8 @@ function OrderList({ data, setSelectedRowKeys, setSelectedRows }) {
       columns={columns}
       pagination={false}
       bordered
+      scroll={{ x: 740 }}
+      size="small"
     />
   );
 }

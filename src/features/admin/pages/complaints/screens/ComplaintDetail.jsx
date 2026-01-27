@@ -1,5 +1,6 @@
 import { complaintApi } from '@admin/api/complaintApi';
 import { orderReturnApi } from '@admin/api/orderReturnApi';
+import { warehouseApi } from '@shared/api/warehouseApi';
 import statusTagMapping from '@shared/components/ui/Tag';
 import { APP_RESOURCE } from '@shared/constants/AppResource';
 import formatDate from '@shared/utils/formatDate';
@@ -22,6 +23,7 @@ import {
   Radio,
   Table,
   Empty,
+  Select,
 } from 'antd';
 import {
   CheckCircleOutlined,
@@ -33,8 +35,10 @@ import {
 } from '@ant-design/icons';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { handleApiError, handleApiSuccess, isSuccessResponse } from '@shared/utils/errorHandler';
-import { getData } from '@shared/utils/responseHelper';
+import { handleApiError } from '@shared/utils/errorHandler';
+import { getData, isSuccess } from '@shared/utils/responseHelper';
+import { formatUnit } from '@shared/utils/formatUnit';
+import { useNotification } from '@shared/hooks/useNotification';
 
 const { Title, Text } = Typography;
 
@@ -56,6 +60,7 @@ const cardStyles = {
 
 function ComplaintDetail() {
   const navigate = useNavigate();
+  const { notification } = useNotification();
   const { id } = useParams();
   const [loading, setLoading] = useState(true);
   const [complaint, setComplaint] = useState(null);
@@ -68,12 +73,16 @@ function ComplaintDetail() {
   const [returnForm] = Form.useForm();
   const [completeForm] = Form.useForm();
   const [cancelForm] = Form.useForm();
+  const [refundableInfo, setRefundableInfo] = useState(null);
+  const [refundableLoading, setRefundableLoading] = useState(false);
+  const [warehouses, setWarehouses] = useState([]);
+  const [returnType, setReturnType] = useState('refund_only');
 
   const fetchComplaintDetail = useCallback(async () => {
     setLoading(true);
     try {
       const response = await complaintApi.getComplaintById(id);
-      if (isSuccessResponse(response)) {
+      if (isSuccess(response)) {
         setComplaint(getData(response)?.complaint);
       } else {
         handleApiError(response, 'Không tìm thấy khiếu nại');
@@ -90,12 +99,28 @@ function ComplaintDetail() {
     fetchComplaintDetail();
   }, [fetchComplaintDetail]);
 
+  // Load warehouses for return_refund type
+  useEffect(() => {
+    const loadWarehouses = async () => {
+      try {
+        const response = await warehouseApi.getDestinationWarehouses();
+        if (isSuccess(response)) {
+          const data = getData(response);
+          setWarehouses(data.warehouses || []);
+        }
+      } catch (error) {
+        console.error('Error loading warehouses:', error);
+      }
+    };
+    loadWarehouses();
+  }, []);
+
   const handleConfirmProcess = async () => {
     setActionLoading(true);
     try {
       const response = await complaintApi.confirmProcess(id);
-      if (isSuccessResponse(response)) {
-        handleApiSuccess('Tiếp nhận xử lý khiếu nại thành công');
+      if (isSuccess(response)) {
+        notification.success({ message: 'Tiếp nhận xử lý khiếu nại thành công' });
         fetchComplaintDetail();
       } else {
         handleApiError(response, 'Tiếp nhận thất bại');
@@ -111,8 +136,8 @@ function ComplaintDetail() {
     setActionLoading(true);
     try {
       const response = await complaintApi.completeComplaint(id, values);
-      if (isSuccessResponse(response)) {
-        handleApiSuccess('Hoàn thành khiếu nại thành công');
+      if (isSuccess(response)) {
+        notification.success({ message: 'Hoàn thành khiếu nại thành công' });
         setCompleteModal(false);
         completeForm.resetFields();
         fetchComplaintDetail();
@@ -133,8 +158,8 @@ function ComplaintDetail() {
         status: 'cancelled',
         note: values.note,
       });
-      if (isSuccessResponse(response)) {
-        handleApiSuccess('Hủy khiếu nại thành công');
+      if (isSuccess(response)) {
+        notification.success({ message: 'Hủy khiếu nại thành công' });
         setCancelModal(false);
         cancelForm.resetFields();
         fetchComplaintDetail();
@@ -167,10 +192,12 @@ function ComplaintDetail() {
 
       const response = await orderReturnApi.createOrderReturn(data);
 
-      if (isSuccessResponse(response)) {
-        handleApiSuccess('Tạo đơn hoàn tiền/trả hàng thành công');
+      if (isSuccess(response)) {
+        notification.success({ message: 'Tạo đơn hoàn trả thành công' });
         setCreateReturnModal(false);
         returnForm.resetFields();
+        setRefundableInfo(null);
+        setReturnType('refund_only');
 
         if (complaint.status === 'pending') {
           await complaintApi.confirmProcess(complaint.id);
@@ -183,7 +210,7 @@ function ComplaintDetail() {
           fetchComplaintDetail();
         }
       } else {
-        handleApiError(response, 'Tạo đơn hoàn tiền/trả hàng thất bại');
+        handleApiError(response, 'Tạo đơn hoàn trả thất bại');
       }
     } catch (error) {
       handleApiError(error, 'Lỗi kết nối');
@@ -207,7 +234,9 @@ function ComplaintDetail() {
   const isPending = complaint.status === 'pending';
   const isProcessing = complaint.status === 'processing';
   const canProcess = isPending || isProcessing;
-  const canCreateReturn = isPending || isProcessing;
+  // Chỉ cho phép tạo đơn hoàn tiền/hủy sau khi đã xác nhận xử lý (status = processing)
+  const canCreateReturn = isProcessing;
+  const canCancel = isProcessing;
   const StatusTag = statusTagMapping[complaint.status];
 
   return (
@@ -375,21 +404,41 @@ function ComplaintDetail() {
                   type="default"
                   icon={<RollbackOutlined />}
                   block
-                  style={{ color: '#1890ff', borderColor: '#1890ff' }}
-                  onClick={() => {
+                  style={{ color: 'var(--admin-primary)', borderColor: 'var(--admin-primary)' }}
+                  onClick={async () => {
                     returnForm.resetFields();
                     returnForm.setFieldsValue({
                       type: 'refund_only',
                       reason: complaint.description,
                     });
                     setCreateReturnModal(true);
+
+                    // Fetch refundable amount
+                    setRefundableLoading(true);
+                    try {
+                      const entityType = complaint.order_id ? 'order' : 'consignment';
+                      const entityId = complaint.order_id || complaint.consignment_id;
+                      const response = await orderReturnApi.getRefundableAmount(entityType, entityId);
+                      if (isSuccess(response)) {
+                        const data = getData(response);
+                        setRefundableInfo(data);
+                        // Auto-fill với số tiền có thể hoàn
+                        returnForm.setFieldsValue({
+                          refund_amount: data.available_refund || 0,
+                        });
+                      }
+                    } catch (error) {
+                      console.error('Error fetching refundable amount:', error);
+                    } finally {
+                      setRefundableLoading(false);
+                    }
                   }}
                 >
-                  Tạo đơn hoàn tiền/trả hàng
+                  Tạo đơn hoàn trả
                 </Button>
               )}
 
-              {canProcess && (
+              {canCancel && (
                 <Button
                   danger
                   icon={<CloseCircleOutlined />}
@@ -421,6 +470,7 @@ function ComplaintDetail() {
         open={completeModal}
         onCancel={() => setCompleteModal(false)}
         footer={null}
+        className="admin-modal-confirm"
       >
         <Form form={completeForm} layout="vertical" onFinish={handleComplete}>
           <Form.Item name="note" label="Ghi chú kết quả xử lý">
@@ -442,6 +492,7 @@ function ComplaintDetail() {
         open={cancelModal}
         onCancel={() => setCancelModal(false)}
         footer={null}
+        className="admin-modal-confirm"
       >
         <Alert
           type="warning"
@@ -466,14 +517,19 @@ function ComplaintDetail() {
       <Modal
         title={
           <Space>
-            <RollbackOutlined style={{ color: '#52c41a' }} />
-            <span>Tạo đơn hoàn tiền / Trả hàng</span>
+            <RollbackOutlined style={{ color: 'var(--admin-primary)' }} />
+            <span>Tạo đơn hoàn trả</span>
           </Space>
         }
         open={createReturnModal}
-        onCancel={() => setCreateReturnModal(false)}
+        onCancel={() => {
+          setCreateReturnModal(false);
+          setRefundableInfo(null);
+          setReturnType('refund_only');
+        }}
         footer={null}
         width={600}
+        className="admin-modal-confirm"
       >
         <div style={{ marginBottom: 16 }}>
           <Card size="small" style={{ backgroundColor: '#fafafa' }}>
@@ -509,7 +565,7 @@ function ComplaintDetail() {
             label="Loại xử lý"
             rules={[{ required: true, message: 'Vui lòng chọn loại xử lý' }]}
           >
-            <Radio.Group>
+            <Radio.Group onChange={(e) => setReturnType(e.target.value)}>
               <Space direction="vertical">
                 <Radio value="refund_only">
                   <Space>
@@ -519,7 +575,7 @@ function ComplaintDetail() {
                 </Radio>
                 <Radio value="return_refund">
                   <Space>
-                    <RollbackOutlined style={{ color: '#1890ff' }} />
+                    <RollbackOutlined style={{ color: 'var(--admin-primary)' }} />
                     <span>Trả hàng + Hoàn tiền</span>
                   </Space>
                 </Radio>
@@ -527,21 +583,86 @@ function ComplaintDetail() {
             </Radio.Group>
           </Form.Item>
 
+          {returnType === 'return_refund' && (
+            <Form.Item
+              label="Kho nhận hàng trả về"
+              name="warehouse_id"
+              rules={[{ required: true, message: 'Vui lòng chọn kho nhận hàng' }]}
+              extra="Thông tin liên hệ của kho sẽ được gán làm địa chỉ nhận hàng trả về"
+            >
+              <Select
+                placeholder="Chọn kho nhận hàng trả về"
+                options={warehouses.map((w) => ({
+                  label: `${w.name} - ${w.address || 'Chưa có địa chỉ'}`,
+                  value: w.id,
+                }))}
+                showSearch
+                optionFilterProp="label"
+              />
+            </Form.Item>
+          )}
+
+          {refundableInfo && (
+            <Alert
+              type={refundableInfo.available_refund > 0 ? 'info' : 'warning'}
+              message={
+                <div>
+                  <div>
+                    Đã thanh toán:{' '}
+                    <Text strong>{formatUnit.moneyVN(refundableInfo.amount_paid)}</Text>
+                  </div>
+                  <div>
+                    Đã yêu cầu hoàn (các đơn trước):{' '}
+                    <Text strong>{formatUnit.moneyVN(refundableInfo.total_requested_refund)}</Text>
+                  </div>
+                  <div>
+                    Còn có thể hoàn:{' '}
+                    <Text strong type={refundableInfo.available_refund > 0 ? 'success' : 'danger'}>
+                      {formatUnit.moneyVN(refundableInfo.available_refund)}
+                    </Text>
+                  </div>
+                </div>
+              }
+              style={{ marginBottom: 'var(--spacing-md)' }}
+            />
+          )}
+
           <Form.Item
             name="refund_amount"
-            label="Số tiền hoàn (VNĐ)"
+            label={
+              <span>
+                Số tiền hoàn (VNĐ)
+                {refundableInfo && (
+                  <Text type="secondary" style={{ marginLeft: 8 }}>
+                    (Tối đa: {formatUnit.moneyVN(refundableInfo.available_refund)})
+                  </Text>
+                )}
+              </span>
+            }
             rules={[
               { required: true, message: 'Vui lòng nhập số tiền hoàn' },
               { type: 'number', min: 1000, message: 'Số tiền tối thiểu là 1,000đ' },
+              {
+                validator: (_, value) => {
+                  if (refundableInfo && value > refundableInfo.available_refund) {
+                    return Promise.reject(
+                      `Số tiền hoàn không thể lớn hơn số tiền có thể hoàn (${formatUnit.moneyVN(refundableInfo.available_refund)})`
+                    );
+                  }
+                  return Promise.resolve();
+                },
+              },
             ]}
           >
             <InputNumber
               style={{ width: '100%' }}
-              min={1000}
+              min={0}
+              max={refundableInfo?.available_refund}
               step={1000}
               formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
               parser={(value) => value.replace(/\$\s?|(,*)/g, '')}
               placeholder="Nhập số tiền hoàn"
+              addonAfter="VNĐ"
             />
           </Form.Item>
 
@@ -553,12 +674,14 @@ function ComplaintDetail() {
             <Input.TextArea rows={2} placeholder="Ghi chú dành cho nhân viên" />
           </Form.Item>
 
-          <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
-            <Button onClick={() => setCreateReturnModal(false)}>Hủy</Button>
-            <Button type="primary" htmlType="submit" loading={actionLoading}>
-              Tạo đơn
-            </Button>
-          </Space>
+          <Form.Item style={{ marginBottom: 0, marginTop: 'var(--spacing-md)' }}>
+            <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
+              <Button onClick={() => setCreateReturnModal(false)}>Hủy</Button>
+              <Button type="primary" htmlType="submit" loading={actionLoading}>
+                Tạo đơn
+              </Button>
+            </Space>
+          </Form.Item>
         </Form>
       </Modal>
     </div>

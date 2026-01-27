@@ -16,7 +16,7 @@ import {
   Modal,
   DatePicker,
 } from 'antd';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
@@ -29,6 +29,7 @@ function DeliveryDetail() {
   const { delivery_id } = useParams();
   const navigation = useNavigate();
   const { notification } = useNotification();
+  const printRef = useRef(null);
   const [delivery, setDelivery] = useState({});
   const [loading, setLoading] = useState(true);
   const [orders, setOrders] = useState([]);
@@ -147,7 +148,7 @@ function DeliveryDetail() {
   };
 
   const handlePrint = useReactToPrint({
-    content: () => document.querySelector('.print-section'),
+    contentRef: printRef,
   });
 
   return (
@@ -218,11 +219,13 @@ function DeliveryDetail() {
           </div>
         </Flex>
       </Modal>
-      <div className='className="print-section"'>
+      <div ref={printRef} className="print-section">
         <Card loading={loading} gap="20px" className="detailBox" style={{ textAlign: 'center' }}>
           <Flex vertical gap="0">
             <Title level={4}>Phiếu xuất kho Việt Nam</Title>
-            <Text type="secondary">(Mã phiếu: {delivery.id})</Text>
+            <Text type="secondary">
+              Mã phiếu: {delivery.id} - Cập nhật: {formatDate(delivery.update_at)}
+            </Text>
           </Flex>
 
           <Divider />

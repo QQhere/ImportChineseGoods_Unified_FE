@@ -129,10 +129,10 @@ function CreateDeliveryNote() {
 
       <WarehouseInfoCard region="vietnam" style={{ marginBottom: 'var(--spacing-md)' }} />
 
-      <Flex gap="var(--spacing-lg)" wrap="wrap" align="stretch">
+      <Flex gap="var(--spacing-lg)" wrap="wrap" align="flex-start">
         <div
           style={{
-            flex: '0 0 450px',
+            flex: '0 0 350px',
             display: 'flex',
             flexDirection: 'column',
             gap: 'var(--spacing-lg)',
@@ -235,8 +235,8 @@ function CreateDeliveryNote() {
         <Card
           title="Danh sách đơn hàng"
           style={{
-            flex: '1 1 calc(100% - 450px - var(--spacing-lg))',
-            minWidth: '500px',
+            flex: '1 1 600px',
+            minWidth: '600px',
             borderRadius: 'var(--radius-lg)',
             boxShadow: 'var(--shadow-card)',
             border: 'none',
@@ -248,6 +248,7 @@ function CreateDeliveryNote() {
             },
             body: {
               padding: 'var(--spacing-lg)',
+              overflow: 'auto',
             },
           }}
         >

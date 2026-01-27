@@ -323,20 +323,6 @@ const OrderDetail = () => {
                 )}
               </div>
               <div className="two-column">
-                <Text strong>Số ngày lưu kho: </Text>
-                {order.storage_days > 0 ? (
-                  <Tag
-                    color={order.is_storage_warning ? 'red' : 'default'}
-                    icon={<ClockCircleOutlined />}
-                  >
-                    {order.storage_days} ngày
-                    {order.is_storage_warning && <WarningOutlined style={{ marginLeft: 4 }} />}
-                  </Tag>
-                ) : (
-                  <span>-</span>
-                )}
-              </div>
-              <div className="two-column">
                 <Text strong>Trạng thái: </Text>
                 {StatusTag ? (
                   <Popover

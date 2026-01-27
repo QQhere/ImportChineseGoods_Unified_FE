@@ -17,6 +17,11 @@ export const paymentApi = {
     return axios.get(apiUrl);
   },
 
+  confirmMomoPayment: (orderId, data) => {
+    const apiUrl = '/payment/momo/confirm';
+    return axios.post(apiUrl, { orderId, ...data });
+  },
+
   getMyMomoTransactions: (page = 1, pageSize = 10) => {
     const apiUrl = `/payment/momo/my-transactions?page=${page}&pageSize=${pageSize}`;
     return axios.get(apiUrl);

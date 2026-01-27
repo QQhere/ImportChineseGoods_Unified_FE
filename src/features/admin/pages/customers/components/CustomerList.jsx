@@ -48,7 +48,7 @@ const CustomersList = ({ data, total, loading, page, pageSize, onPageChange }) =
           <Flex vertical>
             <Text>{render.name}</Text>
             <Text>{render.id}</Text>
-            <Text>Sales: {render.sales ? render.sales.name : null}</Text>
+            <Text>Sales: {render.employee ? render.employee.name : null}</Text>
           </Flex>
         );
       },

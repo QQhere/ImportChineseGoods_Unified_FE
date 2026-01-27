@@ -2,7 +2,7 @@ import { bolApi } from '@admin/api/bolApi';
 import AddBOList from '@admin/components/AddBOLList';
 import { Breadcrumb, Button, Flex, Form, Input, InputNumber, Card, Typography } from 'antd';
 import { HomeOutlined } from '@ant-design/icons';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getData, isSuccess } from '@shared/utils/responseHelper';
 import { useWarehouse } from '@admin/contexts/WarehouseContext';
@@ -16,6 +16,12 @@ function AddBOL() {
   const [bols, setBOLs] = useState([]);
   const { selectedChinaWarehouse } = useWarehouse();
   const { notification } = useNotification();
+
+  // Reset danh sách BOL khi đổi kho
+  useEffect(() => {
+    setBOLs([]);
+    form.resetFields();
+  }, [selectedChinaWarehouse?.id, form]);
 
   const onFinish = async (values) => {
     if (!selectedChinaWarehouse) {

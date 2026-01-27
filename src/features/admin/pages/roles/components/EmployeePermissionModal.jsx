@@ -7,7 +7,6 @@ import {
   Divider,
   Button,
   Space,
-  message,
   Alert,
   Tabs,
 } from 'antd';
@@ -16,6 +15,7 @@ import { permissionApi } from '@admin/api/permissionApi';
 import { isSuccess, getData, getMessage } from '@shared/utils/responseHelper';
 import { ROLE_LABELS } from '@shared/constants/permissions';
 import PermissionMatrix from './PermissionMatrix';
+import { useNotification } from '@shared/hooks/useNotification';
 
 const { Text, Title } = Typography;
 
@@ -23,6 +23,7 @@ const { Text, Title } = Typography;
  * Modal quản lý custom permissions cho employee
  */
 const EmployeePermissionModal = ({ open, employeeId, employeeName, onClose }) => {
+  const { notification } = useNotification();
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [data, setData] = useState(null);
@@ -50,11 +51,17 @@ const EmployeePermissionModal = ({ open, employeeId, employeeName, onClose }) =>
         setRevokedPermissions(resData?.customPermissions?.revoked || []);
         setHasChanges(false);
       } else {
-        message.error(getMessage(res) || 'Lỗi khi tải dữ liệu');
+        notification.error({
+          message: 'Lỗi',
+          description: getMessage(res) || 'Lỗi khi tải dữ liệu',
+        });
       }
     } catch (error) {
       console.error('Error fetching employee permissions:', error);
-      message.error('Lỗi kết nối');
+      notification.error({
+        message: 'Lỗi',
+        description: 'Lỗi kết nối',
+      });
     } finally {
       setLoading(false);
     }
@@ -108,15 +115,24 @@ const EmployeePermissionModal = ({ open, employeeId, employeeName, onClose }) =>
         revokedPermissions
       );
       if (isSuccess(res)) {
-        message.success('Đã lưu quyền cho nhân viên');
+        notification.success({
+          message: 'Thành công',
+          description: 'Đã lưu quyền cho nhân viên',
+        });
         setHasChanges(false);
         fetchData(); // Reload để sync với server
       } else {
-        message.error(getMessage(res) || 'Lỗi khi lưu');
+        notification.error({
+          message: 'Lỗi',
+          description: getMessage(res) || 'Lỗi khi lưu',
+        });
       }
     } catch (error) {
       console.error('Error saving permissions:', error);
-      message.error('Lỗi kết nối');
+      notification.error({
+        message: 'Lỗi',
+        description: 'Lỗi kết nối',
+      });
     } finally {
       setSaving(false);
     }
@@ -128,14 +144,23 @@ const EmployeePermissionModal = ({ open, employeeId, employeeName, onClose }) =>
     try {
       const res = await permissionApi.resetEmployeePermissions(employeeId);
       if (isSuccess(res)) {
-        message.success('Đã đặt lại quyền về mặc định');
+        notification.success({
+          message: 'Thành công',
+          description: 'Đã đặt lại quyền về mặc định',
+        });
         fetchData();
       } else {
-        message.error(getMessage(res) || 'Lỗi khi đặt lại');
+        notification.error({
+          message: 'Lỗi',
+          description: getMessage(res) || 'Lỗi khi đặt lại',
+        });
       }
     } catch (error) {
       console.error('Error resetting permissions:', error);
-      message.error('Lỗi kết nối');
+      notification.error({
+        message: 'Lỗi',
+        description: 'Lỗi kết nối',
+      });
     } finally {
       setSaving(false);
     }

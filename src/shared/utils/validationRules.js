@@ -3,7 +3,7 @@ export const PATTERNS = {
   phone: /^(0|\+84)[0-9]{9,10}$/,
   username: /^[a-zA-Z0-9_]+$/,
   name: /^[a-zA-ZÀ-ỹ\s]+$/,
-  password: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/,
+  password: /^(?=.*[a-zA-Z])(?=.*[0-9])/,
   alphanumeric: /^[a-zA-Z0-9]+$/,
 };
 
@@ -17,10 +17,9 @@ export const MESSAGES = {
   emailInvalid: 'Email không đúng định dạng',
   emailRequired: 'Vui lòng nhập email',
   passwordRequired: 'Vui lòng nhập mật khẩu',
-  passwordMin: (min = 6) => `Mật khẩu phải có ít nhất ${min} ký tự`,
-  passwordMax: (max = 20) => `Mật khẩu không được quá ${max} ký tự`,
-  passwordPattern:
-    'Mật khẩu phải chứa ít nhất 1 chữ hoa, 1 chữ thường, 1 số và 1 ký tự đặc biệt (@$!%*?&)',
+  passwordMin: (min = 8) => `Mật khẩu phải có ít nhất ${min} ký tự`,
+  passwordMax: (max = 128) => `Mật khẩu không được quá ${max} ký tự`,
+  passwordPattern: 'Mật khẩu phải chứa cả chữ và số',
   passwordMismatch: 'Mật khẩu xác nhận không khớp',
 
   phoneInvalid: 'Số điện thoại không hợp lệ (VD: 0912345678)',
@@ -53,9 +52,9 @@ export const emailRules = ({ required = true } = {}) => {
 
 export const passwordRules = ({
   required = true,
-  min = 6,
-  max = 20,
-  requirePattern = false,
+  min = 8,
+  max = 128,
+  requirePattern = true,
 } = {}) => {
   const rules = [];
 

@@ -15,7 +15,6 @@ import {
   Form,
   Input,
   Upload,
-  Table,
   InputNumber,
   Radio,
 } from 'antd';
@@ -31,7 +30,6 @@ import {
   CloseOutlined,
   WarningOutlined,
   PlusOutlined,
-  HistoryOutlined,
   RollbackOutlined,
   WalletOutlined,
   CreditCardOutlined,
@@ -71,10 +69,7 @@ function OrderDetail() {
   const [complaintLoading, setComplaintLoading] = useState(false);
   const [fileList, setFileList] = useState([]);
   const [complaintForm] = Form.useForm();
-  const [paymentHistory, setPaymentHistory] = useState([]);
-  const [loadingPayments, setLoadingPayments] = useState(false);
   const [orderReturns, setOrderReturns] = useState([]);
-  const [loadingReturns, setLoadingReturns] = useState(false);
   const [complaints, setComplaints] = useState([]);
   const [complaintsLoading, setComplaintsLoading] = useState(false);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
@@ -109,28 +104,8 @@ function OrderDetail() {
   }, [order_id]);
 
   useEffect(() => {
-    const fetchPaymentHistory = async () => {
-      if (!order_id) return;
-      setLoadingPayments(true);
-      try {
-        const response = await orderApi.getPaymentHistory(order_id);
-        if (isSuccess(response)) {
-          const data = getData(response);
-          setPaymentHistory(data?.transactions || []);
-        }
-      } catch (error) {
-        console.error('Error fetching payment history:', error);
-      } finally {
-        setLoadingPayments(false);
-      }
-    };
-    fetchPaymentHistory();
-  }, [order_id]);
-
-  useEffect(() => {
     const fetchOrderReturns = async () => {
       if (!order_id) return;
-      setLoadingReturns(true);
       try {
         const response = await orderApi.getOrderReturns(order_id);
         if (isSuccess(response)) {
@@ -140,8 +115,6 @@ function OrderDetail() {
         }
       } catch (error) {
         console.error('Error fetching order returns:', error);
-      } finally {
-        setLoadingReturns(false);
       }
     };
     fetchOrderReturns();
@@ -482,32 +455,6 @@ function OrderDetail() {
       setPaymentLoading(false);
     }
   };
-
-  const paymentColumns = [
-    {
-      title: 'Thời gian',
-      dataIndex: 'record_date',
-      key: 'record_date',
-      render: (text) => formatDate(text),
-      width: 150,
-    },
-    {
-      title: 'Số tiền',
-      dataIndex: 'value',
-      key: 'value',
-      render: (value) => (
-        <Text style={{ color: 'var(--color-success)', fontWeight: 'var(--font-weight-medium)' }}>
-          +{formatUnit.moneyVN(value)}
-        </Text>
-      ),
-      width: 150,
-    },
-    {
-      title: 'Nội dung',
-      dataIndex: 'content',
-      key: 'content',
-    },
-  ];
 
   const getReturnStatusTag = (status) => {
     const statusMap = {
@@ -1342,29 +1289,6 @@ function OrderDetail() {
               )}
             </Flex>
 
-            {paymentHistory.length > 0 && (
-              <div
-                style={{
-                  borderTop: '1px solid var(--color-border)',
-                  paddingTop: 'var(--spacing-base)',
-                  marginTop: 'var(--spacing-sm)',
-                }}
-              >
-                <Text strong style={{ display: 'block', marginBottom: 'var(--spacing-sm)' }}>
-                  <HistoryOutlined style={{ marginRight: 'var(--spacing-xs)' }} />
-                  Lịch sử thanh toán
-                </Text>
-                <Table
-                  columns={paymentColumns}
-                  dataSource={paymentHistory.map((item, index) => ({
-                    ...item,
-                    key: item.id || index,
-                  }))}
-                  pagination={false}
-                  size="small"
-                />
-              </div>
-            )}
           </Card>
 
           <Card

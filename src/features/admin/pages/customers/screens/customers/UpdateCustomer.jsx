@@ -36,7 +36,7 @@ function UpdateCustomer() {
   };
 
   const fetchSales = async () => {
-    const response = await employeeApi.getAllEmployee();
+    const response = await employeeApi.searchEmployee({}, 1, 100);
     if (isSuccess(response)) {
       const data = getData(response);
       setSales(data?.employees?.rows || []);

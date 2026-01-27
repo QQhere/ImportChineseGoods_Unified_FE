@@ -9,6 +9,9 @@ const instance = axios.create({
 let isRefreshing = false;
 let failedQueue = [];
 
+// Helper to get user type from localStorage (set by AuthContext on login)
+const getUserType = () => localStorage.getItem('userType');
+
 const processQueue = (error, token = null) => {
   failedQueue.forEach((prom) => {
     if (error) {
@@ -52,12 +55,13 @@ instance.interceptors.response.use(
   async function (error) {
     const originalRequest = error.config;
 
-    // Handle token expiration: queue requests while refreshing, then retry all
-    if (
+    // Handle token expiration or missing token: queue requests while refreshing, then retry all
+    // EC -2: token expired, EC -1 with 401: token missing (cookie expired)
+    const isTokenError =
       error?.response?.status === 401 &&
-      error?.response?.data?.EC === -2 &&
-      !originalRequest._retry
-    ) {
+      (error?.response?.data?.EC === -2 || error?.response?.data?.EC === -1);
+
+    if (isTokenError && !originalRequest._retry) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
@@ -74,8 +78,16 @@ instance.interceptors.response.use(
       isRefreshing = true;
 
       try {
+        // Determine user type from localStorage (set by AuthContext on login)
+        const userType = getUserType();
+        const isEmployee = userType === 'employee';
+        const refreshEndpoint = isEmployee ? '/employee/refresh' : '/auth/refresh';
+        const loginRedirect = isEmployee
+          ? '/admin/login?session_expired=true'
+          : '/login?session_expired=true';
+
         const refreshResponse = await axios.post(
-          `${import.meta.env.VITE_BACKEND_URL}/auth/refresh`,
+          `${import.meta.env.VITE_BACKEND_URL}${refreshEndpoint}`,
           {},
           { withCredentials: true }
         );
@@ -85,16 +97,48 @@ instance.interceptors.response.use(
           return instance(originalRequest);
         } else {
           processQueue(new Error('Refresh token failed'));
-          window.location.href = '/login?session_expired=true';
+          localStorage.removeItem('userType');
+          window.location.href = loginRedirect;
           return Promise.reject(error);
         }
       } catch (refreshError) {
+        // Determine login redirect based on stored user type
+        const userType = getUserType();
+        const isEmployee = userType === 'employee';
+
+        // Check for token reuse detected (EC: -3, status: 403)
+        const isTokenReuse =
+          refreshError?.response?.status === 403 &&
+          refreshError?.response?.data?.EC === -3;
+
+        const loginRedirect = isEmployee
+          ? `/admin/login?${isTokenReuse ? 'security_logout=true' : 'session_expired=true'}`
+          : `/login?${isTokenReuse ? 'security_logout=true' : 'session_expired=true'}`;
+
         processQueue(refreshError);
-        window.location.href = '/login?session_expired=true';
+        localStorage.removeItem('userType');
+        window.location.href = loginRedirect;
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;
       }
+    }
+
+    // Handle rate limiting (429 Too Many Requests)
+    if (error?.response?.status === 429) {
+      const { EC, EM, DT } = error.response.data || {};
+      const retryAfter = DT?.retryAfter || error.response.headers['retry-after'] || 60;
+
+      const errorResponse = {
+        data: { retryAfter },
+        message: EM || `Quá nhiều yêu cầu. Vui lòng thử lại sau ${retryAfter} giây.`,
+        EC: EC !== undefined ? EC : -1,
+        status: 429,
+        isRateLimited: true,
+        originalResponse: error.response.data,
+      };
+
+      return Promise.resolve(errorResponse);
     }
 
     if (error?.response?.data) {

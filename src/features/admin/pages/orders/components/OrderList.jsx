@@ -207,17 +207,20 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
       {
         key: 'finance',
         title: 'Thông tin tài chính',
+        width: 200,
         render: (_, record) => (
-          <Flex justify="space-between">
-            <Flex vertical>
-              <p>Tổng đơn:</p>
-              <Text type="success">Đã thanh toán:</Text>
-              <Text type="danger">Còn nợ:</Text>
+          <Flex vertical gap={2}>
+            <Flex justify="space-between" gap="middle">
+              <Text>Tổng đơn:</Text>
+              <Text style={{ whiteSpace: 'nowrap' }}>{formatUnit.moneyVN(record.total_amount || 0)}</Text>
             </Flex>
-            <Flex vertical justify="flex-end" style={{ textAlign: 'end' }}>
-              <Text>{formatUnit.moneyVN(record.total_amount || 0)}</Text>
-              <Text type="success">{formatUnit.moneyVN(record.amount_paid || 0)}</Text>
-              <Text type="danger">{formatUnit.moneyVN(record.outstanding_amount || 0)}</Text>
+            <Flex justify="space-between" gap="middle">
+              <Text type="success">Đã thanh toán:</Text>
+              <Text type="success" style={{ whiteSpace: 'nowrap' }}>{formatUnit.moneyVN(record.amount_paid || 0)}</Text>
+            </Flex>
+            <Flex justify="space-between" gap="middle">
+              <Text type="danger">Còn nợ:</Text>
+              <Text type="danger" style={{ whiteSpace: 'nowrap' }}>{formatUnit.moneyVN(record.outstanding_amount || 0)}</Text>
             </Flex>
           </Flex>
         ),

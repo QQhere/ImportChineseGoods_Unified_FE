@@ -1,7 +1,7 @@
 import { Button, Form, Flex, Input, Card, Typography, Space } from 'antd';
 import { UserOutlined, LockOutlined, LoginOutlined, TeamOutlined } from '@ant-design/icons';
-import React, { useContext, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useContext, useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AuthContext } from '@shared/contexts/authcontext';
 import { employeeApi } from '@admin/api/employeeApi';
 import { permissionApi } from '@admin/api/permissionApi';
@@ -19,9 +19,28 @@ const { Title, Text } = Typography;
 
 const EmployeeLogin = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { setAuth } = useContext(AuthContext);
   const [loading, setLoading] = useState(false);
   const { notification } = useNotification();
+
+  useEffect(() => {
+    const sessionExpired = searchParams.get('session_expired');
+    const securityLogout = searchParams.get('security_logout');
+
+    if (securityLogout === 'true') {
+      notification.error({
+        message: 'Cảnh báo bảo mật',
+        description: 'Phát hiện hoạt động đáng ngờ. Tất cả phiên đăng nhập đã bị đăng xuất để bảo vệ tài khoản của bạn.',
+        duration: 8,
+      });
+    } else if (sessionExpired === 'true') {
+      notification.warning({
+        message: 'Phiên đăng nhập hết hạn',
+        description: 'Vui lòng đăng nhập lại để tiếp tục.',
+      });
+    }
+  }, [searchParams, notification]);
 
   const onFinish = async (values) => {
     const { username, password } = values;
@@ -49,6 +68,7 @@ const EmployeeLogin = () => {
           description: getMessage(res) || 'Chào mừng bạn quay trở lại!',
         });
 
+        localStorage.setItem('userType', 'employee');
         setAuth({
           isAuthenticated: true,
           userType: 'employee',

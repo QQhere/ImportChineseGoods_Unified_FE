@@ -39,7 +39,8 @@ const CreateProduct = ({ productApi, homeRoute }) => {
 
     if (fileList.length > 0) {
       try {
-        const image = await uploadImageToCloudinary(fileList[0]);
+        const fileToUpload = fileList[0].originFileObj || fileList[0];
+        const image = await uploadImageToCloudinary(fileToUpload);
         if (image.url) {
           formData.append('image_url', image.url);
         }
@@ -243,28 +244,27 @@ const CreateProduct = ({ productApi, homeRoute }) => {
 
               <Form.Item
                 label="Hình ảnh sản phẩm"
-                valuePropName="fileList"
-                getValueFromEvent={normFile}
-                style={{ marginBottom: 'var(--spacing-xl)' }}
+                style={{ marginBottom: 'var(--spacing-xl)', minHeight: 134 }}
               >
                 <Upload
                   listType="picture-card"
+                  fileList={fileList}
                   beforeUpload={(file) => {
-                    setFileList([file]);
+                    const fileWithPreview = {
+                      uid: file.uid || Date.now().toString(),
+                      name: file.name,
+                      status: 'done',
+                      originFileObj: file,
+                      url: URL.createObjectURL(file),
+                    };
+                    setFileList([fileWithPreview]);
                     return false;
                   }}
                   onRemove={() => setFileList([])}
                   maxCount={1}
                 >
-                  {fileList.length === 0 && (
-                    <button
-                      style={{
-                        border: 0,
-                        background: 'none',
-                        cursor: 'pointer',
-                      }}
-                      type="button"
-                    >
+                  {fileList.length < 1 && (
+                    <div>
                       <PlusOutlined
                         style={{
                           fontSize: 'var(--font-size-lg)',
@@ -276,7 +276,7 @@ const CreateProduct = ({ productApi, homeRoute }) => {
                       >
                         Upload
                       </div>
-                    </button>
+                    </div>
                   )}
                 </Upload>
                 <Text type="secondary" style={{ fontSize: 'var(--font-size-xs)' }}>

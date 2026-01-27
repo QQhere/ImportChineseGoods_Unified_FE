@@ -1,6 +1,6 @@
 import { Result, Button, Card, Typography, Spin, Descriptions, Space, Tag } from 'antd';
 import { CheckCircleOutlined, CloseCircleOutlined, LoadingOutlined, ShoppingOutlined, WalletOutlined } from '@ant-design/icons';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { paymentApi } from '@customer/api/paymentApi';
 import { isSuccess, getData as getDataFromResponse } from '@shared/utils/responseHelper';
@@ -35,6 +35,7 @@ function PaymentResult() {
       }
 
       if (resultCode === '0') {
+        // Backend đã xử lý cập nhật trạng thái trước khi redirect về đây
         setStatus('success');
         setPaymentData({
           orderId,
@@ -90,12 +91,20 @@ function PaymentResult() {
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
-          minHeight: '60vh',
+          minHeight: '70vh',
+          padding: '24px',
         }}
       >
-        <Card style={{ textAlign: 'center', padding: 40 }}>
-          <Spin indicator={<LoadingOutlined style={{ fontSize: 48 }} spin />} />
-          <Title level={4} style={{ marginTop: 24 }}>
+        <Card
+          style={{
+            textAlign: 'center',
+            padding: '48px 64px',
+            borderRadius: 12,
+            boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
+          }}
+        >
+          <Spin indicator={<LoadingOutlined style={{ fontSize: 48, color: 'var(--customer-primary)' }} spin />} />
+          <Title level={4} style={{ marginTop: 24, marginBottom: 8 }}>
             Đang xác nhận thanh toán...
           </Title>
           <Text type="secondary">Vui lòng đợi trong giây lát</Text>
@@ -124,50 +133,83 @@ function PaymentResult() {
 
   if (status === 'success') {
     return (
-      <div style={{ padding: '24px 0' }}>
-        <Result
-          status="success"
-          icon={<CheckCircleOutlined style={{ color: '#52c41a' }} />}
-          title={getSuccessTitle()}
-          subTitle={getSuccessSubtitle()}
-          extra={
-            isOrderRelated
-              ? [
-                  <Button
-                    type="primary"
-                    key="order"
-                    icon={<ShoppingOutlined />}
-                    onClick={() => navigate(`/customer/orders/${orderCode}`)}
-                  >
-                    Xem đơn hàng
-                  </Button>,
-                  <Button key="orders" onClick={() => navigate('/customer/orders')}>
-                    Danh sách đơn hàng
-                  </Button>,
-                ]
-              : [
-                  <Button type="primary" key="transactions" onClick={() => navigate('/customer/transactions')}>
-                    Xem lịch sử giao dịch
-                  </Button>,
-                  <Button key="home" onClick={() => navigate('/customer/overview')}>
-                    Về trang chủ
-                  </Button>,
-                ]
-          }
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          minHeight: '70vh',
+          padding: '24px',
+        }}
+      >
+        <Card
+          style={{
+            maxWidth: 600,
+            width: '100%',
+            borderRadius: 12,
+            boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
+          }}
+          styles={{ body: { padding: '32px 24px' } }}
         >
-          <Card style={{ maxWidth: 500, margin: '0 auto' }}>
-            <Descriptions column={1} size="small">
+          <Result
+            status="success"
+            icon={
+              <div style={{ textAlign: 'center' }}>
+                <CheckCircleOutlined style={{ color: '#52c41a', fontSize: 72 }} />
+                <div style={{ marginTop: 16 }}>
+                  <Text strong style={{ fontSize: 32, color: '#52c41a' }}>
+                    {(paymentData?.amount || parseInt(amount) || 0).toLocaleString('vi-VN')}đ
+                  </Text>
+                </div>
+              </div>
+            }
+            title={<span style={{ fontSize: 24 }}>{getSuccessTitle()}</span>}
+            subTitle={<span style={{ fontSize: 16 }}>{getSuccessSubtitle()}</span>}
+            extra={
+              <Space wrap style={{ justifyContent: 'center' }}>
+                {isOrderRelated ? (
+                  <>
+                    <Button
+                      type="primary"
+                      size="large"
+                      icon={<ShoppingOutlined />}
+                      onClick={() => navigate(`/customer/orders/${orderCode}`)}
+                    >
+                      Xem đơn hàng
+                    </Button>
+                    <Button size="large" onClick={() => navigate('/customer/orders')}>
+                      Danh sách đơn hàng
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button type="primary" size="large" onClick={() => navigate('/customer/transactions')}>
+                      Xem lịch sử giao dịch
+                    </Button>
+                    <Button size="large" onClick={() => navigate('/customer/overview')}>
+                      Về trang chủ
+                    </Button>
+                  </>
+                )}
+              </Space>
+            }
+          />
+          <Card
+            style={{
+              background: '#f6ffed',
+              border: '1px solid #b7eb8f',
+              borderRadius: 8,
+              marginTop: 16,
+            }}
+            styles={{ body: { padding: '16px 24px' } }}
+          >
+            <Descriptions column={1} size="small" labelStyle={{ fontWeight: 500, color: '#666' }}>
               {isOrderRelated && orderCode && (
                 <Descriptions.Item label="Mã đơn hàng">
                   <Text strong style={{ color: 'var(--customer-primary)' }}>{orderCode}</Text>
                 </Descriptions.Item>
               )}
               <Descriptions.Item label="Mã giao dịch">{paymentData?.orderId || orderId}</Descriptions.Item>
-              <Descriptions.Item label="Số tiền">
-                <Text strong style={{ color: '#52c41a', fontSize: 18 }}>
-                  {(paymentData?.amount || parseInt(amount) || 0).toLocaleString('vi-VN')}đ
-                </Text>
-              </Descriptions.Item>
               {(paymentData?.transId || transId) && (
                 <Descriptions.Item label="Mã giao dịch Momo">{paymentData?.transId || transId}</Descriptions.Item>
               )}
@@ -179,7 +221,7 @@ function PaymentResult() {
               </Descriptions.Item>
             </Descriptions>
           </Card>
-        </Result>
+        </Card>
       </div>
     );
   }
@@ -190,52 +232,84 @@ function PaymentResult() {
     return 'Thanh toán thất bại';
   };
 
-  const getFailedButtons = () => {
-    if (isOrderRelated && orderCode) {
-      return [
-        <Button
-          type="primary"
-          key="retry"
-          onClick={() => navigate(`/customer/orders/${orderCode}/deposit`)}
-        >
-          Thử lại
-        </Button>,
-        <Button key="order" onClick={() => navigate(`/customer/orders/${orderCode}`)}>
-          Xem đơn hàng
-        </Button>,
-        <Button key="orders" onClick={() => navigate('/customer/orders')}>
-          Danh sách đơn hàng
-        </Button>,
-      ];
-    }
-    return [
-      <Button type="primary" key="retry" onClick={() => navigate('/customer/deposits')}>
-        Thử lại
-      </Button>,
-      <Button key="home" onClick={() => navigate('/customer/overview')}>
-        Về trang chủ
-      </Button>,
-    ];
-  };
-
   return (
-    <div style={{ padding: '24px 0' }}>
-      <Result
-        status="error"
-        icon={<CloseCircleOutlined style={{ color: '#ff4d4f' }} />}
-        title={getFailedTitle()}
-        subTitle={paymentData?.message || message || 'Giao dịch không thành công. Vui lòng thử lại.'}
-        extra={getFailedButtons()}
+    <div
+      style={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        minHeight: '70vh',
+        padding: '24px',
+      }}
+    >
+      <Card
+        style={{
+          maxWidth: 600,
+          width: '100%',
+          borderRadius: 12,
+          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
+        }}
+        styles={{ body: { padding: '32px 24px' } }}
       >
+        <Result
+          status="error"
+          icon={<CloseCircleOutlined style={{ color: '#ff4d4f', fontSize: 72 }} />}
+          title={<span style={{ fontSize: 24 }}>{getFailedTitle()}</span>}
+          subTitle={
+            <span style={{ fontSize: 16 }}>
+              {paymentData?.message || message || 'Giao dịch không thành công. Vui lòng thử lại.'}
+            </span>
+          }
+          extra={
+            <Space wrap style={{ justifyContent: 'center' }}>
+              {isOrderRelated && orderCode ? (
+                <>
+                  <Button
+                    type="primary"
+                    size="large"
+                    onClick={() => navigate(`/customer/orders/${orderCode}/deposit`)}
+                  >
+                    Thử lại
+                  </Button>
+                  <Button size="large" onClick={() => navigate(`/customer/orders/${orderCode}`)}>
+                    Xem đơn hàng
+                  </Button>
+                  <Button size="large" onClick={() => navigate('/customer/orders')}>
+                    Danh sách đơn hàng
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button type="primary" size="large" onClick={() => navigate('/customer/deposits')}>
+                    Thử lại
+                  </Button>
+                  <Button size="large" onClick={() => navigate('/customer/overview')}>
+                    Về trang chủ
+                  </Button>
+                </>
+              )}
+            </Space>
+          }
+        />
         {paymentData?.orderId && (
-          <Card style={{ maxWidth: 500, margin: '0 auto' }}>
-            <Descriptions column={1} size="small">
+          <Card
+            style={{
+              background: '#fff2f0',
+              border: '1px solid #ffccc7',
+              borderRadius: 8,
+              marginTop: 16,
+            }}
+            styles={{ body: { padding: '16px 24px' } }}
+          >
+            <Descriptions column={1} size="small" labelStyle={{ fontWeight: 500, color: '#666' }}>
               {isOrderRelated && orderCode && (
                 <Descriptions.Item label="Mã đơn hàng">{orderCode}</Descriptions.Item>
               )}
               <Descriptions.Item label="Mã giao dịch">{paymentData?.orderId || orderId}</Descriptions.Item>
               {paymentData?.resultCode && (
-                <Descriptions.Item label="Mã lỗi">{paymentData.resultCode}</Descriptions.Item>
+                <Descriptions.Item label="Mã lỗi">
+                  <Text type="danger">{paymentData.resultCode}</Text>
+                </Descriptions.Item>
               )}
               <Descriptions.Item label="Trạng thái">
                 <Tag color="error">Thất bại</Tag>
@@ -243,7 +317,7 @@ function PaymentResult() {
             </Descriptions>
           </Card>
         )}
-      </Result>
+      </Card>
     </div>
   );
 }

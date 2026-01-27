@@ -24,9 +24,10 @@ import {
 import { ArrowLeftOutlined, EditOutlined, SendOutlined, CheckOutlined } from '@ant-design/icons';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { handleApiError, handleApiSuccess, isSuccessResponse } from '@shared/utils/errorHandler';
+import { handleApiError, isSuccessResponse } from '@shared/utils/errorHandler';
 import { getData } from '@shared/utils/responseHelper';
 import { formatUnit } from '@shared/utils/formatUnit';
+import { useNotification } from '@shared/hooks/useNotification';
 import dayjs from 'dayjs';
 
 const { Title, Text } = Typography;
@@ -34,6 +35,7 @@ const { TextArea } = Input;
 
 function ReturnDetail() {
   const navigate = useNavigate();
+  const { notification } = useNotification();
   const { id } = useParams();
   const [loading, setLoading] = useState(true);
   const [returnData, setReturnData] = useState(null);
@@ -73,7 +75,7 @@ function ReturnDetail() {
   }
 
   if (!returnData) {
-    return <Alert type="error" message="Không tìm thấy đơn hoàn tiền/trả hàng" showIcon />;
+    return <Alert type="error" message="Không tìm thấy đơn hoàn trả" showIcon />;
   }
 
   const isRefundOnly = returnData.type === 'refund_only';
@@ -89,7 +91,7 @@ function ReturnDetail() {
     try {
       const response = await orderReturnApi.updateShippingInfo(id, values);
       if (isSuccessResponse(response)) {
-        handleApiSuccess('Cập nhật thông tin vận chuyển thành công');
+        notification.success({ message: 'Cập nhật thông tin vận chuyển thành công' });
         setShippingInfoModal(false);
         shippingForm.resetFields();
         fetchReturnDetail();
@@ -109,7 +111,7 @@ function ReturnDetail() {
     try {
       const response = await orderReturnApi.confirmShipped(id);
       if (isSuccessResponse(response)) {
-        handleApiSuccess('Xác nhận gửi hàng thành công');
+        notification.success({ message: 'Xác nhận gửi hàng thành công' });
         fetchReturnDetail();
       } else {
         handleApiError(response, 'Xác nhận thất bại');
@@ -164,8 +166,8 @@ function ReturnDetail() {
       <Breadcrumb
         items={[
           { title: <Link to="/customer">Trang chủ</Link> },
-          { title: <Link to="/customer/returns">Hoàn tiền / Trả hàng</Link> },
-          { title: returnData.return_code },
+          { title: <Link to="/customer/returns">Đơn hoàn trả</Link> },
+          { title: id },
         ]}
         style={{ marginBottom: 'var(--spacing-base)' }}
       />
@@ -266,75 +268,131 @@ function ReturnDetail() {
             </Descriptions>
           </Card>
 
-          {/* Return Status (for return_refund type) */}
+          {/* Shipping Info (for return_refund type) */}
           {!isRefundOnly && (
-            <Card title="Trạng thái trả hàng" style={{ marginBottom: 'var(--spacing-lg)' }}>
-              <Descriptions column={2} bordered size="small">
-                <Descriptions.Item label="Trạng thái trả hàng">
-                  {(() => {
-                    const StatusTag = statusTagMapping[returnData.return_status];
-                    return StatusTag ? <StatusTag /> : returnData.return_status;
-                  })()}
-                </Descriptions.Item>
-                <Descriptions.Item label="Đơn vị vận chuyển">
-                  {APP_RESOURCE.shippingCarrier[returnData.shipping_carrier] || '-'}
-                </Descriptions.Item>
-                <Descriptions.Item label="Trạng thái vận đơn">
-                  {returnData.bols && returnData.bols.length > 0 ? (
-                    <Space wrap>
-                      {returnData.bols.map((bol) => (
-                        <Space key={bol.bol_code}>
-                          {(() => {
-                            const StatusTag = statusTagMapping[bol.status];
-                            return StatusTag ? <StatusTag /> : bol.status;
-                          })()}
-                        </Space>
-                      ))}
+            <>
+              {/* Người gửi và Người nhận */}
+              <Row gutter={[16, 16]} style={{ marginBottom: 'var(--spacing-lg)' }}>
+                <Col xs={24} md={12}>
+                  <Card
+                    title="Người gửi (Bạn)"
+                    size="small"
+                    styles={{ header: { backgroundColor: '#f0f5ff' } }}
+                  >
+                    <Space direction="vertical" style={{ width: '100%' }} size="small">
+                      <div>
+                        <Text type="secondary">Họ tên: </Text>
+                        <Text strong>{returnData.pickup_contact_name || '-'}</Text>
+                      </div>
+                      <div>
+                        <Text type="secondary">Số điện thoại: </Text>
+                        <Text strong>{returnData.pickup_contact_phone || '-'}</Text>
+                      </div>
+                      <div>
+                        <Text type="secondary">Địa chỉ lấy hàng: </Text>
+                        <Text>{returnData.pickup_address || '-'}</Text>
+                      </div>
                     </Space>
-                  ) : (
-                    '-'
-                  )}
-                </Descriptions.Item>
-                <Descriptions.Item label="Kho nhận">
-                  {returnData.warehouse?.name || '-'}
-                </Descriptions.Item>
-                <Descriptions.Item label="Địa chỉ lấy hàng">
-                  {returnData.pickup_address || '-'}
-                </Descriptions.Item>
-                <Descriptions.Item label="Ngày nhận">
-                  {returnData.received_at
-                    ? dayjs(returnData.received_at).format('DD/MM/YYYY')
-                    : '-'}
-                </Descriptions.Item>
-                <Descriptions.Item label="Người liên hệ">
-                  {returnData.pickup_contact_name || '-'}
-                </Descriptions.Item>
-                <Descriptions.Item label="SĐT liên hệ">
-                  {returnData.pickup_contact_phone || '-'}
-                </Descriptions.Item>
-              </Descriptions>
+                  </Card>
+                </Col>
+                <Col xs={24} md={12}>
+                  <Card
+                    title="Người nhận (Kho)"
+                    size="small"
+                    styles={{ header: { backgroundColor: '#f6ffed' } }}
+                  >
+                    <Space direction="vertical" style={{ width: '100%' }} size="small">
+                      <div>
+                        <Text type="secondary">Tên kho: </Text>
+                        <Text strong>{returnData.warehouse?.name || '-'}</Text>
+                      </div>
+                      <div>
+                        <Text type="secondary">Người phụ trách: </Text>
+                        <Text strong>{returnData.warehouse?.manager_name || '-'}</Text>
+                      </div>
+                      <div>
+                        <Text type="secondary">Số điện thoại: </Text>
+                        <Text strong>{returnData.warehouse?.phone || '-'}</Text>
+                      </div>
+                      <div>
+                        <Text type="secondary">Địa chỉ kho: </Text>
+                        <Text>{returnData.warehouse?.address || '-'}</Text>
+                      </div>
+                    </Space>
+                  </Card>
+                </Col>
+              </Row>
 
-              {returnData.inspection_status !== 'not_required' &&
-                returnData.inspection_status !== 'pending' && (
-                  <>
-                    <Divider />
-                    <Title level={5}>Kết quả kiểm tra</Title>
-                    <Descriptions column={1} bordered size="small">
-                      <Descriptions.Item label="Kết quả">
-                        {(() => {
-                          const StatusTag = statusTagMapping[returnData.inspection_status];
-                          return StatusTag ? <StatusTag /> : returnData.inspection_status;
-                        })()}
-                      </Descriptions.Item>
-                      {returnData.inspection_note && (
-                        <Descriptions.Item label="Ghi chú">
-                          {returnData.inspection_note}
+              {/* Trạng thái trả hàng */}
+              <Card title="Trạng thái trả hàng" style={{ marginBottom: 'var(--spacing-lg)' }}>
+                <Descriptions column={2} bordered size="small">
+                  <Descriptions.Item label="Trạng thái trả hàng">
+                    {(() => {
+                      const StatusTag = statusTagMapping[returnData.return_status];
+                      return StatusTag ? <StatusTag /> : returnData.return_status;
+                    })()}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Đơn vị vận chuyển">
+                    {APP_RESOURCE.shippingCarrier[returnData.shipping_carrier] || '-'}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Mã vận đơn">
+                    {returnData.bols && returnData.bols.length > 0 ? (
+                      <Space wrap>
+                        {returnData.bols.map((bol) => (
+                          <Text key={bol.bol_code} copyable strong style={{ color: 'var(--color-primary)' }}>
+                            {bol.bol_code}
+                          </Text>
+                        ))}
+                      </Space>
+                    ) : (
+                      '-'
+                    )}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Trạng thái vận đơn">
+                    {returnData.bols && returnData.bols.length > 0 ? (
+                      <Space wrap>
+                        {returnData.bols.map((bol) => (
+                          <Space key={bol.bol_code}>
+                            {(() => {
+                              const StatusTag = statusTagMapping[bol.status];
+                              return StatusTag ? <StatusTag /> : bol.status;
+                            })()}
+                          </Space>
+                        ))}
+                      </Space>
+                    ) : (
+                      '-'
+                    )}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Ngày kho nhận hàng">
+                    {returnData.received_at
+                      ? dayjs(returnData.received_at).format('DD/MM/YYYY HH:mm')
+                      : '-'}
+                  </Descriptions.Item>
+                </Descriptions>
+
+                {returnData.inspection_status !== 'not_required' &&
+                  returnData.inspection_status !== 'pending' && (
+                    <>
+                      <Divider />
+                      <Title level={5}>Kết quả kiểm tra</Title>
+                      <Descriptions column={1} bordered size="small">
+                        <Descriptions.Item label="Kết quả">
+                          {(() => {
+                            const StatusTag = statusTagMapping[returnData.inspection_status];
+                            return StatusTag ? <StatusTag /> : returnData.inspection_status;
+                          })()}
                         </Descriptions.Item>
-                      )}
-                    </Descriptions>
-                  </>
-                )}
-            </Card>
+                        {returnData.inspection_note && (
+                          <Descriptions.Item label="Ghi chú">
+                            {returnData.inspection_note}
+                          </Descriptions.Item>
+                        )}
+                      </Descriptions>
+                    </>
+                  )}
+              </Card>
+            </>
           )}
 
           {/* Refund Status */}
@@ -419,11 +477,14 @@ function ReturnDetail() {
                   type="primary"
                   icon={<EditOutlined />}
                   onClick={() => {
+                    // Lấy thông tin customer để điền mặc định nếu chưa có
+                    const customer =
+                      returnData.order?.customer || returnData.consignment?.customer;
                     shippingForm.setFieldsValue({
                       shipping_carrier: returnData.shipping_carrier,
-                      pickup_address: returnData.pickup_address,
-                      pickup_contact_name: returnData.pickup_contact_name,
-                      pickup_contact_phone: returnData.pickup_contact_phone,
+                      pickup_address: returnData.pickup_address || customer?.address,
+                      pickup_contact_name: returnData.pickup_contact_name || customer?.name,
+                      pickup_contact_phone: returnData.pickup_contact_phone || customer?.phone,
                       customer_note: returnData.customer_note,
                     });
                     setShippingInfoModal(true);

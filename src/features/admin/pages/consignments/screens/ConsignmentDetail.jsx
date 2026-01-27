@@ -310,22 +310,6 @@ function ConsignmentDetail() {
                 )}
               </div>
               <div className="two-column">
-                <Text strong>Số ngày lưu kho: </Text>
-                {consignment.storage_days > 0 ? (
-                  <Tag
-                    color={consignment.is_storage_warning ? 'red' : 'default'}
-                    icon={<ClockCircleOutlined />}
-                  >
-                    {consignment.storage_days} ngày
-                    {consignment.is_storage_warning && (
-                      <WarningOutlined style={{ marginLeft: 4 }} />
-                    )}
-                  </Tag>
-                ) : (
-                  <span>-</span>
-                )}
-              </div>
-              <div className="two-column">
                 <Text strong>Trạng thái: </Text>
                 {StatusTag ? (
                   <Popover
