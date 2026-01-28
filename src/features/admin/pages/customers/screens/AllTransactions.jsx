@@ -27,7 +27,7 @@ function AllTransactions() {
     handleFilter: handleFilterChange,
     updateUrl,
   } = useFilterQuery({
-    type: 'all',
+    category: 'all',
     status: 'all',
     dateRange: [dayjs().add(-30, 'd'), dayjs()],
     search: '',
@@ -89,7 +89,7 @@ function AllTransactions() {
         delete queryParams.dateRange;
       }
       if (queryParams.status === 'all') delete queryParams.status;
-      if (queryParams.type === 'all') delete queryParams.type;
+      if (queryParams.category === 'all') delete queryParams.category;
 
       const res = await transactionApi.queryTransaction(
         queryParams,
@@ -146,7 +146,7 @@ function AllTransactions() {
           <Flex gap="middle" wrap="wrap" align="flex-end">
             <Form.Item
               label="Loại giao dịch"
-              name="type"
+              name="category"
               style={{ marginBottom: 0, minWidth: '200px' }}
             >
               <Select options={typeOptions} placeholder="Chọn loại giao dịch" />

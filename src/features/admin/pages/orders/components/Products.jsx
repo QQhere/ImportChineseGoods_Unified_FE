@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Button, Typography, InputNumber, Table, Input, Image } from 'antd';
 import { formatUnit } from '@shared/utils/formatUnit';
-import { productApi } from '@customer/api/productApi';
+import { orderApi } from '@admin/api/orderApi';
 import { useNavigate } from 'react-router-dom';
 import { useNotification } from '@shared/hooks/useNotification';
 const { Link } = Typography;
@@ -25,24 +25,50 @@ const Products = ({ data, applicable_rate, locked }) => {
     );
   };
 
+  const validatePrice = (price) => {
+    if (price === null || price === undefined) return true;
+    const decimalPart = String(price).split('.')[1];
+    return !decimalPart || decimalPart.length <= 2;
+  };
+
   const updateProducts = async () => {
-    products.forEach(async (product) => {
-      const res = await productApi.updateProduct(product);
-      if (res.status !== 200) {
+    for (const product of products) {
+      if (!validatePrice(product.price)) {
         notification.error({
-          message: 'Cập nhật thất bại',
-          description: res?.RM || 'Có lỗi xảy ra khi cập nhật sản phẩm.',
+          message: 'Dữ liệu không hợp lệ',
+          description: `Giá sản phẩm "${product.name}" chỉ được tối đa 2 số thập phân.`,
         });
         return;
       }
-    });
+    }
 
-    notification.success({
-      message: 'Cập nhật thành công',
-    });
-    setTimeout(() => {
-      navigate(0);
-    }, 1000);
+    try {
+      for (const product of products) {
+        const res = await orderApi.updateProductOrder(product.id, {
+          quantity: product.quantity,
+          price: product.price,
+        });
+        if (res.status !== 200) {
+          notification.error({
+            message: 'Cập nhật thất bại',
+            description: res?.data?.EM || 'Có lỗi xảy ra khi cập nhật sản phẩm.',
+          });
+          return;
+        }
+      }
+
+      notification.success({
+        message: 'Cập nhật thành công',
+      });
+      setTimeout(() => {
+        navigate(0);
+      }, 1000);
+    } catch (error) {
+      notification.error({
+        message: 'Cập nhật thất bại',
+        description: error?.response?.data?.EM || 'Có lỗi xảy ra khi cập nhật sản phẩm.',
+      });
+    }
   };
 
   const columns = [
@@ -85,6 +111,7 @@ const Products = ({ data, applicable_rate, locked }) => {
           <div>
             <InputNumber
               min={0}
+              precision={2}
               value={numericPrice}
               onChange={(value) => handleChange(record.key, 'price', value)}
               disabled={locked}

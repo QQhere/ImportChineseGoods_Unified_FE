@@ -52,4 +52,9 @@ export const orderApi = {
     const apiUrl = `/order/${orderId}/confirm-payment`;
     return axios.post(apiUrl, data);
   },
+
+  updateProductOrder: (productId, data) => {
+    const apiUrl = `/product/update-order/${productId}`;
+    return axios.patch(apiUrl, data);
+  },
 };

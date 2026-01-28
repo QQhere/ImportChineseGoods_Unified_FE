@@ -38,6 +38,10 @@ import dayjs from 'dayjs';
 import uploadImageToCloudinary from '@shared/utils/uploadImage';
 
 const { Title, Text } = Typography;
+
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+const MAX_FILE_SIZE_MB = 5;
+const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 const { TextArea } = Input;
 
 const cardStyle = {
@@ -799,7 +803,23 @@ function ReturnDetail() {
                 });
                 setInspectFileList(updatedList);
               }}
-              beforeUpload={() => false}
+              beforeUpload={(file) => {
+                if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+                  notification.error({
+                    message: 'Định dạng không hợp lệ',
+                    description: 'Chỉ hỗ trợ ảnh JPG, PNG, GIF, WEBP.',
+                  });
+                  return Upload.LIST_IGNORE;
+                }
+                if (file.size > MAX_FILE_SIZE_BYTES) {
+                  notification.error({
+                    message: 'Dung lượng quá lớn',
+                    description: `Ảnh phải nhỏ hơn ${MAX_FILE_SIZE_MB}MB.`,
+                  });
+                  return Upload.LIST_IGNORE;
+                }
+                return false;
+              }}
               maxCount={5}
               multiple
               accept="image/jpeg,image/png,image/gif,image/webp"

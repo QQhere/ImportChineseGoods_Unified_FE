@@ -20,6 +20,10 @@ import { useNotification } from '@shared/hooks/useNotification';
 
 const { Title, Text } = Typography;
 
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+const MAX_FILE_SIZE_MB = 5;
+const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+
 const CreateProduct = ({ productApi, homeRoute }) => {
   const [form] = Form.useForm();
   const { notification } = useNotification();
@@ -193,6 +197,7 @@ const CreateProduct = ({ productApi, homeRoute }) => {
                       placeholder="0.00"
                       min={0.01}
                       step={0.01}
+                      precision={2}
                     />
                   </Form.Item>
                 </Col>
@@ -245,11 +250,27 @@ const CreateProduct = ({ productApi, homeRoute }) => {
               <Form.Item
                 label="Hình ảnh sản phẩm"
                 style={{ marginBottom: 'var(--spacing-xl)', minHeight: 134 }}
+                extra={`Chỉ hỗ trợ ảnh JPG, PNG, GIF, WEBP. Dung lượng tối đa ${MAX_FILE_SIZE_MB}MB.`}
               >
                 <Upload
                   listType="picture-card"
                   fileList={fileList}
+                  accept="image/jpeg,image/png,image/gif,image/webp"
                   beforeUpload={(file) => {
+                    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+                      notification.error({
+                        message: 'Định dạng không hợp lệ',
+                        description: 'Chỉ hỗ trợ ảnh JPG, PNG, GIF, WEBP.',
+                      });
+                      return Upload.LIST_IGNORE;
+                    }
+                    if (file.size > MAX_FILE_SIZE_BYTES) {
+                      notification.error({
+                        message: 'Dung lượng quá lớn',
+                        description: `Ảnh phải nhỏ hơn ${MAX_FILE_SIZE_MB}MB.`,
+                      });
+                      return Upload.LIST_IGNORE;
+                    }
                     const fileWithPreview = {
                       uid: file.uid || Date.now().toString(),
                       name: file.name,
@@ -279,9 +300,6 @@ const CreateProduct = ({ productApi, homeRoute }) => {
                     </div>
                   )}
                 </Upload>
-                <Text type="secondary" style={{ fontSize: 'var(--font-size-xs)' }}>
-                  Chọn 1 ảnh đại diện cho sản phẩm
-                </Text>
               </Form.Item>
 
               <Form.Item style={{ marginBottom: 0 }}>

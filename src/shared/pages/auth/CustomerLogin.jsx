@@ -185,6 +185,7 @@ const CustomerLogin = () => {
             <Form.Item
               label="Mật khẩu"
               name="password"
+              rules={passwordRules({ requirePattern: false })}
               style={{ marginBottom: 'var(--spacing-base)' }}
             >
               <Input.Password

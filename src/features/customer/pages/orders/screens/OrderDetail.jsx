@@ -54,6 +54,10 @@ import { COMPLAINT_OPTIONS, APP_RESOURCE } from '@shared/constants/AppResource';
 import statusTagMapping from '@shared/components/ui/Tag';
 import { useNotification } from '@shared/hooks/useNotification';
 
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+const MAX_FILE_SIZE_MB = 5;
+const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+
 function OrderDetail() {
   const { order_id } = useParams();
   const navigate = useNavigate();
@@ -545,10 +549,28 @@ function OrderDetail() {
             <TextArea rows={4} placeholder="Mô tả chi tiết về vấn đề khiếu nại..." />
           </Form.Item>
 
-          <Form.Item label="Hình ảnh minh chứng (tùy chọn)">
+          <Form.Item
+            label="Hình ảnh minh chứng (tùy chọn)"
+            extra={`Chỉ hỗ trợ ảnh JPG, PNG, GIF, WEBP. Dung lượng tối đa ${MAX_FILE_SIZE_MB}MB.`}
+          >
             <Upload
               listType="picture-card"
+              accept="image/jpeg,image/png,image/gif,image/webp"
               beforeUpload={(file) => {
+                if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+                  notification.error({
+                    message: 'Định dạng không hợp lệ',
+                    description: 'Chỉ hỗ trợ ảnh JPG, PNG, GIF, WEBP.',
+                  });
+                  return Upload.LIST_IGNORE;
+                }
+                if (file.size > MAX_FILE_SIZE_BYTES) {
+                  notification.error({
+                    message: 'Dung lượng quá lớn',
+                    description: `Ảnh phải nhỏ hơn ${MAX_FILE_SIZE_MB}MB.`,
+                  });
+                  return Upload.LIST_IGNORE;
+                }
                 setFileList([file]);
                 return false;
               }}
@@ -692,7 +714,7 @@ function OrderDetail() {
                 >
                   <Flex align="center" gap="small">
                     <img
-                      src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png"
+                      src="https://homepage.momocdn.net/fileuploads/svg/momo-file-240411162904.svg"
                       alt="Momo"
                       style={{ width: 24, height: 24 }}
                     />
@@ -811,7 +833,7 @@ function OrderDetail() {
                     >
                       <Flex align="center" gap="small">
                         <img
-                          src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png"
+                          src="https://homepage.momocdn.net/fileuploads/svg/momo-file-240411162904.svg"
                           alt="Momo"
                           style={{ width: 24, height: 24 }}
                         />
@@ -1145,13 +1167,18 @@ function OrderDetail() {
                               fontSize: 14,
                               borderRadius: 'var(--radius-sm)',
                               marginBottom: 8,
+                              maxWidth: '100%',
+                              whiteSpace: 'normal',
+                              wordBreak: 'break-word',
+                              height: 'auto',
+                              lineHeight: 1.4,
                             }}
                           >
                             <HomeOutlined style={{ marginRight: 6 }} />
                             {order.destinationWarehouse.code} - {order.destinationWarehouse.name}
                           </Tag>
                         ) : (
-                          <Text>{order.destinationWarehouse.name}</Text>
+                          <Text style={{ wordBreak: 'break-word' }}>{order.destinationWarehouse.name}</Text>
                         )}
                         {!canUpdateWarehouse && (
                           <>
@@ -1267,9 +1294,10 @@ function OrderDetail() {
               {order.status === 'waiting_deposit' && (
                 <Button
                   type="primary"
+                  size="large"
                   icon={<DollarOutlined />}
                   onClick={openDepositModal}
-                  style={{ marginTop: 'var(--spacing-base)', backgroundColor: '#fa8c16', borderColor: '#fa8c16' }}
+                  style={{ marginTop: 'var(--spacing-base)', backgroundColor: '#fa8c16', borderColor: '#fa8c16', height: 48 }}
                   block
                 >
                   Đặt cọc ngay
@@ -1279,9 +1307,10 @@ function OrderDetail() {
               {order.outstanding_amount > 0 && order.status !== 'waiting_deposit' && (
                 <Button
                   type="primary"
+                  size="large"
                   icon={<CreditCardOutlined />}
                   onClick={openPaymentModal}
-                  style={{ marginTop: 'var(--spacing-base)' }}
+                  style={{ marginTop: 'var(--spacing-base)', height: 48 }}
                   block
                 >
                   Thanh toán ngay

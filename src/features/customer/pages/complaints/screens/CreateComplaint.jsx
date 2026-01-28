@@ -12,6 +12,10 @@ import { useNotification } from '@shared/hooks/useNotification';
 
 const { Title, Text } = Typography;
 
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+const MAX_FILE_SIZE_MB = 5;
+const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+
 const CreateComplaint = () => {
   const [form] = Form.useForm();
   const { notification } = useNotification();
@@ -227,7 +231,22 @@ const CreateComplaint = () => {
                 <Upload
                   listType="picture-card"
                   fileList={fileList}
+                  accept="image/jpeg,image/png,image/gif,image/webp"
                   beforeUpload={(file) => {
+                    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+                      notification.error({
+                        message: 'Định dạng không hợp lệ',
+                        description: 'Chỉ hỗ trợ ảnh JPG, PNG, GIF, WEBP.',
+                      });
+                      return Upload.LIST_IGNORE;
+                    }
+                    if (file.size > MAX_FILE_SIZE_BYTES) {
+                      notification.error({
+                        message: 'Dung lượng quá lớn',
+                        description: `Ảnh phải nhỏ hơn ${MAX_FILE_SIZE_MB}MB.`,
+                      });
+                      return Upload.LIST_IGNORE;
+                    }
                     setFileList([file]);
                     return false;
                   }}

@@ -70,14 +70,14 @@ const Header = () => {
 
       <div className="layoutHeaderCenter">
         <Space size="middle" split={<Divider type="vertical" style={{ height: 24, margin: 0 }} />}>
-          <Space size="small">
-            <HomeOutlined style={{ color: '#fa8c16' }} />
-            <Text type="secondary" style={{ fontSize: 'var(--font-size-sm)' }}>
+          <Space size="small" style={{ minWidth: 0 }}>
+            <HomeOutlined style={{ color: '#fa8c16', flexShrink: 0 }} />
+            <Text type="secondary" style={{ fontSize: 'var(--font-size-sm)', whiteSpace: 'nowrap' }}>
               Kho TQ:
             </Text>
             <Select
               size="small"
-              style={{ minWidth: 150 }}
+              style={{ minWidth: 120, maxWidth: 200 }}
               placeholder="Chọn kho TQ"
               loading={warehouseLoading}
               value={selectedChinaWarehouse?.id}
@@ -92,14 +92,14 @@ const Header = () => {
             />
           </Space>
 
-          <Space size="small">
-            <EnvironmentOutlined style={{ color: '#1890ff' }} />
-            <Text type="secondary" style={{ fontSize: 'var(--font-size-sm)' }}>
+          <Space size="small" style={{ minWidth: 0 }}>
+            <EnvironmentOutlined style={{ color: '#1890ff', flexShrink: 0 }} />
+            <Text type="secondary" style={{ fontSize: 'var(--font-size-sm)', whiteSpace: 'nowrap' }}>
               Kho VN:
             </Text>
             <Select
               size="small"
-              style={{ minWidth: 150 }}
+              style={{ minWidth: 120, maxWidth: 200 }}
               placeholder="Chọn kho VN"
               loading={warehouseLoading}
               value={selectedVietnamWarehouse?.id}

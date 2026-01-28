@@ -10,6 +10,10 @@ import { customerApi } from '@customer/api/customerApi';
 import uploadImageToCloudinary from '@shared/utils/uploadImage';
 import { Form, Input, Button, Upload, Typography, Card, Row, Col, Select } from 'antd';
 import React, { useEffect, useState } from 'react';
+
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+const MAX_FILE_SIZE_MB = 5;
+const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 import { getData, isSuccess } from '@shared/utils/responseHelper';
 import { useNotification } from '@shared/hooks/useNotification';
 import { warehouseApi } from '@shared/api/warehouseApi';
@@ -250,7 +254,22 @@ function Information() {
             >
               <Upload
                 listType="picture-card"
+                accept="image/jpeg,image/png,image/gif,image/webp"
                 beforeUpload={(file) => {
+                  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+                    notification.error({
+                      message: 'Định dạng không hợp lệ',
+                      description: 'Chỉ hỗ trợ ảnh JPG, PNG, GIF, WEBP.',
+                    });
+                    return Upload.LIST_IGNORE;
+                  }
+                  if (file.size > MAX_FILE_SIZE_BYTES) {
+                    notification.error({
+                      message: 'Dung lượng quá lớn',
+                      description: `Ảnh phải nhỏ hơn ${MAX_FILE_SIZE_MB}MB.`,
+                    });
+                    return Upload.LIST_IGNORE;
+                  }
                   setFileList([file]);
                   return false;
                 }}

@@ -40,6 +40,10 @@ import {
 } from '@ant-design/icons';
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+const MAX_FILE_SIZE_MB = 5;
+const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 import { getData, isSuccess } from '@shared/utils/responseHelper';
 const { Text, Title } = Typography;
 const { TextArea } = Input;
@@ -311,7 +315,22 @@ function ConsignmentDetail() {
           <Form.Item label="Hình ảnh minh chứng (tùy chọn)">
             <Upload
               listType="picture-card"
+              accept="image/jpeg,image/png,image/gif,image/webp"
               beforeUpload={(file) => {
+                if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+                  notification.error({
+                    message: 'Định dạng không hợp lệ',
+                    description: 'Chỉ hỗ trợ ảnh JPG, PNG, GIF, WEBP.',
+                  });
+                  return Upload.LIST_IGNORE;
+                }
+                if (file.size > MAX_FILE_SIZE_BYTES) {
+                  notification.error({
+                    message: 'Dung lượng quá lớn',
+                    description: `Ảnh phải nhỏ hơn ${MAX_FILE_SIZE_MB}MB.`,
+                  });
+                  return Upload.LIST_IGNORE;
+                }
                 setFileList([file]);
                 return false;
               }}
