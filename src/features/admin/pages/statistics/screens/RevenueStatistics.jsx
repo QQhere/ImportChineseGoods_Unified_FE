@@ -49,7 +49,6 @@ function RevenueStatistics() {
     dateRange: [dayjs().add(-30, 'd'), dayjs()],
   });
 
-  // Set form values from URL on mount
   useEffect(() => {
     if (!isInitialized.current) {
       form.setFieldsValue(filter);
@@ -57,7 +56,6 @@ function RevenueStatistics() {
     }
   }, [filter, form]);
 
-  // Fetch customers and employees for filter options
   useEffect(() => {
     const fetchFilterOptions = async () => {
       try {

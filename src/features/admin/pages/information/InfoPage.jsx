@@ -8,15 +8,15 @@ const { Title } = Typography;
 
 function InfoPage() {
   const location = useLocation();
-  const [activeTab, setActiveTab] = useState('profile'); // Mặc định là profile
+  const [activeTab, setActiveTab] = useState('profile');
 
   useEffect(() => {
     const queryParams = new URLSearchParams(location.search);
-    const tab = queryParams.get('tab'); // Lấy giá trị tab từ URL
+    const tab = queryParams.get('tab');
     if (tab) {
       setActiveTab(tab);
     }
-  }, [location.search]); // Mỗi khi URL thay đổi, kiểm tra lại giá trị tab
+  }, [location.search]);
 
   const onChange = (key) => {
     setActiveTab(key);

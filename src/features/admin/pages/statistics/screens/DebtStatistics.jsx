@@ -30,7 +30,6 @@ function DebtStatistics() {
     employee: 'all',
   });
 
-  // Set form values from URL on mount
   useEffect(() => {
     if (!isInitialized.current) {
       form.setFieldsValue(filter);
@@ -38,7 +37,6 @@ function DebtStatistics() {
     }
   }, [filter, form]);
 
-  // Fetch employees for filter options
   useEffect(() => {
     const fetchFilterOptions = async () => {
       try {

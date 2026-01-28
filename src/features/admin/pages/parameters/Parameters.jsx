@@ -17,7 +17,6 @@ function Parameters() {
 
   const params = ['applicable_rate', 'original_rate', 'weight_fee', 'original_weight_fee'];
 
-  // Các parameter không hiển thị
   const hiddenParams = ['storage_warning_days', 'warehouse_china', 'office_vietnam'];
 
   const fetchParameters = async () => {

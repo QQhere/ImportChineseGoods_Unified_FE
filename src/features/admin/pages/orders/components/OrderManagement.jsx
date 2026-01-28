@@ -30,7 +30,6 @@ import { useNotification } from '@shared/hooks/useNotification';
 const { Text } = Typography;
 
 export default function OrderManagement({ data, locked, canEdit = true }) {
-  // Combined lock: either status-based lock or permission-based lock
   const isLocked = locked || !canEdit;
   const [form] = Form.useForm();
   const navigate = useNavigate();
@@ -46,21 +45,15 @@ export default function OrderManagement({ data, locked, canEdit = true }) {
 
   const [showAdditionalFields, setShowAdditionalFields] = useState(false);
 
-  // Các trạng thái để xác định khả năng chỉnh sửa
   const statusList = ['waiting_deposit', 'deposited', 'ordering'];
   const isOrdered = !statusList.includes(data.status);
   const isDeposited = data.status !== 'waiting_deposit';
   const canUpdateWarehouse = statusList.includes(data.status);
 
-  // Đơn đã xuất kho hoặc đã hủy - không thể chỉnh sửa gì
   const isFinalStatus = ['cancelled', 'exported'].includes(data.status);
-  // Đơn đang vận chuyển hoặc đã về kho VN - chỉ có thể sửa một số trường
   const isInTransit = ['shop_shipping', 'source_warehouse_received', 'in_transit', 'destination_warehouse_received', 'waiting_export'].includes(data.status);
-  // Có thể sửa chiết khấu và phí khi chưa xuất kho
   const canEditFees = !isFinalStatus;
-  // Có thể sửa mã hợp đồng khi đã đặt cọc và chưa có mã hoặc chưa đặt hàng
   const canEditContractCode = isDeposited && !isOrdered;
-  // Có thể sửa mã vận đơn khi đã đặt hàng và chưa xuất kho
   const canEditBOL = isOrdered && !isFinalStatus;
 
   useEffect(() => {
@@ -209,7 +202,7 @@ export default function OrderManagement({ data, locked, canEdit = true }) {
       description: 'Dữ liệu đơn hàng đã được cập nhật.',
     });
     setTimeout(() => {
-      navigate(0); // Reload trang
+      navigate(0);
     }, 1000);
   };
 

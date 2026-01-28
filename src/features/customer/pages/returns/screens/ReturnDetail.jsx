@@ -41,7 +41,6 @@ function ReturnDetail() {
   const [returnData, setReturnData] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
 
-  // Modal states
   const [shippingInfoModal, setShippingInfoModal] = useState(false);
   const [shippingForm] = Form.useForm();
 
@@ -85,7 +84,6 @@ function ReturnDetail() {
     returnData.return_status === 'pending' &&
     returnData.shipping_carrier === 'other';
 
-  // Handle update shipping info
   const handleUpdateShippingInfo = async (values) => {
     setActionLoading(true);
     try {
@@ -105,7 +103,6 @@ function ReturnDetail() {
     }
   };
 
-  // Handle confirm shipped (for "other" carrier - self shipping)
   const handleConfirmShipped = async () => {
     setActionLoading(true);
     try {
@@ -123,7 +120,6 @@ function ReturnDetail() {
     }
   };
 
-  // Workflow steps for customer view
   const getWorkflowSteps = () => {
     if (isRefundOnly) {
       return [
@@ -174,7 +170,6 @@ function ReturnDetail() {
 
       <Row gutter={24}>
         <Col xs={24} lg={16}>
-          {/* Header */}
           <Card style={{ marginBottom: 'var(--spacing-lg)' }}>
             <Space direction="vertical" style={{ width: '100%' }}>
               <Space wrap>
@@ -188,7 +183,6 @@ function ReturnDetail() {
                 })()}
               </Space>
 
-              {/* Workflow Steps */}
               <Steps
                 size="small"
                 items={getWorkflowSteps()}
@@ -197,7 +191,6 @@ function ReturnDetail() {
             </Space>
           </Card>
 
-          {/* Refund Info Summary */}
           <Card
             style={{
               marginBottom: 'var(--spacing-lg)',
@@ -221,7 +214,6 @@ function ReturnDetail() {
             </Row>
           </Card>
 
-          {/* Return Info */}
           <Card title="Thông tin chi tiết" style={{ marginBottom: 'var(--spacing-lg)' }}>
             <Descriptions column={2} bordered size="small">
               <Descriptions.Item label="Mã đơn trả hàng">
@@ -268,10 +260,8 @@ function ReturnDetail() {
             </Descriptions>
           </Card>
 
-          {/* Shipping Info (for return_refund type) */}
           {!isRefundOnly && (
             <>
-              {/* Người gửi và Người nhận */}
               <Row gutter={[16, 16]} style={{ marginBottom: 'var(--spacing-lg)' }}>
                 <Col xs={24} md={12}>
                   <Card
@@ -323,7 +313,6 @@ function ReturnDetail() {
                 </Col>
               </Row>
 
-              {/* Trạng thái trả hàng */}
               <Card title="Trạng thái trả hàng" style={{ marginBottom: 'var(--spacing-lg)' }}>
                 <Descriptions column={2} bordered size="small">
                   <Descriptions.Item label="Trạng thái trả hàng">
@@ -395,7 +384,6 @@ function ReturnDetail() {
             </>
           )}
 
-          {/* Refund Status */}
           <Card title="Thông tin hoàn tiền">
             <Descriptions column={{ xs: 1, sm: 2 }} bordered size="small">
               <Descriptions.Item label="Trạng thái">
@@ -429,7 +417,6 @@ function ReturnDetail() {
         </Col>
 
         <Col xs={24} lg={8}>
-          {/* Status Summary */}
           <Card title="Tóm tắt trạng thái" style={{ marginBottom: 'var(--spacing-lg)' }}>
             <Space direction="vertical" style={{ width: '100%' }}>
               <Flex justify="space-between">
@@ -462,7 +449,6 @@ function ReturnDetail() {
             </Space>
           </Card>
 
-          {/* Actions for return_refund */}
           {!isRefundOnly && canUpdateShippingInfo && (
             <Card title="Thông tin trả hàng" style={{ marginBottom: 'var(--spacing-lg)' }}>
               <Alert
@@ -477,7 +463,6 @@ function ReturnDetail() {
                   type="primary"
                   icon={<EditOutlined />}
                   onClick={() => {
-                    // Lấy thông tin customer để điền mặc định nếu chưa có
                     const customer =
                       returnData.order?.customer || returnData.consignment?.customer;
                     shippingForm.setFieldsValue({
@@ -511,7 +496,6 @@ function ReturnDetail() {
             </Card>
           )}
 
-          {/* Timeline */}
           <Card title="Lịch sử">
             <Timeline
               items={(returnData.histories || []).map((h, index) => ({
@@ -529,7 +513,6 @@ function ReturnDetail() {
             />
           </Card>
 
-          {/* Help */}
           <Card title="Cần hỗ trợ?" style={{ marginTop: 'var(--spacing-lg)' }}>
             <Text type="secondary">
               Nếu bạn có thắc mắc về đơn hoàn tiền này, vui lòng liên hệ bộ phận CSKH hoặc tạo khiếu
@@ -547,7 +530,6 @@ function ReturnDetail() {
         </Col>
       </Row>
 
-      {/* Modal: Update Shipping Info */}
       <Modal
         title="Cập nhật thông tin vận chuyển trả hàng"
         open={shippingInfoModal}

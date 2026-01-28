@@ -28,7 +28,6 @@ function RolePermissions() {
   const [activeRole, setActiveRole] = useState('admin');
   const [hasChanges, setHasChanges] = useState({});
 
-  // Fetch role permissions
   const fetchRolePermissions = useCallback(async () => {
     setLoading(true);
     try {
@@ -36,7 +35,6 @@ function RolePermissions() {
       if (isSuccess(res)) {
         const data = getData(res);
         setRolePermissions(data || []);
-        // Reset changes tracking
         const changes = {};
         (data || []).forEach((rp) => {
           changes[rp.role] = false;
@@ -63,7 +61,6 @@ function RolePermissions() {
     fetchRolePermissions();
   }, [fetchRolePermissions]);
 
-  // Xử lý khi permissions thay đổi
   const handlePermissionsChange = (role, newPermissions) => {
     setRolePermissions((prev) =>
       prev.map((rp) => (rp.role === role ? { ...rp, permissions: newPermissions } : rp))
@@ -71,7 +68,6 @@ function RolePermissions() {
     setHasChanges((prev) => ({ ...prev, [role]: true }));
   };
 
-  // Lưu permissions cho một role
   const handleSave = async (role) => {
     const roleData = rolePermissions.find((rp) => rp.role === role);
     if (!roleData) return;
@@ -102,7 +98,6 @@ function RolePermissions() {
     }
   };
 
-  // Seed default permissions
   const handleSeedDefaults = async () => {
     setSaving(true);
     try {
@@ -130,7 +125,6 @@ function RolePermissions() {
     }
   };
 
-  // Tạo items cho Tabs
   const tabItems = rolePermissions.map((rp) => ({
     key: rp.role,
     label: (

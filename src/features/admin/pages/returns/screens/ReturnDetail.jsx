@@ -64,7 +64,6 @@ function ReturnDetail() {
   const [returnData, setReturnData] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
 
-  // Modal states
   const [inspectModal, setInspectModal] = useState(false);
   const [refundModal, setRefundModal] = useState(false);
   const [cancelModal, setCancelModal] = useState(false);
@@ -101,7 +100,6 @@ function ReturnDetail() {
   const handleInspect = async (values) => {
     setActionLoading(true);
     try {
-      // Upload images if any
       let inspection_images = [];
       if (inspectFileList.length > 0) {
         setUploadLoading(true);
@@ -236,7 +234,6 @@ function ReturnDetail() {
   const canEditInfo = returnData.status !== 'completed' && returnData.status !== 'cancelled';
   const StatusTag = statusTagMapping[returnData.status];
 
-  // Workflow steps
   const getWorkflowSteps = () => {
     if (isRefundOnly) {
       return [

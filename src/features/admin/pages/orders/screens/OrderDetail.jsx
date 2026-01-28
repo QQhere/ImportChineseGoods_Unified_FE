@@ -64,7 +64,6 @@ const OrderDetail = () => {
   const statusList = ['cancelled', 'exported'];
   const statusList1 = ['waiting_deposit', 'deposited', 'ordering'];
 
-  // Permission checks
   const canEditOrder = hasPermission(PERMISSIONS.ORDERS.EDIT);
   const canApproveOrder = hasPermission(PERMISSIONS.ORDERS.APPROVE);
   const canCreateReturn = hasPermission(PERMISSIONS.RETURNS.CREATE);

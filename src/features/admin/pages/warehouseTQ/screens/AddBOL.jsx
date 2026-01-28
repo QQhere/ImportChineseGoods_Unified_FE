@@ -17,7 +17,6 @@ function AddBOL() {
   const { selectedChinaWarehouse } = useWarehouse();
   const { notification } = useNotification();
 
-  // Reset danh sách BOL khi đổi kho
   useEffect(() => {
     setBOLs([]);
     form.resetFields();

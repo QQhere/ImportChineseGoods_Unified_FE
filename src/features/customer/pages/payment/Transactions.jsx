@@ -65,8 +65,6 @@ function Transactions() {
     }
   };
 
-
-  // Categories cộng tiền vào ví khách hàng
   const incomeCategories = ['deposit', 'refund', 'compensation', 'other_income'];
 
   const columns = [

@@ -78,7 +78,7 @@ function UpdateCustomer() {
         message: 'Cập nhật thông tin khách hàng thành công',
       });
       setTimeout(() => {
-        navigate(0); // Reload trang
+        navigate(0);
       }, 1000);
     } else {
       notification.error({

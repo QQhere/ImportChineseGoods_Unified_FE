@@ -49,7 +49,6 @@ function Returns() {
     search: '',
   });
 
-  // Set form values from URL on mount
   useEffect(() => {
     if (!isInitialized.current) {
       form.setFieldsValue(filter);

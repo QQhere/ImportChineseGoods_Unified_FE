@@ -33,7 +33,6 @@ function AllTransactions() {
     search: '',
   });
 
-  // Set form values from URL on mount
   useEffect(() => {
     if (!isInitialized.current) {
       form.setFieldsValue(filter);
@@ -68,7 +67,6 @@ function AllTransactions() {
     pagination.resetToFirstPage();
   };
 
-  // Handle pagination changes and update URL
   const handlePageChange = (newPage, newPageSize) => {
     pagination.handlePageChange(newPage, newPageSize);
     updateUrl(filter, newPage, newPageSize || pagination.pageSize);

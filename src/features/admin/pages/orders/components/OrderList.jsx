@@ -125,7 +125,6 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
     }
   };
 
-  // Define all available columns with keys
   const allColumnsConfig = useMemo(() => {
     const currentPage = page || 1;
     const currentPageSize = pageSize || 1000;
@@ -331,7 +330,7 @@ const OrdersList = ({ data, total, loading, page, pageSize, onPageChange, header
             </Space>
           );
         },
-        fixed: true, // Action column is always visible
+        fixed: true,
       },
     ];
   }, [navigate, page, pageSize, notification]);

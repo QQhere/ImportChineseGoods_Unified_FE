@@ -35,7 +35,6 @@ function PaymentResult() {
       }
 
       if (resultCode === '0') {
-        // Backend đã xử lý cập nhật trạng thái trước khi redirect về đây
         setStatus('success');
         setPaymentData({
           orderId,

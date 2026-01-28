@@ -60,7 +60,7 @@ function Information() {
           message: 'Có lỗi khi upload ảnh!',
           description: error.message || 'Đã xảy ra lỗi khi upload ảnh lên Cloudinary.',
         });
-        setLoading(false); // Tắt loading nếu có lỗi
+        setLoading(false);
         return;
       }
     }
@@ -138,7 +138,6 @@ function Information() {
             accept="image/jpeg,image/png,image/gif,image/webp"
             fileList={fileList}
             beforeUpload={(file) => {
-              // Kiểm tra định dạng file
               if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
                 notification.error({
                   message: 'Định dạng không hợp lệ',
@@ -146,7 +145,6 @@ function Information() {
                 });
                 return Upload.LIST_IGNORE;
               }
-              // Kiểm tra dung lượng file
               if (file.size > MAX_FILE_SIZE_BYTES) {
                 notification.error({
                   message: 'Dung lượng quá lớn',
@@ -154,7 +152,6 @@ function Information() {
                 });
                 return Upload.LIST_IGNORE;
               }
-              // Tạo preview URL cho file
               const previewUrl = URL.createObjectURL(file);
               setFileList([
                 {

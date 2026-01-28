@@ -5,11 +5,9 @@ const instance = axios.create({
   withCredentials: true,
 });
 
-// Flag to prevent multiple refresh requests
 let isRefreshing = false;
 let failedQueue = [];
 
-// Helper to get user type from localStorage (set by AuthContext on login)
 const getUserType = () => localStorage.getItem('userType');
 
 const processQueue = (error, token = null) => {
@@ -34,7 +32,6 @@ instance.interceptors.request.use(
 
 instance.interceptors.response.use(
   function (response) {
-    // Transform backend response { EC, EM, DT } to { data: DT, message: EM, EC: EC }
     if (response && response.data) {
       const { EC, EM, DT } = response.data;
 
@@ -55,8 +52,6 @@ instance.interceptors.response.use(
   async function (error) {
     const originalRequest = error.config;
 
-    // Handle token expiration or missing token: queue requests while refreshing, then retry all
-    // EC -2: token expired, EC -1 with 401: token missing (cookie expired)
     const isTokenError =
       error?.response?.status === 401 &&
       (error?.response?.data?.EC === -2 || error?.response?.data?.EC === -1);
@@ -78,7 +73,6 @@ instance.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        // Determine user type from localStorage (set by AuthContext on login)
         const userType = getUserType();
         const isEmployee = userType === 'employee';
         const refreshEndpoint = isEmployee ? '/employee/refresh' : '/auth/refresh';
@@ -102,11 +96,9 @@ instance.interceptors.response.use(
           return Promise.reject(error);
         }
       } catch (refreshError) {
-        // Determine login redirect based on stored user type
         const userType = getUserType();
         const isEmployee = userType === 'employee';
 
-        // Check for token reuse detected (EC: -3, status: 403)
         const isTokenReuse =
           refreshError?.response?.status === 403 &&
           refreshError?.response?.data?.EC === -3;
@@ -124,7 +116,6 @@ instance.interceptors.response.use(
       }
     }
 
-    // Handle rate limiting (429 Too Many Requests)
     if (error?.response?.status === 429) {
       const { EC, EM, DT } = error.response.data || {};
       const retryAfter = DT?.retryAfter || error.response.headers['retry-after'] || 60;
@@ -152,7 +143,6 @@ instance.interceptors.response.use(
         originalResponse: error.response.data,
       };
 
-      // Return as resolved promise to allow consistent error handling in components
       return Promise.resolve(errorResponse);
     }
     return Promise.reject(error);

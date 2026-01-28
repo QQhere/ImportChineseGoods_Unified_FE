@@ -48,7 +48,6 @@ function Returns() {
     search: '',
   });
 
-  // Set form values from URL on mount
   useEffect(() => {
     if (!isInitialized.current) {
       form.setFieldsValue(filter);
@@ -75,7 +74,6 @@ function Returns() {
     pagination.resetToFirstPage();
   };
 
-  // Handle pagination changes and update URL
   const handlePageChange = (newPage, newPageSize) => {
     pagination.handlePageChange(newPage, newPageSize);
     updateUrl(filter, newPage, newPageSize || pagination.pageSize);
@@ -222,7 +220,6 @@ function Returns() {
         Đơn hoàn trả
       </Title>
 
-      {/* Filter Card */}
       <Card
         style={{
           marginBottom: 'var(--spacing-lg)',
@@ -259,7 +256,6 @@ function Returns() {
         </Form>
       </Card>
 
-      {/* Table Card */}
       <Card
         style={{
           borderRadius: 'var(--radius-lg)',

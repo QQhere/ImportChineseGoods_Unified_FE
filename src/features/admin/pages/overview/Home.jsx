@@ -55,7 +55,6 @@ const Homepage = () => {
   const [warehouseVN, setWarehouseVN] = useState(0);
   const [warehouseTQ, setWarehouseTQ] = useState(0);
 
-  // Chart data states
   const [chartLoading, setChartLoading] = useState(false);
   const [revenueData, setRevenueData] = useState([]);
   const [ordersData, setOrdersData] = useState([]);

@@ -38,7 +38,6 @@ function BOLs() {
     customer: '',
   });
 
-  // Set form values from URL on mount
   useEffect(() => {
     if (!isInitialized.current) {
       form.setFieldsValue(filter);
@@ -102,7 +101,6 @@ function BOLs() {
   const handleSearchCustomer = useDebounce(searchCustomer, BUSINESS_RULES.SEARCH.DEBOUNCE_DELAY);
 
   const fetchBOLs = useCallback(async () => {
-    // Chờ đến khi có kho được chọn
     if (!selectedChinaWarehouse) {
       setLoading(false);
       return;
@@ -110,7 +108,6 @@ function BOLs() {
 
     setLoading(true);
     try {
-      // Thêm current_warehouse_id vào query - filter các đơn đang ở kho hiện tại
       const queryWithWarehouse = {
         ...query,
         current_warehouse_id: selectedChinaWarehouse.id,

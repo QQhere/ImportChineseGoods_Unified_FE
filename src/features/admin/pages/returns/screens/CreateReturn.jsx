@@ -50,7 +50,6 @@ function CreateReturn() {
   const [warehouses, setWarehouses] = useState([]);
   const [returnType, setReturnType] = useState('refund_only');
 
-  // Load warehouses for return_refund type
   useEffect(() => {
     const loadWarehouses = async () => {
       try {
@@ -66,7 +65,6 @@ function CreateReturn() {
     loadWarehouses();
   }, []);
 
-  // Auto-load entity from URL params
   useEffect(() => {
     const orderId = searchParams.get('order_id');
     const consignmentId = searchParams.get('consignment_id');
@@ -82,7 +80,6 @@ function CreateReturn() {
       setFromUrlParam(true);
       loadEntityById('consignment', consignmentId);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadEntityById = async (type, id) => {
@@ -141,10 +138,8 @@ function CreateReturn() {
         if (results.length === 0) {
           handleApiError(null, 'Không tìm thấy đơn hàng nào');
         } else if (results.length === 1) {
-          // Nếu chỉ có 1 kết quả, tự động chọn
           await selectEntity(results[0], entityType);
         } else {
-          // Nhiều kết quả, hiển thị danh sách
           setSearchResults(results);
         }
       } else {
@@ -161,26 +156,22 @@ function CreateReturn() {
     setEntityData(entity);
     setSearchResults([]);
 
-    // Lấy thông tin số tiền có thể hoàn
     const refundableResponse = await orderReturnApi.getRefundableAmount(type, entity.id);
     if (isSuccessResponse(refundableResponse)) {
       const refundableData = getData(refundableResponse);
       setRefundableInfo(refundableData);
 
-      // Auto-fill form với số tiền còn có thể hoàn
       form.setFieldsValue({
         [type === 'order' ? 'order_id' : 'consignment_id']: entity.id,
         refund_amount: refundableData.available_refund || 0,
       });
     } else {
-      // Fallback nếu không lấy được thông tin
       form.setFieldsValue({
         [type === 'order' ? 'order_id' : 'consignment_id']: entity.id,
         refund_amount: entity.amount_paid || 0,
       });
     }
 
-    // For consignment, always refund_only
     if (type === 'consignment') {
       form.setFieldsValue({ type: 'refund_only' });
     }
@@ -199,7 +190,6 @@ function CreateReturn() {
         [entityType === 'order' ? 'order_id' : 'consignment_id']: entityData.id,
       };
 
-      // Remove the other entity type field
       if (entityType === 'order') {
         delete payload.consignment_id;
       } else {

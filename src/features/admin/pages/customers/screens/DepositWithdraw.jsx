@@ -23,7 +23,6 @@ function DepositWithdraw() {
   const fetchTransactions = useCallback(async () => {
     setLoading(true);
     try {
-      // Chỉ lấy giao dịch nạp/rút tiền
       const query = { category: ['deposit', 'withdraw'] };
       const res = await transactionApi.queryTransaction(
         query,

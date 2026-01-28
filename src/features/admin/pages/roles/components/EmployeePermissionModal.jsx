@@ -32,7 +32,6 @@ const EmployeePermissionModal = ({ open, employeeId, employeeName, onClose }) =>
   const [revokedPermissions, setRevokedPermissions] = useState([]);
   const [hasChanges, setHasChanges] = useState(false);
 
-  // Fetch employee permissions
   useEffect(() => {
     if (open && employeeId) {
       fetchData();
@@ -67,7 +66,6 @@ const EmployeePermissionModal = ({ open, employeeId, employeeName, onClose }) =>
     }
   };
 
-  // Tính toán effective permissions khi granted/revoked thay đổi
   useEffect(() => {
     if (data) {
       const rolePermissions = data.rolePermissions || [];
@@ -78,7 +76,6 @@ const EmployeePermissionModal = ({ open, employeeId, employeeName, onClose }) =>
     }
   }, [grantedPermissions, revokedPermissions, data]);
 
-  // Xử lý thay đổi effective permissions
   const handleEffectiveChange = (newEffective) => {
     if (!data) return;
 
@@ -86,14 +83,12 @@ const EmployeePermissionModal = ({ open, employeeId, employeeName, onClose }) =>
     const newGranted = [];
     const newRevoked = [];
 
-    // Tìm các quyền được thêm (có trong effective nhưng không có trong role)
     newEffective.forEach((p) => {
       if (!rolePermissions.has(p)) {
         newGranted.push(p);
       }
     });
 
-    // Tìm các quyền bị thu hồi (có trong role nhưng không có trong effective)
     rolePermissions.forEach((p) => {
       if (!newEffective.includes(p)) {
         newRevoked.push(p);
@@ -105,7 +100,6 @@ const EmployeePermissionModal = ({ open, employeeId, employeeName, onClose }) =>
     setHasChanges(true);
   };
 
-  // Lưu changes
   const handleSave = async () => {
     setSaving(true);
     try {
@@ -120,7 +114,7 @@ const EmployeePermissionModal = ({ open, employeeId, employeeName, onClose }) =>
           description: 'Đã lưu quyền cho nhân viên',
         });
         setHasChanges(false);
-        fetchData(); // Reload để sync với server
+        fetchData();
       } else {
         notification.error({
           message: 'Lỗi',
@@ -138,7 +132,6 @@ const EmployeePermissionModal = ({ open, employeeId, employeeName, onClose }) =>
     }
   };
 
-  // Reset về mặc định
   const handleReset = async () => {
     setSaving(true);
     try {

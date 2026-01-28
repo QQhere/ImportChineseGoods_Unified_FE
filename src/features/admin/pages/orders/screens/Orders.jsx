@@ -19,7 +19,6 @@ function Orders() {
   const [form] = Form.useForm();
   const isInitialized = useRef(false);
 
-  // Use custom hooks for pagination and filtering
   const pagination = usePagination(BUSINESS_RULES.PAGINATION.DEFAULT_PAGE_SIZE);
   const {
     filter,
@@ -35,7 +34,6 @@ function Orders() {
   const [orders, setOrders] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
 
-  // Set form values from URL on mount
   useEffect(() => {
     if (!isInitialized.current) {
       form.setFieldsValue(filter);
@@ -65,7 +63,6 @@ function Orders() {
     { label: 'Last 90 Days', value: [dayjs().add(-90, 'd'), dayjs()] },
   ];
 
-  // Fetch orders with useCallback to prevent unnecessary re-renders
   const fetchOrders = useCallback(async () => {
     setLoading(true);
     try {
@@ -94,7 +91,6 @@ function Orders() {
     pagination.resetToFirstPage();
   };
 
-  // Handle pagination changes and update URL
   const handlePageChange = (newPage, newPageSize) => {
     pagination.handlePageChange(newPage, newPageSize);
     updateUrl(filter, newPage, newPageSize || pagination.pageSize);

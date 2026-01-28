@@ -51,7 +51,6 @@ function ConsignmentDetail() {
   const [consignment, setConsignment] = useState({});
   const [histories, setHistories] = useState([]);
 
-  // Complaint modal
   const [complaintModalOpen, setComplaintModalOpen] = useState(false);
   const [complaintLoading, setComplaintLoading] = useState(false);
   const [fileList, setFileList] = useState([]);
@@ -107,7 +106,6 @@ function ConsignmentDetail() {
         const response = await consignmentApi.getOrderReturns(consignment_id);
         if (isSuccess(response)) {
           const data = getData(response);
-          // Filter to only get returns for this specific consignment
           const filtered = (data?.returns || []).filter((r) => r.consignment_id === consignment_id);
           setOrderReturns(filtered);
         }

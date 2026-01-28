@@ -99,7 +99,6 @@ function ComplaintDetail() {
     fetchComplaintDetail();
   }, [fetchComplaintDetail]);
 
-  // Load warehouses for return_refund type
   useEffect(() => {
     const loadWarehouses = async () => {
       try {
@@ -181,7 +180,6 @@ function ComplaintDetail() {
         complaint_id: complaint.id,
       };
 
-      // Xác định entity_type và ID
       if (complaint.order_id) {
         data.entity_type = 'order';
         data.order_id = complaint.order_id;
@@ -234,7 +232,6 @@ function ComplaintDetail() {
   const isPending = complaint.status === 'pending';
   const isProcessing = complaint.status === 'processing';
   const canProcess = isPending || isProcessing;
-  // Chỉ cho phép tạo đơn hoàn tiền/hủy sau khi đã xác nhận xử lý (status = processing)
   const canCreateReturn = isProcessing;
   const canCancel = isProcessing;
   const StatusTag = statusTagMapping[complaint.status];
@@ -413,7 +410,6 @@ function ComplaintDetail() {
                     });
                     setCreateReturnModal(true);
 
-                    // Fetch refundable amount
                     setRefundableLoading(true);
                     try {
                       const entityType = complaint.order_id ? 'order' : 'consignment';
@@ -422,7 +418,6 @@ function ComplaintDetail() {
                       if (isSuccess(response)) {
                         const data = getData(response);
                         setRefundableInfo(data);
-                        // Auto-fill với số tiền có thể hoàn
                         returnForm.setFieldsValue({
                           refund_amount: data.available_refund || 0,
                         });

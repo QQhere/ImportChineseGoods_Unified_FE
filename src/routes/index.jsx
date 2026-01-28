@@ -4,7 +4,6 @@ import { AuthContext } from '@shared/contexts/authcontext';
 import { PERMISSIONS } from '@shared/constants/permissions';
 import { Spin } from 'antd';
 
-// Loading fallback component
 const LoadingFallback = () => (
   <div
     style={{
@@ -19,11 +18,9 @@ const LoadingFallback = () => (
   </div>
 );
 
-// Layouts - Keep non-lazy for faster initial render
 import CustomerLayout from '@/layouts/CustomerLayout';
 import AdminLayout from '@/layouts/AdminLayout';
 
-// Auth pages - Keep non-lazy (needed for initial load)
 import CustomerLogin from '@shared/pages/auth/CustomerLogin';
 import Register from '@shared/pages/auth/Register';
 import ForgotPassword from '@shared/pages/auth/ForgotPassword';
@@ -32,14 +29,10 @@ import EmployeeLogin from '@shared/pages/auth/EmployeeLogin';
 import NotFound from '@shared/pages/NotFound';
 import Unauthorized from '@shared/pages/Unauthorized';
 
-// Protected Routes - Keep non-lazy
 import CustomerRoute from '@shared/components/router/CustomerRoute';
 import AdminRoute from '@shared/components/router/AdminRoute';
 import RoleBasedRoute from '@shared/components/router/RoleBasedRoute';
 
-// ===================== LAZY LOADED COMPONENTS =====================
-
-// Customer pages
 const CustomerHome = lazy(() => import('@customer/pages/overview/Home'));
 const CreateProduct = lazy(() => import('@customer/pages/shopping/CreateProduct'));
 const Cart = lazy(() => import('@customer/pages/shopping/Cart'));
@@ -55,7 +48,6 @@ const CustomerInfoPage = lazy(() => import('@customer/pages/information/InfoPage
 const CustomerReturnsPage = lazy(() => import('@customer/pages/returns/screens/Returns'));
 const CustomerReturnDetailPage = lazy(() => import('@customer/pages/returns/screens/ReturnDetail'));
 
-// Admin pages
 const AdminHome = lazy(() => import('@admin/pages/overview/Home'));
 const AdminOrdersPage = lazy(() => import('@admin/pages/orders/OrderPage'));
 const AdminConsignmentPage = lazy(() => import('@admin/pages/consignments/ConsignmentPage'));
@@ -77,14 +69,10 @@ const AdminCreateReturnPage = lazy(() => import('@admin/pages/returns/screens/Cr
 const AdminReturnDetailPage = lazy(() => import('@admin/pages/returns/screens/ReturnDetail'));
 const RolePermissions = lazy(() => import('@admin/pages/roles/screens/RolePermissions'));
 
-// =================================================================
-
-// Root redirect component
 function RootRedirect() {
   const { auth, appLoading } = useContext(AuthContext);
   const { isAuthenticated, userType } = auth;
 
-  // Wait for auth verification to complete
   if (appLoading) {
     return <LoadingFallback />;
   }

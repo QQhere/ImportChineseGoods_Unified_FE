@@ -119,13 +119,11 @@ export const AuthWrapper = (props) => {
         return;
       }
 
-      // Xác định loại user dựa trên localStorage hoặc route
       const storedUserType = localStorage.getItem('userType');
       const isAdminRoute = pathname.startsWith('/admin/');
       const expectedUserType = storedUserType || (isAdminRoute ? 'employee' : 'customer');
 
       try {
-        // Gọi API phù hợp với loại user
         if (expectedUserType === 'employee') {
           const employeeRes = await employeeApi.getEmployee('me');
           if (isSuccess(employeeRes)) {
@@ -178,7 +176,6 @@ export const AuthWrapper = (props) => {
           }
         }
 
-        // Nếu API đầu tiên thất bại, thử API còn lại (fallback)
         if (expectedUserType === 'employee') {
           const customerRes = await customerApi.getCustomerInfo();
           if (isSuccess(customerRes)) {

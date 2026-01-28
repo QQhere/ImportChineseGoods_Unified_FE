@@ -10,10 +10,8 @@ const { Text } = Typography;
  * Columns: Actions (view, create, edit, delete, approve, cancel, export)
  */
 const PermissionMatrix = ({ permissions = [], onChange, disabled = false }) => {
-  // Chuyển đổi permissions array thành Set để lookup nhanh
   const permissionSet = useMemo(() => new Set(permissions), [permissions]);
 
-  // Xử lý khi checkbox thay đổi
   const handleChange = (permissionCode, checked) => {
     if (disabled) return;
 
@@ -26,7 +24,6 @@ const PermissionMatrix = ({ permissions = [], onChange, disabled = false }) => {
     onChange?.(newPermissions);
   };
 
-  // Xử lý chọn/bỏ chọn tất cả permissions của một module
   const handleModuleSelectAll = (moduleCode, moduleActions, checked) => {
     if (disabled) return;
 
@@ -34,23 +31,19 @@ const PermissionMatrix = ({ permissions = [], onChange, disabled = false }) => {
 
     let newPermissions;
     if (checked) {
-      // Thêm tất cả permissions của module
       const currentSet = new Set(permissions);
       modulePermissions.forEach((p) => currentSet.add(p));
       newPermissions = Array.from(currentSet);
     } else {
-      // Bỏ tất cả permissions của module
       newPermissions = permissions.filter((p) => !modulePermissions.includes(p));
     }
     onChange?.(newPermissions);
   };
 
-  // Kiểm tra module có được chọn tất cả không
   const isModuleAllSelected = (moduleCode, moduleActions) => {
     return moduleActions.every((action) => permissionSet.has(`${moduleCode}.${action}`));
   };
 
-  // Kiểm tra module có được chọn một phần không
   const isModuleIndeterminate = (moduleCode, moduleActions) => {
     const selectedCount = moduleActions.filter((action) =>
       permissionSet.has(`${moduleCode}.${action}`)
@@ -58,7 +51,6 @@ const PermissionMatrix = ({ permissions = [], onChange, disabled = false }) => {
     return selectedCount > 0 && selectedCount < moduleActions.length;
   };
 
-  // Tạo columns cho bảng
   const columns = [
     {
       title: 'Module',
@@ -106,7 +98,6 @@ const PermissionMatrix = ({ permissions = [], onChange, disabled = false }) => {
     })),
   ];
 
-  // Tạo data source từ MODULE_METADATA
   const dataSource = useMemo(() => {
     return Object.entries(MODULE_METADATA).map(([moduleCode, meta]) => ({
       key: moduleCode,
@@ -128,7 +119,6 @@ const PermissionMatrix = ({ permissions = [], onChange, disabled = false }) => {
   );
 };
 
-// Helper function để lấy màu cho action tag
 const getActionColor = (action) => {
   const colors = {
     [ACTIONS.VIEW]: 'blue',

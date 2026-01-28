@@ -65,7 +65,6 @@ const AddBOList = ({ data }) => {
       title: 'Trạng thái',
       dataIndex: 'status',
       render: (_, record) => {
-        // Đơn trả hàng với status shop_shipping hiển thị "Đang gửi hàng"
         const statusKey = record.return_id && record.status === 'shop_shipping'
           ? 'return_shipping_bol'
           : record.status;
